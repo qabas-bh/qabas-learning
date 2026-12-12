@@ -1,0 +1,48 @@
+@media screen {
+  #qv2-role-hero[data-qv2-welcome-role=student] {
+    --qabas-welcome-scene: url("./assets/visual-v2/welcome/pearling-coast.webp");
+  }
+  #qv2-role-hero[data-qv2-welcome-role=teacher] {
+    --qabas-welcome-scene: url("./assets/visual-v2/welcome/manama-innovation.webp");
+  }
+  #qv2-role-hero[data-qv2-welcome-role=parent] {
+    --qabas-welcome-scene: url("./assets/visual-v2/welcome/muharraq-lane.webp");
+  }
+  :root:not([data-qabas-bahrain-off]) #qv2-role-hero[data-qv2-welcome-role] {
+    position: relative;
+  }
+  :root:not([data-qabas-bahrain-off]) #qv2-role-hero[data-qv2-welcome-role]::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: "";
+    pointer-events: none;
+    background:
+      linear-gradient(to right, #153f4530 0%, #153f4570 28%, #153f45 54%),
+      var(--qabas-welcome-scene) left center / auto 112% no-repeat;
+  }
+  :root[data-theme=dark]:not([data-qabas-bahrain-off]) #qv2-role-hero[data-qv2-welcome-role]::before {
+    background:
+      linear-gradient(to right, #112d3480 0%, #112d34a6 30%, #112d34 54%),
+      var(--qabas-welcome-scene) left center / auto 112% no-repeat;
+  }
+
+  :root:not([data-qabas-bahrain-off]) body[data-qabas-welcome] #welcomeView {
+    position: relative;
+    isolation: isolate;
+  }
+  :root:not([data-qabas-bahrain-off]) body[data-qabas-welcome] #welcomeView::before {
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 -.45rem;
+    height: min(9rem, 34%);
+    content: "";
+    pointer-events: none;
+    background: url("./assets/visual-v2/welcome/pearling-coast.webp") left center / cover no-repeat;
+    mask-image: radial-gradient(ellipse 63% 47% at 32% 52%, #000, transparent);
+    opacity: .17;
+  }
+  :root[data-theme=dark]:not([data-qabas-bahrain-off]) body[data-qabas-welcome] #welcomeView::before {
+    opacity: .24;
+  }
+}

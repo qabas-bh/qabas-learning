@@ -1,5 +1,7 @@
 /* Qabas visual v2: no storage, grading or navigation changes. */
 (() => {
+ if (globalThis.location && new URLSearchParams(location.search).get('bahrain')==='off')
+   document.documentElement.setAttribute('data-qabas-bahrain-off','');
  const path='./assets/visual-v2/mascot/';
  const heroes={
   student:['مرحبًا بك في قَبَس','نواصل رحلة التعلّم والتميّز','تعلّم • اكتشف • تدرّب • تطوّر'],
@@ -8,7 +10,7 @@
  };
  function image(name,cls){const i=document.createElement('img');i.className=cls;i.src=path+name+'.webp';i.alt='';i.width=384;i.height=384;i.decoding='async';i.loading='lazy';i.setAttribute('aria-hidden','true');i.addEventListener('error',()=>i.remove(),{once:true});return i}
  const roleImage=(...args)=>QabasRoles.roleImage(...args);
- function home(nav,role){if(!nav)return;const a=heroes[role]||heroes.student;let hero=document.getElementById('qv2-role-hero');if(!hero){hero=document.createElement('section');hero.id='qv2-role-hero';hero.className='qv2-hero qb-no-print';nav.before(hero)}const copy=document.createElement('div');const k=document.createElement('strong');k.textContent=a[0];const h=document.createElement('h3');h.textContent=a[1];const p=document.createElement('p');p.textContent=a[2];copy.append(k,h,p);hero.replaceChildren(copy,roleImage(role,'qv2-hero-art','lazy'))}
+ function home(nav,role){if(!nav)return;const a=heroes[role]||heroes.student;let hero=document.getElementById('qv2-role-hero');if(!hero){hero=document.createElement('section');hero.id='qv2-role-hero';hero.className='qv2-hero qb-no-print';nav.before(hero)}hero.setAttribute('data-qv2-welcome-role',role);const copy=document.createElement('div');const k=document.createElement('strong');k.textContent=a[0];const h=document.createElement('h3');h.textContent=a[1];const p=document.createElement('p');p.textContent=a[2];copy.append(k,h,p);hero.replaceChildren(copy,roleImage(role,'qv2-hero-art','lazy'))}
  function context(title,id,role,route){
    const family=role==='parent';
    const progress=family?'family':'analyse';
