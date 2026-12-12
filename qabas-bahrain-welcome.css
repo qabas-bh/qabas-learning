@@ -1,6 +1,7 @@
 @media screen {
   #qv2-role-hero[data-qv2-welcome-role=student] {
     --qabas-welcome-scene: url("./assets/visual-v2/welcome/pearling-coast.webp");
+    --qabas-scene-aspect: 1200 / 600;
   }
   #qv2-role-hero[data-qv2-welcome-role=teacher] {
     --qabas-welcome-scene: url("./assets/visual-v2/welcome/manama-innovation.webp");
@@ -10,21 +11,42 @@
   }
   :root:not([data-qabas-bahrain-off]) #qv2-role-hero[data-qv2-welcome-role] {
     position: relative;
+    --qabas-scene-width: clamp(4.9rem, 22%, 13.5rem);
+    --qabas-mascot-shift: clamp(1.4rem, 10vw - 1.1rem, 6.8rem);
+    --qabas-scene-left: 24%;
+    --qabas-scene-zoom: 2.45;
+    --qabas-welcome-fill: linear-gradient(113deg, #2d7c77, #286f6a 48%, #205f5d);
+    background: var(--qabas-welcome-fill);
+  }
+  :root[data-theme=dark]:not([data-qabas-bahrain-off]) #qv2-role-hero[data-qv2-welcome-role] {
+    --qabas-welcome-fill: linear-gradient(113deg, #2d726d, #275c5b 48%, #204f51);
   }
   :root:not([data-qabas-bahrain-off]) #qv2-role-hero[data-qv2-welcome-role]::before {
     position: absolute;
     z-index: -1;
-    inset: 0;
+    inset: 50% auto auto 0;
+    inline-size: var(--qabas-scene-width);
+    max-block-size: 100%;
+    aspect-ratio: calc((var(--qabas-scene-aspect, 1200 / 676)) / var(--qabas-scene-zoom));
+    transform: translateY(-50%);
     content: "";
     pointer-events: none;
-    background:
-      linear-gradient(to right, #153f4530 0%, #153f4570 28%, #153f45 54%),
-      var(--qabas-welcome-scene) left center / auto 112% no-repeat;
+    background: var(--qabas-welcome-scene) var(--qabas-scene-left) center /
+      calc(100% * var(--qabas-scene-zoom)) auto no-repeat;
+    mask-image: linear-gradient(to right, #000 72%, transparent),
+      linear-gradient(to bottom, transparent, #000 16%, #000 85%, transparent);
+    mask-composite: intersect;
   }
   :root[data-theme=dark]:not([data-qabas-bahrain-off]) #qv2-role-hero[data-qv2-welcome-role]::before {
-    background:
-      linear-gradient(to right, #112d3480 0%, #112d34a6 30%, #112d34 54%),
-      var(--qabas-welcome-scene) left center / auto 112% no-repeat;
+    opacity: .83;
+  }
+  :root:not([data-qabas-bahrain-off]) #qv2-role-hero[data-qv2-welcome-role] .qv2-hero-art {
+    transform: translateX(var(--qabas-mascot-shift)) scale(.73);
+  }
+  @media (max-width: 520px) {
+    :root:not([data-qabas-bahrain-off]) #qv2-role-hero[data-qv2-welcome-role] .qv2-hero-art {
+      transform: translateX(clamp(1.4rem, 13vw - 1.55rem, 2.1rem)) scale(.66);
+    }
   }
 
   :root:not([data-qabas-bahrain-off]) body[data-qabas-welcome] #welcomeView {

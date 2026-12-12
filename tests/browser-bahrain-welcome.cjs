@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const http=require('node:http');
 const path=require('node:path');
+const {execFileSync}=require('node:child_process');
 const playwright=require(process.env.QABAS_PLAYWRIGHT||'playwright');
 
 const root=path.resolve(__dirname,'..'), scope='/qabas-learning/';
@@ -22,13 +23,20 @@ const scenes={
 };
 const screenshots=process.env.QABAS_WELCOME_SHOTS;
 const engine=process.env.QABAS_BROWSER||'chromium';
-const viewports=[[390,844],[820,1180],[1366,768]];
+const priorStyle=process.env.QABAS_WELCOME_BASE
+  ? execFileSync('git',['show',process.env.QABAS_WELCOME_BASE+':qabas-bahrain-welcome.css'],{cwd:root})
+  : null;
+const viewports=[[320,568],[390,844],[820,1180],[1366,768]];
 
 async function inspect(page,base,role,variant,theme,width,height){
   const welcome=role==='welcome';
   const element=page.locator(welcome?'#welcomeView':'#qv2-role-hero');
   const route=welcome?'qabas-roles':'qabas-guide';
-  await page.goto(base+(variant==='before'?'?bahrain=off':'')+'#'+route);
+  const before=variant==='before';
+  const styleRoute='**/qabas-bahrain-welcome.css';
+  if(before&&priorStyle) await page.route(styleRoute,route=>route.fulfill({contentType:'text/css',body:priorStyle}));
+  await page.goto(base+(before?(priorStyle?'?comparison=prior':'?bahrain=off'):'')+'#'+route);
+  if(before&&priorStyle) await page.unroute(styleRoute);
   await element.waitFor();
   await page.evaluate(async()=>{
     await document.fonts.ready;
@@ -36,7 +44,7 @@ async function inspect(page,base,role,variant,theme,width,height){
       .filter(img=>img.getClientRects().length).map(img=>img.decode()));
   });
   const background=await element.evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
-  if(variant==='before') assert.equal(background,'none');
+  if(before&&!priorStyle) assert.equal(background,'none');
   else {
     assert.ok(background.includes(scenes[role]),background);
     assert.equal(await element.evaluate(el=>getComputedStyle(el).position),'relative');
@@ -47,6 +55,20 @@ async function inspect(page,base,role,variant,theme,width,height){
       return image.naturalWidth;
     },scenes[role]);
     assert.ok(source>=750);
+  }
+  if(!before&&!welcome){
+    const bounds=await element.evaluate(el=>{
+      const frame=el.getBoundingClientRect();
+      const mascot=el.querySelector('.qv2-hero-art').getBoundingClientRect();
+      const textLeft=Math.min(...[...el.querySelectorAll('strong,h3,p')].map(node=>{
+        const range=document.createRange();
+        range.selectNodeContents(node);
+        return range.getBoundingClientRect().left;
+      }));
+      return {mascotLeft:mascot.left-frame.left,mascotRight:mascot.right-frame.left,textLeft:textLeft-frame.left,
+        sceneWidth:parseFloat(getComputedStyle(el,'::before').width)};
+    });
+    assert.ok(bounds.mascotLeft>=bounds.sceneWidth*.70&&bounds.mascotRight<=bounds.textLeft+2,JSON.stringify(bounds));
   }
   if(screenshots){
     await page.screenshot({path:path.join(screenshots,[role,width+'x'+height,theme,variant].join('-')+'.png'),
@@ -60,7 +82,8 @@ async function inspect(page,base,role,variant,theme,width,height){
     return selectors.map(selector=>[...document.querySelectorAll(selector)].filter(el=>el.getClientRects().length).map(el=>{
       const {x,y,width,height}=el.getBoundingClientRect();
       const typography=getComputedStyle(el);
-      return [x,y,width,height,el.matches('img')?el.getAttribute('src'):el.innerText,typography.fontSize,typography.color];
+      const geometry=el.matches('.qv2-hero-art')?[el.offsetWidth,el.offsetHeight]:[x,y,width,height];
+      return [...geometry,el.matches('img')?el.getAttribute('src'):el.innerText,typography.fontSize,typography.color];
     }));
   });
 }
