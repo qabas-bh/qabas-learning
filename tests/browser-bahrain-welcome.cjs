@@ -18,15 +18,63 @@ const server=http.createServer((req,res)=>{
   fs.createReadStream(file).pipe(res);
 });
 const scenes={
-  welcome:'pearling-coast.webp',student:'pearling-coast.webp',
-  teacher:'manama-innovation.webp',parent:'muharraq-lane.webp'
+  welcome:'pearling-coast.webp',student:'pearling-panorama.webp',
+  teacher:'manama-panorama.webp',parent:'muharraq-panorama.webp'
 };
 const screenshots=process.env.QABAS_WELCOME_SHOTS;
 const engine=process.env.QABAS_BROWSER||'chromium';
 const priorStyle=process.env.QABAS_WELCOME_BASE
   ? execFileSync('git',['show',process.env.QABAS_WELCOME_BASE+':qabas-bahrain-welcome.css'],{cwd:root})
   : null;
-const viewports=[[320,568],[390,844],[820,1180],[1366,768]];
+const viewports=[[320,568],[390,844],[820,1180],[844,390],[1366,768]];
+
+async function checkContrast(element){
+  const lines=await element.evaluate(el=>{
+    const frame=el.getBoundingClientRect();
+    return [...el.querySelectorAll('strong,h3,p')].flatMap(node=>{
+      const range=document.createRange();
+      range.selectNodeContents(node);
+      const style=getComputedStyle(node);
+      const color=style.color.match(/\d+/g).slice(0,3).map(Number);
+      const size=parseFloat(style.fontSize);
+      const minimum=size>=24||(size>=18.67&&Number(style.fontWeight)>=700)?3:4.5;
+      return [...range.getClientRects()].map(rect=>({
+        x:rect.left-frame.left,y:rect.top-frame.top,w:rect.width,h:rect.height,color,minimum
+      }));
+    });
+  });
+  const copy=element.locator('div').first();
+  await copy.evaluate(el=>el.style.visibility='hidden');
+  const image=await element.screenshot({animations:'disabled'});
+  await copy.evaluate(el=>el.style.removeProperty('visibility'));
+  const contrast=await element.evaluate(async(el,{lines,png})=>{
+    const img=new Image();
+    img.src='data:image/png;base64,'+png;
+    await img.decode();
+    const canvas=document.createElement('canvas');
+    canvas.width=img.naturalWidth;
+    canvas.height=img.naturalHeight;
+    const context=canvas.getContext('2d');
+    context.drawImage(img,0,0);
+    const {data}=context.getImageData(0,0,canvas.width,canvas.height);
+    const linear=c=>c<=10.31475?c/3294.6:((c/255+.055)/1.055)**2.4;
+    const luminance=([r,g,b])=>.2126*linear(r)+.7152*linear(g)+.0722*linear(b);
+    return lines.map(({x,y,w,h,color})=>{
+      const text=luminance(color);
+      let lowest=Infinity;
+      for(let row=Math.round(y+h*.25);row<y+h*.75;row+=3){
+        for(let col=Math.round(x+2);col<x+w-2;col+=3){
+          const offset=(row*canvas.width+col)*4;
+          const background=luminance(data.slice(offset,offset+3));
+          lowest=Math.min(lowest,(Math.max(text,background)+.05)/(Math.min(text,background)+.05));
+        }
+      }
+      return lowest;
+    });
+  },{lines,png:image.toString('base64')});
+  assert.ok(contrast.every((value,index)=>value>=lines[index].minimum),
+    `Rendered text contrast ${contrast.map((value,index)=>value.toFixed(2)+'/'+lines[index].minimum)}`);
+}
 
 async function inspect(page,base,role,variant,theme,width,height){
   const welcome=role==='welcome';
@@ -45,7 +93,7 @@ async function inspect(page,base,role,variant,theme,width,height){
   });
   const background=await element.evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
   if(before&&!priorStyle) assert.equal(background,'none');
-  else {
+  else if(!before){
     assert.ok(background.includes(scenes[role]),background);
     assert.equal(await element.evaluate(el=>getComputedStyle(el).position),'relative');
     const source=await page.evaluate(async file=>{
@@ -65,14 +113,21 @@ async function inspect(page,base,role,variant,theme,width,height){
         range.selectNodeContents(node);
         return range.getBoundingClientRect().left;
       }));
+      const scene=getComputedStyle(el,'::before');
       return {mascotLeft:mascot.left-frame.left,mascotRight:mascot.right-frame.left,textLeft:textLeft-frame.left,
-        sceneWidth:parseFloat(getComputedStyle(el,'::before').width)};
+        sceneWidth:parseFloat(scene.width),sceneHeight:parseFloat(scene.height),
+        cardWidth:frame.width,cardHeight:frame.height,backgroundSize:scene.backgroundSize,mask:scene.maskImage};
     });
-    assert.ok(bounds.mascotLeft>=bounds.sceneWidth*.70&&bounds.mascotRight<=bounds.textLeft+2,JSON.stringify(bounds));
+    assert.ok(bounds.mascotLeft>=0&&bounds.mascotRight<=bounds.textLeft+2,JSON.stringify(bounds));
+    assert.ok(Math.abs(bounds.sceneWidth-bounds.cardWidth)<1&&Math.abs(bounds.sceneHeight-bounds.cardHeight)<1);
+    assert.match(bounds.backgroundSize,/cover/);
+    assert.equal(bounds.mask,'none');
+    await checkContrast(element);
   }
   if(screenshots){
-    await page.screenshot({path:path.join(screenshots,[role,width+'x'+height,theme,variant].join('-')+'.png'),
-      animations:'disabled'});
+    const name=[role,width+'x'+height,theme,variant].join('-');
+    await page.screenshot({path:path.join(screenshots,name+'.png'),animations:'disabled'});
+    if(!welcome) await element.screenshot({path:path.join(screenshots,name+'-card.png'),animations:'disabled'});
   }
   return page.evaluate(()=>{
     const selectors=['.official','#welcomeView .entry-emblem','#welcomeView .national-audience',
@@ -127,7 +182,7 @@ async function offline(browser,base){
     await page.locator('[data-role-pick=student]').click();
     const hero=page.locator('#qv2-role-hero');
     await hero.waitFor();
-    assert.match(await hero.evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/pearling-coast\.webp/);
+    assert.match(await hero.evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/pearling-panorama\.webp/);
     console.log('Preview scenes are precached and load offline.');
   }finally{await context.close();}
 }
