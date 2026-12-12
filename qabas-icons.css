@@ -1,3 +1,5 @@
+@import url('./qabas-achievement-art.css') screen;
+
 :root {
   --q-icon-fill: linear-gradient(145deg, #fffdf7, #fff0be);
   --q-icon-rim: #fff;

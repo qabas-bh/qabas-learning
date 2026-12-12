@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>معاينة شارات قَبَس بروح البحرين</title>
+  <style>
+    @font-face{font-family:Plex;src:url('../fonts/ibm-plex-sans-arabic-arabic-400.woff2') format('woff2');font-display:swap}
+    @font-face{font-family:Plex;src:url('../fonts/ibm-plex-sans-arabic-arabic-700.woff2') format('woff2');font-weight:700;font-display:swap}
+    :root{color-scheme:light;--page:#f3f4ed;--panel:#fff9e9;--ink:#153f45;--muted:#476266;--gold:#b89148}
+    :root[data-theme="dark"]{color-scheme:dark;--page:#10282a;--panel:#18393b;--ink:#fff4dc;--muted:#c5d8d3;--gold:#bfa566}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--page);color:var(--ink);font:1rem/1.55 Plex,Tahoma,sans-serif}
+    main{max-inline-size:58rem;margin-inline:auto;padding:clamp(.85rem,3vw,2rem)}
+    header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin-block-end:1.15rem}
+    h1{font-size:clamp(1.25rem,4.6vw,2rem);margin:0}
+    button{font:inherit;min-block-size:44px;padding:.25rem .8rem;border:1px solid var(--gold);border-radius:.7rem;background:var(--panel);color:var(--ink);cursor:pointer}
+    button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+    ol{padding:0;margin:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.45rem,2vw,1rem)}
+    li{display:grid;grid-template-rows:1fr auto;min-inline-size:0;justify-items:center;align-items:center;text-align:center;padding:.4rem .2rem .65rem;border:1px solid var(--gold);border-radius:.85rem;background:var(--panel)}
+    .medallion{inline-size:min(100%,11rem);aspect-ratio:1;background-image:url('../assets/visual-v2/achievement-badges/approval-sheet.webp');background-size:300% 300%;background-position:var(--x) var(--y);background-repeat:no-repeat}
+    .medallion--flag{background:url('../assets/visual-v2/achievement-badges/bahrain-flag-preview.webp') center / contain no-repeat}
+    .name{font-size:clamp(.78rem,2.8vw,1.06rem);font-weight:700;overflow-wrap:anywhere}
+    p{color:var(--muted);margin:1rem 0 0}
+    a{color:inherit}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>شارات قَبَس بروح البحرين</h1>
+      <button type="button" id="theme" aria-pressed="false">الوضع الليلي</button>
+    </header>
+    <ol aria-label="التصاميم المقترحة">
+      <li><span class="medallion" style="--x:0%;--y:0%" aria-hidden="true"></span><span class="name">لؤلؤة المعرفة</span></li>
+      <li><span class="medallion" style="--x:50%;--y:0%" aria-hidden="true"></span><span class="name">قلعة الإتقان</span></li>
+      <li><span class="medallion" style="--x:100%;--y:0%" aria-hidden="true"></span><span class="name">شراع الطموح</span></li>
+      <li><span class="medallion" style="--x:0%;--y:50%" aria-hidden="true"></span><span class="name">قمّة التميّز</span></li>
+      <li><span class="medallion" style="--x:50%;--y:50%" aria-hidden="true"></span><span class="name">بوصلة الاكتشاف</span></li>
+      <li><span class="medallion" style="--x:100%;--y:50%" aria-hidden="true"></span><span class="name">شعلة قَبَس</span></li>
+      <li><span class="medallion" style="--x:0%;--y:100%" aria-hidden="true"></span><span class="name">نخلة العطاء</span></li>
+      <li><span class="medallion" style="--x:50%;--y:100%" aria-hidden="true"></span><span class="name">كأس التفوّق</span></li>
+      <li><span class="medallion medallion--flag" aria-hidden="true"></span><span class="name">فخر البحرين</span></li>
+    </ol>
+    <p><a href="bahrain-achievements-phase-two-ar.md">الإنجازات الحالية والمراجع البصرية</a></p>
+  </main>
+  <script>
+    const theme = document.getElementById('theme');
+    theme.addEventListener('click', () => {
+      const dark = document.documentElement.dataset.theme !== 'dark';
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      theme.setAttribute('aria-pressed', String(dark));
+    });
+  </script>
+</body>
+</html>

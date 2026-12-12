@@ -56,7 +56,9 @@
       (x*100/7).toFixed(5)+'%;--q-art-y:'+(y*100/7).toFixed(5)+'%"></span>';
   }
   function tile(name) {
-    const artwork=html(name);
+    const artwork=name==='check'
+      ? '<span class="qabas-art" data-qabas-art="check" aria-hidden="true">'+action(name)+'</span>'
+      : html(name);
     return artwork ? '<span class="qabas-icon-tile qabas-icon-small" aria-hidden="true">'+artwork+'</span>' : '';
   }
   function forRoute(route,role) {

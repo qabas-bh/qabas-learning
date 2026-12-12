@@ -1,0 +1,26 @@
+@media screen {
+  .q-learning-awards [data-qabas-art="training"] {
+    --qabas-achievement-image: url('./assets/visual-v2/achievement-badges/pearling-knowledge.webp');
+  }
+  .q-learning-awards [data-qabas-art="review"] {
+    --qabas-achievement-image: url('./assets/visual-v2/achievement-badges/discovery-compass.webp');
+  }
+  .q-learning-awards [data-qabas-art="check"] {
+    --qabas-achievement-image: url('./assets/visual-v2/achievement-badges/qabas-flame.webp');
+  }
+  :root:not([data-qabas-achievement-original]) .q-learning-awards [data-qabas-art="check"] > svg {
+    visibility: hidden;
+  }
+  .q-learning-awards [data-qabas-art="progress"] {
+    --qabas-achievement-image: url('./assets/visual-v2/achievement-badges/excellence-summit.webp');
+  }
+  :root:not([data-qabas-achievement-original]) .game-stage-done > [data-icon-action="check"] {
+    --qabas-achievement-image: url('./assets/visual-v2/achievement-badges/ambition-sail.webp');
+    color: transparent;
+  }
+  :root:not([data-qabas-achievement-original]) .q-learning-awards :is([data-qabas-art="training"], [data-qabas-art="review"],
+    [data-qabas-art="check"], [data-qabas-art="progress"]),
+  :root:not([data-qabas-achievement-original]) .game-stage-done > [data-icon-action="check"] {
+    background: var(--qabas-achievement-image) center / contain no-repeat;
+  }
+}
