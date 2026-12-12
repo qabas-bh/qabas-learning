@@ -244,8 +244,9 @@ body.entry-mode:has(.qabas-guide) .role-switch [data-role-map] { display: none; 
     margin:.4rem auto;
     padding:0;
     font-size:clamp(.73rem,1.7vw,.95rem);
-    line-height:1.55;
+    line-height:1.65;
   }
+  .qabas-welcome .national-audience > span { display:block; }
   .qabas-role-picker h2 {
     margin:.55rem 0;
     color:var(--q-ui-ink,#153f45);

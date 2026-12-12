@@ -39,11 +39,18 @@ async function checkPicker(page) {
   await picker.waitFor();
   await page.evaluate(()=>document.fonts.ready);
   assert.equal(await cssColumns(picker),3);
+  const intro=await page.locator('#welcomeView .national-audience').evaluate(el=>{
+    const [first,second]=el.children;
+    return {breaks:second.getBoundingClientRect().top>=first.getBoundingClientRect().bottom-.5,
+      alignment:getComputedStyle(el).textAlign,text:el.textContent.replace(/\s+/g,' ').trim()};
+  });
+  assert.deepEqual(intro,{breaks:true,alignment:'center',
+    text:'مبادرة تعليمية انطلقت من المعهد الديني الجعفري، لدعم تعلّم طلبة الصفّين الرابع والثامن وتمكين أسرهم ومعلميهم في مملكة البحرين.'});
   const cards=await picker.locator('[data-role-pick]').evaluateAll(nodes=>nodes.map(node=>{
     const img=node.querySelector('img');
     const label=node.querySelector('.role-card-title');
     const box=node.getBoundingClientRect(),art=img.getBoundingClientRect(),title=label.getBoundingClientRect();
-    return {role:node.dataset.rolePick,width:box.width,height:box.height,top:box.top,left:box.left,art:art.width,
+    return {role:node.dataset.rolePick,width:box.width,height:box.height,top:box.top,left:box.left,art:art.width,titleTop:title.top,
       placement:art.bottom<=title.top&&Math.abs((art.left+art.right)-(title.left+title.right))<2,
       visible:img.complete&&img.naturalWidth>0,fit:getComputedStyle(img).objectFit,
       hasArrow:Boolean(node.querySelector('svg,.qabas-role-picker-arrow'))};
@@ -51,7 +58,7 @@ async function checkPicker(page) {
   assert.deepEqual(cards.map(card=>card.role),roles);
   assert.ok(cards.every((card,i)=>card.placement&&card.visible&&card.fit==='contain'&&!card.hasArrow&&card.art>=49&&card.height>=44&&
     Math.abs(cards[0].width-card.width)<1&&Math.abs(cards[0].height-card.height)<1&&
-    Math.abs(cards[0].top-card.top)<1&&(!i||card.left<cards[i-1].left)),JSON.stringify(cards));
+    Math.abs(cards[0].top-card.top)<1&&Math.abs(cards[0].titleTop-card.titleTop)<1&&(!i||card.left<cards[i-1].left)),JSON.stringify(cards));
 }
 
 async function checkRoleRow(page,role,isHome) {

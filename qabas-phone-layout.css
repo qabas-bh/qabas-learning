@@ -5,16 +5,28 @@
     --q-phone-card-shadow: 0 2px 0 color-mix(in srgb,var(--q-ui-line) 48%,transparent);
   }
 
-  .qabas-welcome { padding-block-start: .25rem; }
+  body[data-qabas-welcome] > .container:has(> #qabasMain) {
+    padding-inline: clamp(8px,2.4vw,14px);
+  }
+  .qabas-welcome { padding-block-start: .25rem; padding-inline: .15rem; }
   .qabas-role-picker h2 { margin-block: .3rem .4rem; }
+  .qabas-role-picker .role-grid { --q-role-gap: clamp(.25rem,1.25vw,.45rem); }
   .qabas-role-picker .role-card {
-    font-size: clamp(.76rem,3.1vw,.98rem);
+    display: grid;
+    grid-template-rows: minmax(0,1fr) auto;
+    align-items: center;
+    justify-items: center;
+    min-block-size: clamp(7.6rem,35.5vw,9.35rem);
+    gap: .25rem;
+    padding-block: .55rem;
+    font-size: clamp(.9rem,3.8vw,1.02rem);
   }
   .qabas-role-picker .role-card img {
-    inline-size: min(100%,clamp(3.35rem,17vw,4.55rem));
+    inline-size: min(100%,clamp(4.65rem,22.2vw,5.9rem));
   }
   @media (orientation:landscape) and (max-height:480px) {
-    .qabas-role-picker .role-card img { inline-size: min(100%,3.45rem); }
+    .qabas-role-picker .role-card { min-block-size: 7.45rem; }
+    .qabas-role-picker .role-card img { inline-size: min(100%,4.65rem); }
   }
 
   #homeView #qabasGuideCards {
