@@ -1,0 +1,59 @@
+/* Decorative artwork for existing card slots only. Set data-qabas-phase3-original to compare the previous artwork. */
+@media screen {
+  :root {
+    --qabas-phase3-stars: url('./assets/visual-v2/phase-3-cards/star-round.webp');
+  }
+  #detailView .qv2-game-cover[data-qv2-game="drive"] {
+    --qabas-phase3-scene: url('./assets/visual-v2/phase-3-cards/knowledge-drive.webp');
+    --qabas-phase3-mascot: url('./assets/visual-v2/mascot/driver.webp');
+    --qabas-phase3-fill: linear-gradient(#7ab8ef 0 46%, #565254 64%);
+  }
+  #detailView .qv2-game-cover[data-qv2-game="treasures"] {
+    --qabas-phase3-scene: url('./assets/visual-v2/phase-3-cards/treasure-adventure.webp');
+    --qabas-phase3-mascot: url('./assets/visual-v2/mascot/treasure.webp');
+    --qabas-phase3-fill: linear-gradient(#82b3e6 0 40%, #ecc486 66%);
+  }
+  :root:not([data-qabas-phase3-original]) #detailView .qv2-game-cover {
+    position: relative;
+    isolation: isolate;
+    background: var(--qabas-phase3-fill);
+  }
+  :root:not([data-qabas-phase3-original]) #detailView .qv2-game-cover::before {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    block-size: 100%;
+    max-inline-size: 100%;
+    aspect-ratio: 2;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--qabas-phase3-scene) 74% center / cover no-repeat;
+    mask-image: linear-gradient(to right, transparent, #000 24%);
+    content: '';
+  }
+  :root:not([data-qabas-phase3-original]) #detailView .qv2-game-cover .qabas-game-card-icon {
+    visibility: hidden;
+  }
+  :root:not([data-qabas-phase3-original]) #detailView .qv2-game-cover .qv2-game-art {
+    content: var(--qabas-phase3-mascot);
+    filter: drop-shadow(0 .2rem .2rem #102d334d);
+  }
+
+  #detailView .game-card-grid .home-card[href^="#games-timss"] .qabas-art {
+    --qabas-phase3-tool: var(--qabas-phase3-stars);
+  }
+  .home-card[data-qabas-destination="qb-teacher~import"] .qabas-art {
+    --qabas-phase3-tool: url('./assets/visual-v2/phase-3-cards/reports-import.webp');
+  }
+  .home-card[data-qabas-destination="progress~reports"] .qabas-art {
+    --qabas-phase3-tool: url('./assets/visual-v2/phase-3-cards/family-report.webp');
+  }
+  :root:not([data-qabas-phase3-original]) #detailView .game-card-grid .home-card[href^="#games-timss"] .qabas-art,
+  :root:not([data-qabas-phase3-original]) .home-card:is([data-qabas-destination="qb-teacher~import"],
+    [data-qabas-destination="progress~reports"]) .qabas-art {
+    background: var(--qabas-phase3-tool) center / contain no-repeat;
+  }
+  :root:not([data-qabas-phase3-original]) [data-game-intro="stars"] .game-welcome-art {
+    background: var(--qabas-phase3-stars) right bottom / 36% auto no-repeat;
+  }
+}
