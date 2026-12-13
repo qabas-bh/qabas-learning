@@ -1,4 +1,4 @@
-const version='2026-12-13-qabas-avatar-diversity-review';
+const version='2026-12-13-visual-lessons-r2-pilot';
 const cleanQuestionCrops=[
   './assets/assessment-questions/timss4math-source-ch1-19-graph.webp',
   './assets/assessment-questions/timss4math-source-memo2-measure-8-graph.webp',
@@ -187,6 +187,10 @@ assets.add(new URL('icons/bahrain-official-crest.webp',self.registration.scope).
 for(const file of ['qabas-navigation.js','qabas-cards.css','qabas-family.js','qabas-class-report-ui.js','qabas-role-ui.js',
   'qabas-theme.js','qabas-theme.css']){
   assets.add(new URL(file+'?v=quality-v5',self.registration.scope).href);
+}
+// Only small player files are precached. Audio files are requested by the student on demand.
+for(const file of ['player.mjs','pilot-data.mjs','manifest.mjs','media-config.mjs','audio-cache.mjs']){
+  assets.add(new URL('visual-lessons/'+file,self.registration.scope).href);
 }
 const staticFiles=new Map();
 const cacheKeys=new Map();

@@ -243,3 +243,29 @@
 .qlm-prism-solid span:nth-child(5) { transform:rotateX(90deg) translateZ(2.5rem); }
 .qlm-prism-solid span:nth-child(6) { transform:rotateX(-90deg) translateZ(2.5rem); }
 .qlm-prism input { max-inline-size:100%; }
+
+/* Visual lessons: native Qabas tokens, no changes to other lesson tools. */
+.qvl-details{margin-block:0.8rem;background:var(--q-ui-paper);border:1px solid var(--q-ui-line);border-radius:var(--q-ui-panel-radius);padding:var(--q-ui-space)}
+.qvl-details>summary{cursor:pointer;font-family:var(--q-ui-heading);font-weight:600;color:var(--q-ui-ink);min-height:44px;align-content:center}
+.qvl-stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--q-ui-gap);align-items:center;margin-block:0.75rem}
+.qvl-visual{min-inline-size:0;background:#fffdf5;border:1px solid var(--q-ui-line);border-radius:var(--q-ui-control-radius);padding:0.75rem}
+.qvl-visual svg{display:block;width:100%;height:auto;max-height:23rem}
+.qvl-visual .svglabel{font:500 15px var(--q-ui-body);fill:#153f45}
+.qvl-visual .mathnum{font:600 39px var(--q-ui-body);fill:#153f45;dominant-baseline:middle;text-anchor:middle}
+.qvl-visual .tiny{font:500 14px var(--q-ui-body);fill:#50766c;text-anchor:middle}
+.qvl-visual .hot{filter:drop-shadow(0 0 4px #d6ad50)}
+.qvl-copy{min-inline-size:0;display:grid;gap:0.55rem}
+.qvl-copy p,.qvl-copy h4{margin:0}.qvl-copy h4{font-family:var(--q-ui-heading);color:var(--q-ui-ink)}
+.qvl-speaker{display:flex;align-items:center;gap:0.7rem;color:var(--q-ui-ink)}
+.qvl-mascot{width:clamp(4rem,12vw,6.75rem);height:auto;object-fit:contain}
+.qvl-speaker-text{display:grid}.qvl-status,.qvl-step{color:var(--q-ui-muted);font-size:0.9rem}
+.qvl-speaker.is-speaking .qvl-mascot{animation:qvl-speak .65s ease-in-out infinite alternate}
+@keyframes qvl-speak{to{transform:translateY(-3px) rotate(-1deg)}}
+.qvl-tip,.qvl-notice{border:1px solid var(--q-ui-line);border-radius:var(--q-ui-control-radius);padding:0.6rem;background:var(--q-ui-ivory);color:var(--q-ui-ink)}
+.qvl-progress{display:flex;flex-wrap:wrap;gap:0.3rem;margin-block:0.7rem}
+.qvl-progress button{min-width:44px;min-height:44px;padding:.3rem}
+.qvl-progress button[aria-current="step"]{outline:2px solid var(--q-ui-accent);outline-offset:1px}
+.qvl-controls button{min-height:44px}
+@media(max-width:40rem){.qvl-stage{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.qvl-speaker.is-speaking .qvl-mascot{animation:none}}
+@media print{.qvl-details{display:none!important}}
