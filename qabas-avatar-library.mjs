@@ -2,7 +2,7 @@ export const avatarKey = 'qabas-student-avatars-v1';
 export const avatarGrades = Object.freeze({'4':'الصف الرابع','8':'الصف الثامن'});
 export const avatarCategories = Object.freeze({
   uniform:'الزي المدرسي', traditional:'الزي البحريني الشعبي',
-  interest:'اهتمامات تعليمية', extra:'خيارات إضافية',
+  interest:'اهتمامات تعليمية',
 });
 
 const familyStore = () => QabasRoles.familyStores.learner;
@@ -13,7 +13,6 @@ const gradeOptions = Object.fromEntries(Object.keys(avatarGrades).map(grade => {
     ['الواثق','المتأمّل','المتّزن','محبّ التقنية','الواثقة','الطموحة','المجتهدة','المبتكرة'];
   const additions=grade === '4' ? [
     ['interest','reader','القارئة'],['interest','explorer','المستكشفة'],
-    ['extra','calm','الهادئة'],['extra','bright','المشرقة'],
   ] : [
     ['interest','researcher','الباحثة'],['interest','achiever','المتفوقة'],
   ];
@@ -38,10 +37,10 @@ export function avatarOptions(grade) {
 function canonicalId(grade, id) {
   const existing = library.get(id);
   if (existing?.grade === grade) return id;
-  if (grade === '8' && ['grade8_girl_extra_poised','grade8_girl_extra_creative'].includes(id))
-    return gradeOptions[grade][4].id;
   const legacy = {
     ['school-'+grade+'-boy']:0, ['school-'+grade+'-girl']:4, 'heritage-boy':8, 'heritage-girl':10,
+    ...(grade === '4' ? {grade4_girl_extra_calm:4, grade4_girl_extra_bright:4} :
+      {grade8_girl_extra_poised:4, grade8_girl_extra_creative:4}),
   };
   return gradeOptions[grade][Object.hasOwn(legacy, id) ? legacy[id] : 0].id;
 }
@@ -72,7 +71,7 @@ export function avatarId(grade, {source = 'learner', purpose = 'profile'} = {}) 
   const id = canonicalId(scope, source === 'learner' ? preferences()[scope] : undefined);
   const selected = library.get(id);
   if (purpose === 'national') return selected.group === 'girl' ? 'national-girl' : 'national-boy';
-  if (purpose === 'school' && ['traditional','extra'].includes(selected.category))
+  if (purpose === 'school' && selected.category === 'traditional')
     return gradeOptions[scope][selected.group === 'girl' ? 4 : 0].id;
   return id;
 }

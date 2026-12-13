@@ -25,32 +25,18 @@ async function main() {
       const picker = page.getByRole('dialog', {name: 'اختر صورتك الرمزية'});
       assert.equal(await picker.getByLabel('الصف', {exact:true}).inputValue(), '');
       for (const grade of ['4','8']) {
-        assert.equal(await picker.locator('[data-grade="'+grade+'"] [data-choice]').count(), grade === '4' ? 16 : 14);
+        assert.equal(await picker.locator('[data-grade="'+grade+'"] [data-choice]').count(), 14);
       }
       assert.ok(await picker.locator('.qprofile-avatar-options .qabas-avatar').evaluateAll(items =>
-        items.length === 30 && items.every(item => item.offsetWidth >= 48 && item.offsetHeight === item.offsetWidth)));
+        items.length === 28 && items.every(item => item.offsetWidth >= 48 && item.offsetHeight === item.offsetWidth)));
       assert.doesNotMatch(await picker.innerText(),/محجب[ةه]/u);
-      for (const id of ['grade8_girl_extra_poised','grade8_girl_extra_creative']) {
+      for (const id of ['grade4_girl_extra_calm','grade4_girl_extra_bright','grade8_girl_extra_poised','grade8_girl_extra_creative']) {
         assert.equal(await picker.locator('[data-choice="'+id+'"]').count(), 0);
       }
-      const category = picker.getByLabel('فئة الصورة');
-      const gradeFilter = picker.getByLabel('الصف', {exact:true});
-      await category.selectOption('extra');
-      assert.equal(await picker.locator('[data-choice]').count(), 2);
-      await gradeFilter.selectOption('8');
-      assert.equal(await category.inputValue(), '');
-      assert.equal(await category.locator('option[value="extra"]').evaluate(option => option.hidden && option.disabled), true);
+      assert.equal(await picker.getByLabel('فئة الصورة').locator('option[value="extra"]').count(), 0);
       assert.equal(await picker.getByRole('heading',{name:'خيارات إضافية'}).count(), 0);
-      if (process.env.QABAS_PROFILE_SHOTS) {
-        await picker.screenshot({path: path.join(process.env.QABAS_PROFILE_SHOTS, 'grade-8-avatars-' + width + '-' + theme + '.png')});
-      }
-      await gradeFilter.selectOption('');
-      await category.selectOption('extra');
-      await picker.getByLabel('عرض الشخصيات').selectOption('boy');
-      await picker.getByText('لا توجد صور توافق هذه التصفية.').waitFor();
-      await picker.getByLabel('فئة الصورة').selectOption('');
       await picker.getByLabel('عرض الشخصيات').selectOption('girl');
-      assert.equal(await picker.locator('[data-choice]').count(), 18);
+      assert.equal(await picker.locator('[data-choice]').count(), 16);
       await picker.getByLabel('فئة الصورة').selectOption('traditional');
       assert.equal(await picker.locator('[data-choice]').count(), 4);
       await picker.getByLabel('الصف', {exact:true}).selectOption('4');
@@ -69,6 +55,19 @@ async function main() {
       assert.equal(await profile.locator('.qprofile-badges [data-earned="false"]').count(), 9);
       await profile.getByRole('tab', {name: 'إنجازاتي'}).press('ArrowLeft');
       assert.equal(await profile.getByRole('tab', {name: 'تقاريري'}).getAttribute('aria-selected'), 'true');
+      const fallbacks = await page.evaluate(async () => {
+        const {avatarId, avatarKey} = await import('./qabas-avatar-library.mjs');
+        const store = QabasRoles.familyStores.learner;
+        const saved = store.getItem(avatarKey);
+        const results = [];
+        for (const [grade,id] of [['4','grade4_girl_extra_calm'],['4','grade4_girl_extra_bright']]) {
+          store.setItem(avatarKey, JSON.stringify({[grade]:id}));
+          results.push(avatarId(grade));
+        }
+        store.setItem(avatarKey, saved);
+        return results;
+      });
+      assert.deepEqual(fallbacks, ['grade4_girl_uniform_01','grade4_girl_uniform_01']);
       await page.evaluate(({stamp, removedAvatar}) => {
         const avatars = JSON.parse(QabasRoles.storage.getItem('qabas-student-avatars-v1'));
         QabasRoles.storage.setItem('qabas-student-avatars-v1', JSON.stringify({...avatars, 8:removedAvatar}));

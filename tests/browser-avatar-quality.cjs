@@ -170,7 +170,7 @@ async function captureWomensReview(page, width, dpr, theme) {
     }
     return cards.length;
   });
-  assert.equal(count,19);
+  assert.equal(count,17);
   assert.doesNotMatch(await page.locator('main').innerText(),/محجب[ةه]/u);
   await page.screenshot({path:path.join(out,`womens-avatar-review-${width}-${dpr}x-${theme}.png`),fullPage:true,scale:'css'});
 }
@@ -219,7 +219,7 @@ async function main() {
             return {size:avatar.offsetWidth,height:avatar.offsetHeight,round:style.borderRadius,image:style.backgroundImage};
           });
         });
-        assert.equal(rendered.length, 96);
+        assert.equal(rendered.length, 90);
         for (const {size,height,round,image} of rendered) {
           assert.equal(height,size);
           assert.equal(round,'50%');
@@ -236,7 +236,7 @@ async function main() {
         }, urls);
         if (out) await page.screenshot({path:path.join(out,`avatar-quality-${width}-${dpr}x-${theme}.png`),fullPage:true,scale:'css'});
         await captureWomensReview(page,width,dpr,theme);
-        console.log(`32 portraits, three circle sizes, ${width}px, DPR ${dpr}, ${theme}`);
+        console.log(`30 portraits, three circle sizes, ${width}px, DPR ${dpr}, ${theme}`);
       } finally { await context.close(); }
     }
   } finally { await browser.close(); }

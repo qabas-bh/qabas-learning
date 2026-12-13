@@ -72,13 +72,7 @@ function chooseAvatar(page, grade, knownGrade, trigger) {
   }
   function renderChoices() {
     choices.replaceChildren();
-    const gradeChoices = gradeFilter.value ? avatarOptions(gradeFilter.value) : options;
-    const available = new Set(gradeChoices.map(option => option.category));
-    for (const option of clothingFilter.options) {
-      option.hidden = option.disabled = Boolean(option.value) && !available.has(option.value);
-    }
-    if (clothingFilter.selectedOptions[0]?.disabled) clothingFilter.value = '';
-    const visible = gradeChoices.filter(option =>
+    const visible = options.filter(option => (!gradeFilter.value || option.grade === gradeFilter.value) &&
       (!groupFilter.value || option.group === groupFilter.value) &&
       (!clothingFilter.value || option.category === clothingFilter.value));
     if (!visible.length) choices.append(node('p', 'qprofile-avatar-empty', 'لا توجد صور توافق هذه التصفية.'));
