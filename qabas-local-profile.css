@@ -18,7 +18,7 @@
   background-color: var(--q-ui-paper, #f8f3e4);
   box-shadow: inset 0 0 0 1px var(--interior-line);
   background-repeat: no-repeat;
-  background-size: 400% 300%;
+  background-size: 400% 400%;
   background-position: var(--avatar-x, 0%) var(--avatar-y, 0%);
   background-image: var(--qabas-avatar-image, var(--qabas-avatar-medium));
 }
@@ -76,6 +76,9 @@
   gap: .5rem;
 }
 .qprofile-avatar-filters label { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; line-height: 1.4; }
+@media (max-width: 25rem) {
+  .qprofile-avatar-filters label:last-child { grid-column: 1 / -1; }
+}
 .qprofile-avatar-filters select {
   inline-size: 100%;
   min-inline-size: 0;
@@ -89,6 +92,7 @@
 }
 .qprofile-avatar-groups h3 { margin-block: .85rem .35rem; }
 .qprofile-avatar-groups h4 { margin-block: .55rem .25rem; }
+.qprofile-avatar-empty { padding-block: .8rem; }
 .qprofile-avatar-options {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 6rem), 1fr));

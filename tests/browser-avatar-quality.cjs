@@ -9,7 +9,7 @@ const cells = {small:96,medium:240,large:360};
 async function verifyAssets(page) {
   const results = await page.evaluate(async cells => {
     const results = [];
-    for (const [sheet, columns, rows] of [['grade-4',4,3],['grade-8',4,3],['heritage',2,1]]) {
+    for (const [sheet, columns, rows] of [['grade-4',4,4],['grade-8',4,4],['heritage',2,1]]) {
       for (const [tier, size] of Object.entries(cells)) {
         const image = new Image();
         image.src = './assets/visual-v2/avatars/' + sheet + '-hd-' + tier + '.webp';
@@ -90,6 +90,89 @@ async function verifyProfileSurfaces(page, dpr) {
   assert.deepEqual(parent,[]);
 }
 
+async function captureWomensReview(page, width, dpr, theme) {
+  if (!out) return;
+  const count = await page.evaluate(async ()=>{
+    const {avatarOptions,avatarArt,avatarGrades,avatarCategories} = await import('./qabas-avatar-library.mjs');
+    const board = document.createElement('main');
+    board.style.cssText='direction:rtl;inline-size:100%;max-width:1260px;margin:auto;padding:clamp(.65rem,2.5vw,1.5rem);box-sizing:border-box';
+    const style=document.createElement('style');
+    style.textContent=`
+      .avatar-board-title {margin:0 0 1rem;padding:.65rem 1rem;border-inline-start:5px solid #ba8c3c;
+        color:var(--q-ink);background:var(--interior-paper);border-radius:.75rem;font-size:clamp(1.2rem,3.4vw,2.2rem)}
+      .avatar-board-group {display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+      .avatar-board-category {min-inline-size:0;border:1px solid var(--interior-line);border-radius:.95rem;
+        background:var(--interior-paper);padding:.7rem}
+      .avatar-board-category h3 {margin:0 0 .55rem;font-size:clamp(.96rem,2.3vw,1.15rem);
+        border-block-end:1px solid var(--interior-line);padding-block-end:.35rem}
+      .avatar-board-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:.45rem}
+      .avatar-board-grid figure {display:grid;justify-items:center;min-inline-size:0;gap:.35rem;margin:0;padding:.4rem;
+        border:1px solid var(--interior-line);border-radius:.65rem;background:var(--interior-ivory)}
+      .avatar-board-grid figcaption {text-align:center;font-size:.9rem;line-height:1.35}
+      .avatar-board-pair {display:flex;justify-content:center;align-items:end;gap:.3rem;inline-size:100%}
+    `;
+    board.append(style);
+    const heading = document.createElement('h1');
+    heading.className='avatar-board-title';
+    heading.textContent='الصور الرمزية للطالبات';
+    board.append(heading);
+    const portraits = avatarOptions().filter(option=>option.group==='girl');
+    portraits.push({grade:'national',id:'national-girl',label:'الاحتفاء الوطني',category:'national'});
+    for (const [grade,label] of [...Object.entries(avatarGrades),['national','الاحتفاء الوطني']]) {
+      const section=document.createElement('section');
+      const title=document.createElement('h2');
+      title.textContent=label;
+      section.append(title);
+      const groups=document.createElement('div');
+      groups.className='avatar-board-group';
+      const categories=grade==='national' ? [['national','']] : Object.entries(avatarCategories);
+      for (const [category,categoryLabel] of categories) {
+        const panel=document.createElement('section');
+        panel.className='avatar-board-category';
+        if (categoryLabel) {
+          const subtitle=document.createElement('h3');
+          subtitle.textContent=categoryLabel;
+          panel.append(subtitle);
+        }
+        const grid=document.createElement('div');
+        grid.className='avatar-board-grid';
+        for (const option of portraits.filter(item=>item.grade===grade && item.category===category)) {
+          const card=document.createElement('figure');
+          const images=document.createElement('div');
+          images.className='avatar-board-pair';
+          const square=avatarArt(option.id,'qprofile-pose');
+          square.style.inlineSize='min(68%,120px)';
+          square.style.borderRadius='.45rem';
+          const circle=avatarArt(option.id,'qabas-avatar-card');
+          circle.style.inlineSize='min(28%,52px)';
+          images.append(square,circle);
+          const caption=document.createElement('figcaption');
+          caption.textContent=option.label;
+          card.append(images,caption);
+          grid.append(card);
+        }
+        panel.append(grid);
+        groups.append(panel);
+      }
+      section.append(groups);
+      board.append(section);
+    }
+    document.body.replaceChildren(board);
+    await document.fonts.ready;
+    const cards=[...board.querySelectorAll('figure')];
+    for (const card of cards) {
+      const [square,circle]=card.querySelectorAll('.qabas-avatar');
+      if (getComputedStyle(square).backgroundPosition!==getComputedStyle(circle).backgroundPosition) {
+        throw new Error('Review crop does not match '+square.dataset.avatar);
+      }
+    }
+    return cards.length;
+  });
+  assert.equal(count,21);
+  assert.doesNotMatch(await page.locator('main').innerText(),/محجب[ةه]/u);
+  await page.screenshot({path:path.join(out,`womens-avatar-review-${width}-${dpr}x-${theme}.png`),fullPage:true,scale:'css'});
+}
+
 async function main() {
   const browser = await chromium.launch({executablePath:process.env.QABAS_CHROME});
   try {
@@ -134,7 +217,7 @@ async function main() {
             return {size:avatar.offsetWidth,height:avatar.offsetHeight,round:style.borderRadius,image:style.backgroundImage};
           });
         });
-        assert.equal(rendered.length, 78);
+        assert.equal(rendered.length, 102);
         for (const {size,height,round,image} of rendered) {
           assert.equal(height,size);
           assert.equal(round,'50%');
@@ -150,7 +233,8 @@ async function main() {
           }));
         }, urls);
         if (out) await page.screenshot({path:path.join(out,`avatar-quality-${width}-${dpr}x-${theme}.png`),fullPage:true,scale:'css'});
-        console.log(`26 portraits, three circle sizes, ${width}px, DPR ${dpr}, ${theme}`);
+        await captureWomensReview(page,width,dpr,theme);
+        console.log(`34 portraits, three circle sizes, ${width}px, DPR ${dpr}, ${theme}`);
       } finally { await context.close(); }
     }
   } finally { await browser.close(); }

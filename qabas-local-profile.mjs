@@ -1,5 +1,5 @@
 import './qabas-profile-achievements.js';
-import {avatarArt, avatarDefaultGrade, avatarGrade, avatarGrades, avatarId, avatarOptions, installAvatarArt, setAvatar, updateAvatar} from './qabas-avatar-library.mjs';
+import {avatarArt, avatarCategories, avatarDefaultGrade, avatarGrade, avatarGrades, avatarId, avatarOptions, installAvatarArt, setAvatar, updateAvatar} from './qabas-avatar-library.mjs';
 
 const styles = document.createElement('link');
 styles.rel = 'stylesheet';
@@ -42,9 +42,9 @@ function chooseAvatar(page, grade, knownGrade, trigger) {
     return select;
   }
   const gradeFilter = filter('الصف', [['','الصفان'],...Object.entries(avatarGrades)], knownGrade ? grade.value : '');
-  const groupFilter = filter('الفئة', [['','الجميع'],['boy','أولاد'],['girl','بنات']]);
-  const categories = [['uniform','الزي المدرسي'],['traditional','الزي البحريني'],['interest','الاهتمامات التعليمية']];
-  const clothingFilter = filter('نوع الصورة', [['','جميع الأنواع'],...categories]);
+  const groupFilter = filter('عرض الشخصيات', [['','الجميع'],['boy','أولاد'],['girl','بنات']]);
+  const categories = Object.entries(avatarCategories);
+  const clothingFilter = filter('فئة الصورة', [['','جميع الفئات'],...categories]);
   const initial = options.find(option => option.id === avatarId(grade.value));
   let selected = initial;
   const preview = node('div', 'qprofile-avatar-preview');
@@ -75,6 +75,7 @@ function chooseAvatar(page, grade, knownGrade, trigger) {
     const visible = options.filter(option => (!gradeFilter.value || option.grade === gradeFilter.value) &&
       (!groupFilter.value || option.group === groupFilter.value) &&
       (!clothingFilter.value || option.category === clothingFilter.value));
+    if (!visible.length) choices.append(node('p', 'qprofile-avatar-empty', 'لا توجد صور توافق هذه التصفية.'));
     for (const [level, title] of Object.entries(avatarGrades)) {
       const group = visible.filter(option => option.grade === level);
       if (!group.length) continue;

@@ -1,18 +1,31 @@
 export const avatarKey = 'qabas-student-avatars-v1';
 export const avatarGrades = Object.freeze({'4':'الصف الرابع','8':'الصف الثامن'});
+export const avatarCategories = Object.freeze({
+  uniform:'الزي المدرسي', traditional:'الزي البحريني الشعبي',
+  interest:'اهتمامات تعليمية', extra:'خيارات إضافية',
+});
 
 const familyStore = () => QabasRoles.familyStores.learner;
 const local = source => QabasRoles.familyStores[source || 'learner'];
 const gradeOptions = Object.fromEntries(Object.keys(avatarGrades).map(grade => {
   const titles = grade === '4' ?
     ['المبتسم','النشيط','الهادئ','القارئ الصغير','المبتسمة','المجتهدة','الواثقة','العالمة الصغيرة'] :
-    ['الواثق','المتأمّل','المتّزن','محبّ التقنية','الواثقة','الباحثة','المجتهدة','المبتكرة'];
+    ['الواثق','المتأمّل','المتّزن','محبّ التقنية','الواثقة','الطموحة','المجتهدة','المبتكرة'];
+  const additions=grade === '4' ? [
+    ['interest','reader','القارئة'],['interest','explorer','المستكشفة'],
+    ['extra','calm','الهادئة'],['extra','bright','المشرقة'],
+  ] : [
+    ['interest','researcher','الباحثة'],['interest','achiever','المتفوقة'],
+    ['extra','poised','المتّزنة'],['extra','creative','المبدعة'],
+  ];
   const descriptors = [
     ['boy','uniform','01'],['boy','uniform','02'],['boy','uniform','03'],['boy','interest',grade==='4'?'reader':'tech'],
     ['girl','uniform','01'],['girl','uniform','02'],['girl','uniform','03'],['girl','interest',grade==='4'?'scientist':'innovator'],
     ['boy','traditional','01'],['boy','traditional','02'],['girl','traditional','01'],['girl','traditional','02'],
+    ...additions.map(([category,variant])=>['girl',category,variant]),
   ];
-  const labels = [...titles,'الثوب والغترة','البشت البحريني','النشل العنابي','النشل البترولي'];
+  const labels = [...titles,'الثوب والغترة','البشت البحريني','النشل العنابي','النشل البترولي',
+    ...additions.map(([, ,label])=>label)];
   return [grade, Object.freeze(descriptors.map(([group,category,variant], cell) => Object.freeze({
     id: `grade${grade}_${group}_${category}_${variant}`, grade, group, category, label: labels[cell], cell,
   })))];
@@ -58,7 +71,7 @@ export function avatarId(grade, {source = 'learner', purpose = 'profile'} = {}) 
   const id = canonicalId(scope, source === 'learner' ? preferences()[scope] : undefined);
   const selected = library.get(id);
   if (purpose === 'national') return selected.group === 'girl' ? 'national-girl' : 'national-boy';
-  if (purpose === 'school' && selected.category === 'traditional')
+  if (purpose === 'school' && ['traditional','extra'].includes(selected.category))
     return gradeOptions[scope][selected.group === 'girl' ? 4 : 0].id;
   return id;
 }
@@ -79,7 +92,7 @@ export function updateAvatar(portrait, id) {
   if (item) {
     portrait.dataset.avatarGrade = item.grade;
     portrait.style.setProperty('--avatar-x', (item.cell % 4) * 100 / 3 + '%');
-    portrait.style.setProperty('--avatar-y', Math.floor(item.cell / 4) * 50 + '%');
+    portrait.style.setProperty('--avatar-y', Math.floor(item.cell / 4) * 100 / 3 + '%');
   } else {
     delete portrait.dataset.avatarGrade;
     portrait.style.removeProperty('--avatar-x');
