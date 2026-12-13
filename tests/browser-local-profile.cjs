@@ -19,6 +19,18 @@ async function main() {
       await page.goto(base + '#progress', {waitUntil: 'domcontentloaded'});
       const profile = page.locator('.qprofile');
       await profile.getByRole('heading', {name: 'رحلتي التعليمية'}).waitFor();
+      const portrait = profile.locator('.qprofile-banner .qabas-avatar');
+      assert.equal(await portrait.getAttribute('data-avatar'), 'school-4-boy');
+      await profile.getByRole('button', {name: 'غيّر الصورة الرمزية'}).click();
+      const picker = page.getByRole('dialog', {name: 'اختر صورتك الرمزية'});
+      assert.ok(await picker.locator('.qabas-avatar').evaluateAll(items =>
+        items.length === 4 && items.every(item => item.offsetWidth >= 48 && item.offsetHeight === item.offsetWidth)));
+      if (process.env.QABAS_PROFILE_SHOTS) {
+        await picker.screenshot({path: path.join(process.env.QABAS_PROFILE_SHOTS, 'avatars-' + width + '-' + theme + '.png')});
+      }
+      await picker.getByRole('button', {name: 'طالبة بالزي البحريني الشعبي'}).click();
+      await picker.waitFor({state: 'hidden'});
+      assert.equal(await portrait.getAttribute('data-avatar'), 'heritage-girl');
       await profile.getByRole('tab', {name: 'إنجازاتي'}).click();
       assert.equal(await profile.locator('.qprofile-badges [data-earned="false"]').count(), 9);
       await profile.getByRole('tab', {name: 'إنجازاتي'}).press('ArrowLeft');
@@ -37,9 +49,11 @@ async function main() {
       await page.reload();
       await profile.waitFor();
       assert.equal(await celebration.count(), 0);
+      assert.equal(await portrait.getAttribute('data-avatar'), 'heritage-girl');
       await profile.getByRole('tab', {name: 'إنجازاتي'}).click();
       assert.deepEqual(await profile.locator('.qprofile-badges [data-earned="true"]').evaluateAll(items => items.map(item => item.dataset.badge)), ['pearl']);
       await profile.getByLabel('عرض إنجازات الصف').selectOption('8');
+      assert.equal(await portrait.getAttribute('data-avatar'), 'school-8-boy');
       assert.deepEqual(await profile.locator('.qprofile-badges [data-earned="true"]').evaluateAll(items => items.map(item => item.dataset.badge)), ['summit']);
       await profile.getByLabel('عرض إنجازات الصف').selectOption('4');
       const backup = await page.evaluate(async () => {
@@ -57,6 +71,19 @@ async function main() {
       if (process.env.QABAS_PROFILE_SHOTS) {
         await profile.screenshot({path: path.join(process.env.QABAS_PROFILE_SHOTS, 'student-' + width + '-' + theme + '.png')});
       }
+      await page.goto(base + '#qb-lessons-timss4math');
+      const learningAvatar = page.locator('.qv2-context-art[data-avatar="school-4-girl"]');
+      await learningAvatar.waitFor();
+      assert.ok(await learningAvatar.evaluate(el => Math.abs(el.offsetWidth - el.offsetHeight) <= 1));
+      assert.ok(await page.evaluate(async () => {
+        const files = ['school', 'heritage'];
+        return (await Promise.all(files.map(async file => {
+          const image = new Image();
+          image.src = './assets/visual-v2/avatars/' + file + '.webp';
+          await image.decode();
+          return image.naturalWidth === 640 && image.naturalHeight === 640;
+        }))).every(Boolean);
+      }));
 
       await page.evaluate(() => {
         const settings = JSON.parse(localStorage.getItem('qabas-roles-v1'));
@@ -73,6 +100,7 @@ async function main() {
         JSON.stringify({width, bounds}));
       assert.ok(Math.abs(bounds[0].width - bounds[1].width) <= 1);
       await cards.first().click();
+      assert.equal(await portrait.getAttribute('data-avatar'), 'heritage-girl');
       await profile.getByRole('tab', {name: 'الإنجازات'}).click();
       assert.equal(await profile.locator('.qprofile-badges [data-badge="pearl"]').getAttribute('data-earned'), 'true');
       assert.equal(await celebration.count(), 0);
