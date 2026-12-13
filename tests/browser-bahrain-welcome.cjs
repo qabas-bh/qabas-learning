@@ -116,7 +116,7 @@ async function inspect(page,base,role,variant,theme,width,height){
       const scene=getComputedStyle(el,'::before');
       return {mascotLeft:mascot.left-frame.left,mascotRight:mascot.right-frame.left,textLeft:textLeft-frame.left,
         sceneWidth:parseFloat(scene.width),sceneHeight:parseFloat(scene.height),
-        cardWidth:frame.width,cardHeight:frame.height,backgroundSize:scene.backgroundSize,mask:scene.maskImage};
+        cardWidth:el.clientWidth,cardHeight:el.clientHeight,backgroundSize:scene.backgroundSize,mask:scene.maskImage};
     });
     assert.ok(bounds.mascotLeft>=0&&bounds.mascotRight<=bounds.textLeft+2,JSON.stringify(bounds));
     assert.ok(Math.abs(bounds.sceneWidth-bounds.cardWidth)<1&&Math.abs(bounds.sceneHeight-bounds.cardHeight)<1);
@@ -137,7 +137,8 @@ async function inspect(page,base,role,variant,theme,width,height){
     return selectors.map(selector=>[...document.querySelectorAll(selector)].filter(el=>el.getClientRects().length).map(el=>{
       const {x,y,width,height}=el.getBoundingClientRect();
       const typography=getComputedStyle(el);
-      const geometry=el.matches('.qv2-hero-art')?[el.offsetWidth,el.offsetHeight]:[x,y,width,height];
+      const geometry=el.matches('.qv2-hero-art')?[el.offsetWidth,el.offsetHeight]:
+        [x,el.matches('.qabas-mobile-tabs')?y:y+scrollY,width,height];
       return [...geometry,el.matches('img')?el.getAttribute('src'):el.innerText,typography.fontSize,typography.color];
     }));
   });
@@ -159,12 +160,38 @@ async function check(browser,base,role,theme,width,height){
     const label=[role,width,height,theme].join(' ');
     assert.deepEqual(after,before,label);
     assert.deepEqual(errors,[],label);
+    let signature;
     if(role!=='welcome'){
+      const upper=page.locator('[data-qabas-role-top]');
+      assert.equal(await upper.locator(':scope > [data-qabas-role-switch]').count(),1);
+      assert.equal(await upper.locator(':scope > #qv2-role-hero').count(),1);
+      assert.equal(await upper.locator('[data-student-profile]').isVisible(),role==='student');
+      signature=await upper.evaluate(frame=>{
+        const bounds=node=>node.getBoundingClientRect();
+        const row=frame.querySelector('[data-qabas-role-switch]');
+        const title=row.querySelector('.qabas-role-home-title');
+        const change=row.querySelector('[data-role-choose]');
+        const scene=frame.querySelector('#qv2-role-hero');
+        const frameStyle=getComputedStyle(frame);
+        const titleStyle=getComputedStyle(title);
+        return {
+          rowHeight:bounds(row).height,
+          titleWidth:bounds(title).width,
+          titleHeight:bounds(title).height,
+          switchX:bounds(change).x-bounds(frame).x,
+          heroY:bounds(scene).y-bounds(frame).y,
+          heroWidth:bounds(scene).width,
+          frame:frameStyle.backgroundColor+' | '+frameStyle.borderRadius,
+          title:titleStyle.backgroundColor+' | '+titleStyle.fontSize
+        };
+      });
       await page.goto(base+'#privacy');
       await page.locator('#detailView.active').waitFor();
       assert.equal(await page.locator('#qv2-role-hero').isVisible(),false);
+      assert.equal(await page.locator('[data-qabas-role-dock] > [data-qabas-role-switch]').count(),1);
     }
     console.log(label);
+    return signature;
   }finally{await context.close();}
 }
 
@@ -179,11 +206,16 @@ async function offline(browser,base){
     assert.ok(cached.every(Boolean),JSON.stringify(cached));
     await context.setOffline(true);
     await page.reload();
-    await page.locator('[data-role-pick=student]').click();
-    const hero=page.locator('#qv2-role-hero');
-    await hero.waitFor();
-    assert.match(await hero.evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/pearling-panorama\.webp/);
-    console.log('Preview scenes are precached and load offline.');
+    for(const [role,scene] of Object.entries(scenes).filter(([role])=>role!=='welcome')){
+      await page.locator('[data-role-pick="'+role+'"]').click();
+      const frame=page.locator('[data-qabas-role-top]');
+      const hero=frame.locator('#qv2-role-hero[data-qv2-welcome-role="'+role+'"]');
+      await hero.waitFor();
+      assert.ok((await hero.evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).includes(scene));
+      assert.equal(await frame.locator('[data-student-profile]').isVisible(),role==='student');
+      await frame.locator('[data-role-choose]').click();
+    }
+    console.log('All three upper interfaces and scenes load from the PWA cache.');
   }finally{await context.close();}
 }
 
@@ -193,8 +225,14 @@ async function offline(browser,base){
   const base='http://127.0.0.1:'+server.address().port+scope;
   const browser=await playwright[engine].launch({executablePath:process.env.QABAS_BROWSER_EXE||process.env.QABAS_CHROME});
   try{
-    for(const [width,height] of viewports)for(const theme of ['light','dark'])for(const role of Object.keys(scenes))
-      await check(browser,base,role,theme,width,height);
+    for(const [width,height] of viewports)for(const theme of ['light','dark']){
+      await check(browser,base,'welcome',theme,width,height);
+      const student=await check(browser,base,'student',theme,width,height);
+      for(const role of ['teacher','parent']){
+        const signature=await check(browser,base,role,theme,width,height);
+        assert.deepEqual(signature,student,role+' '+width+' '+theme+' shared upper layout');
+      }
+    }
     if(engine==='chromium') await offline(browser,base);
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>server.close());

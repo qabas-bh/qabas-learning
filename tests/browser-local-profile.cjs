@@ -22,7 +22,8 @@ async function main() {
       await headerAvatar.waitFor();
       assert.equal(await page.locator('#qabasGuideCards [data-qabas-destination="progress"]').count(), 0);
       assert.equal(await page.locator('#qv2-role-hero .qabas-avatar').count(), 0);
-      assert.equal(await page.locator('#qabasRoleHomeTitle .qabas-role-inline-art').count(), 0);
+      assert.equal(await page.locator('#qabasRoleHomeTitle .qabas-avatar').count(), 0);
+      assert.match(await page.locator('#qabasRoleHomeTitle .qabas-role-inline-art').getAttribute('src'), /welcome\.webp$/);
       const widthInPx = (await headerAvatar.boundingBox()).width;
       assert.equal(widthInPx, width <= 780 ? 44 : 52);
       const bar = page.locator('[data-qabas-role-switch]');

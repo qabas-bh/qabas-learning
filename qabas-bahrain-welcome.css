@@ -58,8 +58,8 @@
   }
   @media (max-width: 520px) {
     :root:not([data-qabas-bahrain-off]) #qv2-role-hero[data-qv2-welcome-role] {
-      --qabas-welcome-veil-start: 25%;
-      --qabas-welcome-veil-end: 43%;
+      --qabas-welcome-veil-start: 21%;
+      --qabas-welcome-veil-end: 37%;
       --qabas-welcome-focus: var(--qabas-welcome-mobile-focus, 54%);
     }
     :root:not([data-qabas-bahrain-off]) #qv2-role-hero[data-qv2-welcome-role] .qv2-hero-art {

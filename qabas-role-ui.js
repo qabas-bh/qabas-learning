@@ -60,8 +60,16 @@
     label.textContent='مسار '+R.roles[R.role].label;
     const studentProfile=title.parentElement?.querySelector('[data-student-profile]');
     if (studentProfile) studentProfile.hidden=R.role!=='student';
-    if (studentProfile && R.role==='student') title.replaceChildren(label);
-    else title.replaceChildren(R.roleImage(R.role,'qabas-role-inline-art'),label);
+    if (!studentProfile || R.role!=='student' || title.closest('[data-qabas-role-top]')) {
+      title.replaceChildren(R.roleImage(R.role,'qabas-role-inline-art'),label);
+    } else title.replaceChildren(label);
+  }
+  function placeControls(inHome) {
+    const control=document.querySelector('[data-qabas-role-switch]');
+    const host=document.querySelector(inHome?'[data-qabas-role-top]':'[data-qabas-role-dock]');
+    if (!host || !control || control.parentElement===host) return;
+    host.prepend(control);
+    renderIdentity(control.querySelector('#qabasRoleHomeTitle'));
   }
   function init(options={}) {
     ({activity=()=>null,showHome,showChooser}=options);
@@ -137,9 +145,8 @@
     nav.innerHTML=R.destinations().map((tier,index)=>'<div class="home-card-grid" data-home-tier="'+
       ['primary','learning','services'][index]+'">'+tier.map(entry=>cardLink(entry)).join('')+'</div>').join('');
     renderIdentity(document.getElementById('qabasRoleHomeTitle'));
-    globalThis.QabasVisualV2?.home(nav,R.role);
-    const welcome=document.getElementById('qv2-role-hero');
-    if(welcome) nav.closest('.qabas-guide').before(welcome);
+    const upper=nav.closest('.entry-layout')?.querySelector('[data-qabas-role-top]');
+    globalThis.QabasVisualV2?.home(upper,R.role);
   }
-  globalThis.QabasRoleUI=Object.freeze({init,switchTo,adapt,cardLink,home,choose});
+  globalThis.QabasRoleUI=Object.freeze({init,switchTo,adapt,cardLink,home,choose,placeControls});
 })();

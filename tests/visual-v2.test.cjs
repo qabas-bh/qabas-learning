@@ -6,20 +6,23 @@ const test=require('node:test');
 const root=path.resolve(__dirname,'..');
 const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 function createDOM(){
- const nodes=new Map();
- const make=tag=>({tag,children:[],attributes:{},classList:{add(){}},setAttribute(key,value){this.attributes[key]=value},addEventListener(){},
- append(...v){this.children.push(...v)},replaceChildren(...v){this.children=v},before(el){nodes.set(el.id,el)},remove(){}});
- const document={createElement:make,getElementById:id=>nodes.get(id)||null};
+ const make=tag=>({tag,children:[],attributes:{},dataset:{},classList:{add(){}},setAttribute(key,value){this.attributes[key]=value},addEventListener(){},
+ append(...v){this.children.push(...v)},replaceChildren(...v){this.children=v},
+ querySelector(selector){return this.children.find(child=>'#'+child.id===selector)||null},remove(){}});
+ const document={createElement:make};
  const context=vm.createContext({document});
  vm.runInContext(read('qabas-roles.js'),context);
  vm.runInContext(read('qabas-visual-v2.js'),context);
- return {V:context.QabasVisualV2,nodes,make};
+ return {V:context.QabasVisualV2,make};
 }
 test('role heroes use correct mascot and never duplicate',()=>{
- const {V,nodes,make}=createDOM(),nav=make('nav');
+ const {V,make}=createDOM(),container=make('div');
  for(const [role,art] of [['student','welcome'],['teacher','organise'],['parent','family']]){
-   V.home(nav,role);assert.equal(nodes.size,1);
-   const hero=nodes.get('qv2-role-hero');assert(hero.children[1].src.endsWith('/'+art+'.webp'));
+   V.home(container,role);assert.equal(container.children.length,1);
+   const [hero]=container.children;
+   assert.equal(hero.id,'qv2-role-hero');
+   assert.equal(hero.dataset.qv2WelcomeRole,role);
+   assert(hero.children[1].src.endsWith('/'+art+'.webp'));
    assert.equal(V.roleImage(role).src,hero.children[1].src);
    assert.equal(V.roleImage(role).loading,'eager');
    assert.equal(hero.children[1].loading,'lazy');

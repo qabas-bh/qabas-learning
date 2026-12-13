@@ -75,14 +75,17 @@ async function checkRoleRow(page,role,isHome) {
     return {label:label.textContent,heading:label.getAttribute('role'),
       profile:profileBox?{fits:profileBox.right<=b.left+1,touch:profileBox.height>=44,route:profile.hash}:null,
       asset:label.querySelector('img')?.getAttribute('src')?.split('/').pop(),
-      aligned:a.left>=b.right-1&&Math.abs(a.top+a.bottom-b.top-b.bottom)<3&&Math.abs(bar.left-start.left)<2,
+      home:Boolean(el.closest('[data-qabas-role-top]')),
+      aligned:a.left>=b.right-1&&Math.abs(a.top+a.bottom-b.top-b.bottom)<3&&
+        (Boolean(el.closest('[data-qabas-role-top]'))||Math.abs(bar.left-start.left)<2),
       fits:bar.left>=0&&bar.right<=innerWidth&&b.height>=44,
       hasIcon:!!button.querySelector('[data-icon-action="switch"]'),
       style:[style.width,style.height,style.fontSize,style.borderRadius,style.color,style.backgroundColor,style.padding]};
   });
   assert.equal(data.label,roleLabels[role]);
   assert.equal(data.heading,isHome?'heading':null);
-  assert.equal(data.asset,{teacher:'organise.webp',parent:'family.webp'}[role]);
+  assert.equal(data.home,isHome);
+  assert.equal(data.asset,role==='student'&&!isHome?undefined:{student:'welcome.webp',teacher:'organise.webp',parent:'family.webp'}[role]);
   assert.deepEqual(data.profile,role==='student'?{fits:true,touch:true,route:'#progress'}:null);
   assert.ok(data.aligned&&data.fits&&data.hasIcon,JSON.stringify(data));
   assert.equal(await page.locator('[data-role-choose]:visible').count(),1);
@@ -254,6 +257,15 @@ async function checkOffline(browser,base) {
     await picker.waitFor();
     assert.equal(await cssColumns(picker),3);
     await picker.getByRole('button',{name:'الطالب',exact:true}).click();
+    await page.locator('[data-qabas-role-top] > .role-switch .qabas-student-profile:not([hidden])').waitFor();
+    // The picker and the first card share screen coordinates on mobile.
+    await page.mouse.move(0,0);
+    await page.evaluate(async()=>{
+      await document.fonts.ready;
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      await Promise.all([...document.querySelectorAll('#qabasGuideCards .home-card')].flatMap(card=>
+        card.getAnimations().map(animation=>animation.finished.catch(()=>{}))));
+    });
     await checkPairs(page,'#qabasGuideCards [data-home-tier="primary"]');
   } finally {
     await context.close();

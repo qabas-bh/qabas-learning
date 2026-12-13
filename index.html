@@ -1495,8 +1495,10 @@ body:not(.entry-mode) .interior-brand {
   </header>
 
   <div class='container'>
-    <div class="role-switch qb-no-print" data-qabas-role-switch aria-hidden="true">
-      <span id="qabasRoleHomeTitle" class="qabas-role-home-title" tabindex="-1"></span>
+    <div data-qabas-role-dock>
+      <div class="role-switch qb-no-print" data-qabas-role-switch aria-hidden="true">
+        <span id="qabasRoleHomeTitle" class="qabas-role-home-title" tabindex="-1"></span>
+      </div>
     </div>
     <div class="topnav interior-brand">
       <div class="interior-brand-mark">
@@ -1523,6 +1525,7 @@ body:not(.entry-mode) .interior-brand {
         </section>
       </section>
       <section id="homeView" class="entry-home hide"><div class="entry-layout">
+        <div class="qabas-role-top qb-no-print" data-qabas-role-top></div>
         <section class="qabas-guide" aria-labelledby="qabasGuideTitle">
           <h2 id="qabasGuideTitle" tabindex="-1">دليلك في قَبَس</h2>
           <div id="qabasGuideResume" class="qb-toolbar"></div>
@@ -18003,6 +18006,7 @@ function renderRoute() {
   welcome.hidden=!choosing;
   document.body.toggleAttribute('data-qabas-welcome',choosing);
   if(choosing){
+    QabasRoleUI.placeControls(false);
     document.body.classList.add('entry-mode');
     document.body.classList.remove('print-worksheet');
     document.getElementById('homeView').classList.add('hide');
@@ -18044,6 +18048,7 @@ function renderRoute() {
     teacherWorksheetPath || teacherPanel || familyPath || familyReports || journey || scienceScope || transferGuide || masteryScope || ['story','timss','timss4','timss8'].includes(id)
     || Object.hasOwn(banks,id) || Object.hasOwn(learningPages,id);
   document.body.classList.toggle('entry-mode', !hasRoute);
+  QabasRoleUI.placeControls(!hasRoute);
   const roleTitle=document.getElementById('qabasRoleHomeTitle');
   if (hasRoute) {
     roleTitle.removeAttribute('role');

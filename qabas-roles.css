@@ -327,7 +327,56 @@ body.entry-mode:has(.qabas-guide) .role-switch [data-role-map] { display: none; 
     gap:clamp(.65rem,1.8vw,1.15rem);
     padding-block:.25rem 1.15rem;
   }
-  #homeView .entry-layout > .qv2-hero { margin-block:0 }
+  [data-qabas-role-dock] { display:contents; }
+  .qabas-role-top {
+    --q-role-top-radius:clamp(.85rem,1.75vw,1.4rem);
+    --q-role-top-inset:clamp(.32rem,.9vw,.7rem);
+    --q-role-top-line:color-mix(in srgb,var(--q-card-outline) 58%,var(--q-ui-ivory));
+    --q-role-title-width:clamp(7rem,31vw,9rem);
+    box-sizing:border-box;
+    min-inline-size:0;
+    padding:var(--q-role-top-inset);
+    border:1px solid var(--q-role-top-line);
+    border-radius:var(--q-role-top-radius);
+    background:var(--q-ui-ivory);
+    box-shadow:0 2px 8px color-mix(in srgb,var(--q-ui-ink) 7%,transparent);
+  }
+  .qabas-role-top > .role-switch[data-qabas-role-switch] {
+    display:grid;
+    grid-template-columns:minmax(var(--q-role-title-width),1fr) auto minmax(0,1fr);
+    gap:clamp(.25rem,1vw,.6rem);
+    margin:0 0 var(--q-role-top-inset);
+    inline-size:100%;
+    min-block-size:52px;
+  }
+  .qabas-role-top .qabas-role-home-title {
+    box-sizing:border-box;
+    inline-size:var(--q-role-title-width);
+    min-block-size:44px;
+    padding:.2rem .25rem;
+    justify-content:center;
+    white-space:nowrap;
+    border-radius:.65rem;
+    background:color-mix(in srgb,var(--q-ui-accent) 14%,var(--q-ui-paper));
+    font-size:clamp(.70rem,2.35vw,.97rem);
+  }
+  .qabas-role-top .qabas-role-inline-art {
+    inline-size:clamp(23px,4vw,30px);
+    block-size:clamp(23px,4vw,30px);
+  }
+  .qabas-role-top [data-role-choose] { grid-column:2;justify-self:center; }
+  .qabas-role-top .qabas-student-profile:not([hidden]) { grid-column:3;justify-self:end; }
+  .qabas-role-top > .qv2-hero {
+    margin:0;
+    border:1px solid var(--q-role-top-line);
+    border-radius:calc(var(--q-role-top-radius) - var(--q-role-top-inset) / 2);
+  }
+  @media (max-width:780px), (pointer:coarse) and (max-height:500px) and (max-width:950px) {
+    .qabas-role-top > .role-switch[data-qabas-role-switch] { min-block-size:44px; }
+  }
+  @media (max-width:380px) {
+    .qabas-role-top .qabas-student-profile-label { display:none; }
+  }
   @media (min-height:700px) {
     body[data-qabas-welcome] > .container:has(> #qabasMain) { margin-block:auto }
     body[data-qabas-welcome] > .qr-page-trigger { margin-block-start:0 }
