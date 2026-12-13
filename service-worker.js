@@ -1,4 +1,4 @@
-const version='2026-12-13-qabas-grade-avatar-library';
+const version='2026-12-13-qabas-avatar-rendering-quality';
 const cleanQuestionCrops=[
   './assets/assessment-questions/timss4math-source-ch1-19-graph.webp',
   './assets/assessment-questions/timss4math-source-memo2-measure-8-graph.webp',
@@ -49,6 +49,9 @@ const paths=["./qabas-visual-v2.css?v=1","./qabas-visual-v2.js?v=1","./qabas-rol
   './qabas-local-profile.mjs','./qabas-local-profile.css','./qabas-profile-achievements.js',
   './qabas-avatar-library.mjs','./assets/visual-v2/avatars/school.webp','./assets/visual-v2/avatars/heritage.webp',
   './assets/visual-v2/avatars/grade-4.webp','./assets/visual-v2/avatars/grade-8.webp',
+  './assets/visual-v2/avatars/grade-4-small.webp','./assets/visual-v2/avatars/grade-4-medium.webp','./assets/visual-v2/avatars/grade-4-large.webp',
+  './assets/visual-v2/avatars/grade-8-small.webp','./assets/visual-v2/avatars/grade-8-medium.webp','./assets/visual-v2/avatars/grade-8-large.webp',
+  './assets/visual-v2/avatars/heritage-small.webp','./assets/visual-v2/avatars/heritage-medium.webp','./assets/visual-v2/avatars/heritage-large.webp',
   './assets/visual-v2/achievement-badges/approval-sheet.webp','./assets/visual-v2/achievement-badges/bahrain-flag-preview.webp',
   './qabas-report-pdf.js?v=documents','./qabas-report-pdf.js?v=training-plan','./qabas-print.js?v=documents',
   './qabas-question-source.js','./qabas-mastery.js?v=cognitive-performance','./qabas-progress-data.js?v=cognitive-performance',

@@ -99,12 +99,12 @@ async function main() {
       await learningAvatar.waitFor();
       assert.ok(await learningAvatar.evaluate(el => Math.abs(el.offsetWidth - el.offsetHeight) <= 1));
       assert.ok(await page.evaluate(async () => {
-        const files = ['grade-4', 'grade-8'];
+        const files = ['grade-4-large', 'grade-8-large'];
         return (await Promise.all(files.map(async file => {
           const image = new Image();
           image.src = './assets/visual-v2/avatars/' + file + '.webp';
           await image.decode();
-          return image.naturalWidth === 1152 && image.naturalHeight === 864;
+          return image.naturalWidth === 1440 && image.naturalHeight === 1080;
         }))).every(Boolean);
       }));
 

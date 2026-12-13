@@ -190,9 +190,9 @@ async function checkOffline(browser,base) {
     assert.ok(await page.evaluate(async ()=>{
       const checks=await Promise.all(['4','8'].map(async grade=>{
         const image=new Image();
-        image.src='./assets/visual-v2/avatars/grade-'+grade+'.webp';
+        image.src='./assets/visual-v2/avatars/grade-'+grade+'-medium.webp';
         await image.decode();
-        return image.naturalWidth===1152;
+        return image.naturalWidth===960;
       }));
       return checks.every(Boolean);
     }));

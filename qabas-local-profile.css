@@ -20,21 +20,37 @@
   background-repeat: no-repeat;
   background-size: 400% 300%;
   background-position: var(--avatar-x, 0%) var(--avatar-y, 0%);
+  background-image: var(--qabas-avatar-image, var(--qabas-avatar-medium));
 }
 .qabas-avatar[data-avatar-grade="4"] {
   background-color: light-dark(#fbf2dc, #283e46);
-  background-image: url("assets/visual-v2/avatars/grade-4.webp");
+  --qabas-avatar-small: url("assets/visual-v2/avatars/grade-4-small.webp");
+  --qabas-avatar-medium: url("assets/visual-v2/avatars/grade-4-medium.webp");
+  --qabas-avatar-large: url("assets/visual-v2/avatars/grade-4-large.webp");
 }
 .qabas-avatar[data-avatar-grade="8"] {
   background-color: light-dark(#e7f0eb, #203944);
-  background-image: url("assets/visual-v2/avatars/grade-8.webp");
+  --qabas-avatar-small: url("assets/visual-v2/avatars/grade-8-small.webp");
+  --qabas-avatar-medium: url("assets/visual-v2/avatars/grade-8-medium.webp");
+  --qabas-avatar-large: url("assets/visual-v2/avatars/grade-8-large.webp");
 }
 .qabas-avatar[data-avatar^="national-"] {
-  background-image: url("assets/visual-v2/avatars/heritage.webp");
+  --qabas-avatar-small: url("assets/visual-v2/avatars/heritage-small.webp");
+  --qabas-avatar-medium: url("assets/visual-v2/avatars/heritage-medium.webp");
+  --qabas-avatar-large: url("assets/visual-v2/avatars/heritage-large.webp");
   background-size: 200% 200%;
   background-position: 0 100%;
 }
 .qabas-avatar[data-avatar="national-girl"] { background-position: 100% 100%; }
+.qabas-avatar:is(.qprofile-pose, .qv2-context-art, .qprofile-avatar-preview .qabas-avatar) {
+  --qabas-avatar-image: var(--qabas-avatar-large);
+}
+@media (max-resolution: 2dppx) {
+  .qabas-avatar:is(.qabas-role-inline-art, .qabas-avatar-welcome) {
+    --qabas-avatar-image: var(--qabas-avatar-small);
+  }
+}
+.qabas-avatar.qv2-context-art { max-inline-size: 120px; max-block-size: 120px; }
 .qabas-avatar.qabas-role-inline-art { inline-size: clamp(1.75rem, 5vw, 2.45rem); block-size: auto; }
 .qabas-avatar.qabas-avatar-card { inline-size: 100%; }
 .qv2-hero strong:has(> .qabas-avatar-welcome) { display: inline-flex; align-items: center; gap: .4rem; }
@@ -52,7 +68,7 @@
   padding-block: .25rem;
   background: var(--interior-paper, var(--panel, #fffdf5));
 }
-.qprofile-avatar-preview .qabas-avatar { flex: none; inline-size: clamp(3.5rem, 17vw, 5rem); }
+.qprofile-avatar-preview .qabas-avatar { flex: none; inline-size: clamp(3.5rem, 17vw, 6rem); }
 .qprofile-avatar-preview p { display: grid; gap: .2rem; margin: 0; }
 .qprofile-avatar-filters {
   display: grid;
@@ -99,7 +115,7 @@
 }
 .qprofile-pose {
   display: block;
-  inline-size: clamp(4rem, 16vw, 8rem);
+  inline-size: clamp(4rem, 16vw, 7.5rem);
   aspect-ratio: 1;
   object-fit: contain;
 }
