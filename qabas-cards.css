@@ -408,6 +408,11 @@ body:not(.entry-mode) .interior-compact-nav > button:active:not([aria-current]) 
     outline: 2px solid var(--q-ui-accent);
     outline-offset: 3px;
   }
+  /* These headings receive focus to announce a new view. Interactive controls retain their rings. */
+  #detailView :is(.detail-head,.family-empty) :is(h2,h3)[tabindex="-1"]:focus,
+  dialog.qabas-install-guide :is(h2,h3)[tabindex="-1"]:focus {
+    outline: none;
+  }
   .qabas-skip-content {
     position: fixed;
     z-index: 40;
