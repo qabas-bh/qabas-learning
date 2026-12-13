@@ -16,7 +16,6 @@ const gradeOptions = Object.fromEntries(Object.keys(avatarGrades).map(grade => {
     ['extra','calm','الهادئة'],['extra','bright','المشرقة'],
   ] : [
     ['interest','researcher','الباحثة'],['interest','achiever','المتفوقة'],
-    ['extra','poised','المتّزنة'],['extra','creative','المبدعة'],
   ];
   const descriptors = [
     ['boy','uniform','01'],['boy','uniform','02'],['boy','uniform','03'],['boy','interest',grade==='4'?'reader':'tech'],
@@ -39,6 +38,8 @@ export function avatarOptions(grade) {
 function canonicalId(grade, id) {
   const existing = library.get(id);
   if (existing?.grade === grade) return id;
+  if (grade === '8' && ['grade8_girl_extra_poised','grade8_girl_extra_creative'].includes(id))
+    return gradeOptions[grade][4].id;
   const legacy = {
     ['school-'+grade+'-boy']:0, ['school-'+grade+'-girl']:4, 'heritage-boy':8, 'heritage-girl':10,
   };

@@ -1,4 +1,4 @@
-const version='2026-12-13-qabas-expanded-womens-avatar-board';
+const version='2026-12-13-qabas-avatar-picker-options';
 const cleanQuestionCrops=[
   './assets/assessment-questions/timss4math-source-ch1-19-graph.webp',
   './assets/assessment-questions/timss4math-source-memo2-measure-8-graph.webp',

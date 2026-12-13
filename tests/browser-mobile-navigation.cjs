@@ -186,7 +186,7 @@ async function checkOffline(browser,base) {
     await page.getByRole('tab',{name:'إنجازاتي'}).click();
     assert.equal(await page.locator('.qprofile-badges button').count(),9);
     await page.getByRole('button',{name:'غيّر الصورة الرمزية'}).click();
-    assert.equal(await page.locator('.qprofile-avatar-picker [data-choice]').count(),32);
+    assert.equal(await page.locator('.qprofile-avatar-picker [data-choice]').count(),30);
     assert.ok(await page.evaluate(async ()=>{
       const checks=await Promise.all(['4','8'].map(async grade=>{
         const image=new Image();
