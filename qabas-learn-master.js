@@ -588,6 +588,22 @@
       '<p>'+cited(data)+'</p></details><div class="q-workspace-actions qlm-summary-actions">'+
       button('print',actionLabel('print','طباعة ملخص الدرس'))+
       button('download',actionLabel('download','تنزيل الملخص PDF'))+lessonBack(path,skill)+'</div></section>';
+    // The visual lesson is additive and only shown for reviewed pilot IDs in the student route.
+    if(QabasRoles.role==='student'&&((path==='timss4math'&&skill==='7-7')||(path==='timss4science'&&skill==='1-1'))){
+      const panel=document.createElement('details');panel.className='learning-box qvl-details';
+      const summary=document.createElement('summary');summary.textContent='شاهد وتعلّم';
+      const holder=document.createElement('div');holder.setAttribute('aria-label','الشرح المرئي');
+      panel.append(summary,holder);root.querySelector('.qlm-summary-panel').before(panel);
+      let mounted=null,pending=null;
+      panel.addEventListener('toggle',()=>{
+        if(!panel.open){mounted?.stop();return}
+        if(mounted||pending)return;
+        holder.textContent='جارٍ فتح الشرح المرئي…';
+        pending=import(new URL('./visual-lessons/player.mjs',location.href).href).then(m=>{
+          if(panel.isConnected&&panel.open)mounted=m.mountVisualLesson(holder,path,skill);
+        }).catch(()=>{if(panel.isConnected)holder.textContent='تعذّر فتح الشرح المرئي. حاول مرة أخرى.'}).finally(()=>{pending=null});
+      });
+    }
     const stage=root.querySelector('[data-qlm-stage]');
     const reader=root.querySelector('.qlm-reader');
     function buildSummary(){
