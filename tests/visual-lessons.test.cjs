@@ -23,3 +23,10 @@ test('audio URLs are not precached by the service worker',()=>{
  const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
  assert.match(sw,/visual-lessons\/\x27\+file/);assert.doesNotMatch(sw,/v3b\.fal\.media|visual-lessons\/v1\/.*\.mp3/);
 });
+
+test('the R2 pilot configuration resolves both uploaded objects without fal fallback',async()=>{
+ const {mediaConfig}=await import('../visual-lessons/media-config.mjs');const {lessons,audioSource}=await import('../visual-lessons/manifest.mjs');
+ assert.equal(mediaConfig.allowTemporaryPreview,false);
+ assert.equal(audioSource(lessons['timss4math|7-7']).url,"https://pub-27e32f300be44afc914cef9dd1d43f3f.r2.dev/%D9%82%D8%A8%D8%B3/visual-lessons/v1/timss4math/7-7.mp3");
+ assert.equal(audioSource(lessons['timss4science|1-1']).url,"https://pub-27e32f300be44afc914cef9dd1d43f3f.r2.dev/%D9%82%D8%A8%D8%B3/visual-lessons/v1/timss4science/1-1.mp3");
+});
