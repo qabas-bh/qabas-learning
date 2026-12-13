@@ -28,6 +28,8 @@ export function mountVisualLesson(host,path,skill){
  async function start(sequence){if(disposed||!source){message('التسجيل غير متوفر. تابع الخطوات بصريًا.');return}
    stop();active=true;run=sequence;const id=serial;const range=entry.ranges[index];play.textContent='إيقاف الشرح';auto.textContent='إيقاف الشرح';controller=new AbortController();
    try{
+    // Preload only after the student's play gesture, never on page load.
+    audio.preload='auto';
     if(!prepared){const p=await prepareAudio(source,controller.signal);if(id!==serial||disposed){if(p.object)URL.revokeObjectURL(p.url);return}prepared=p;audio.src=p.url}
     if(id!==serial||disposed)return;
     const live=()=>id===serial&&active&&!disposed;
