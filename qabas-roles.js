@@ -46,7 +46,7 @@
   const changeHandlers=new Set();
   const namespace='qabas-role-data:';
   const realm=()=>role==='teacher'?'teacher':role==='parent'&&!familyAccess?'parent':'learner';
-  const localKeys=/^(?:qabas-learning-(?:attempts-v1$|last-form-v1-)|qabas-pdf-student-v1$|qabas-next-v1-(?:evidence$|reviews$|lab-log$|lab-history$|diagnostic-queue-|lesson-resume$|last-subject$|science8-last-forms$|draft-|math8-form-)|qabas-science-timss[48]science-[12]-(?:drive|treasures):|pearls-v1:|bahrain-drive-v1:|qabas-(?:privacy-reset-v1$|transfer-))/;
+  const localKeys=/^(?:qabas-learning-(?:attempts-v1$|last-form-v1-)|qabas-pdf-student-v1$|qabas-next-v1-(?:evidence$|reviews$|lab-log$|lab-history$|diagnostic-queue-|lesson-resume$|last-subject$|science8-last-forms$|draft-|math8-form-)|qabas-science-timss[48]science-[12]-(?:drive|treasures):|pearls-v1:|bahrain-drive-v1:|qabas-(?:privacy-reset-v1$|profile-celebrations-v1$|transfer-))/;
   function scopedStorage(area) {
     const physical=key=>area()!=='learner'&&localKeys.test(key)?namespace+area()+':'+key:key;
     function visibleKeys() {
@@ -81,7 +81,7 @@
     ['daily','تحدي اليوم','daily','explore','ps','simple',dailyDescription,50],
     ['games','الألعاب التعليمية','games','explore','tps','full','التعلّم من خلال اللعب في الرياضيات والعلوم.'],
     ['fourth-math-games','ألعاب رياضيات الصف الرابع','games','explore','tps','full','سباق المعرفة ومغامرة كنوز الأعداد.'],
-    ['progress',{parent:'رحلة تقدّم ابني',student:'رحلة تقدمي'},'progress','progress','ps','simple',{parent:'تابع تقدّم ابنك التعليمي، وتعرّف على نقاط قوته والمهارات التي تحتاج إلى دعم.',student:'مراجعة المحاولات المحفوظة على الجهاز.'},58,'تقارير إتقان نتائج'],
+    ['progress',{parent:'رحلة ابني التعليمية',student:'ملفي الشخصي'},'progress','progress','ps','simple',{parent:'تابع تقدّم ابنك وإنجازاته وتقاريره التعليمية',student:'تابع تقدّمك وإنجازاتك وتقاريرك.'},58,'تقارير إتقان نتائج'],
     ['progress-transfer',{student:'نقل تقدّمي التعليمي',parent:'نقل تقدم ابني',teacher:'نقل تقدم التجارب المهنية'},'transfer','services','tps','simple','تصدير واستعادة السجل المحلي في مساحة العمل الحالية.'],
     ['guide','مساندة التعلّم في المنزل','family','family','p','simple','إرشادات وتدريب للأسرة.',12,'ركن أولياء الأمور الأسرة الأهل الوالدين'],
     ['teachers','دليل المعلم','teacher-guide','professional','t','full','التخطيط والاستفادة من أدوات قَبَس.',30],
@@ -109,7 +109,7 @@
       ['learning-hub~learn','أتعلّم وأتدرّب','الدروس والتدريبات.','training'],games,
       ['learning-hub~test','أختبر نفسي','الاختبارات والتشخيص.','simulation'],labs,
       ['daily','تحدّي اليوم',dailyDescription,'daily'],
-      ['progress','أتابع تقدّمي','نتائجي وتقاريري.','progress'],
+      ['progress','ملفي الشخصي','تقدّمي وإنجازاتي وتقاريري.','progress'],
       ['mastery','خطواتي نحو الإتقان','طوّر مهاراتك خطوة بخطوة.','mastery'],study
     ],[transfer('نقل تقدّمي التعليمي'),...services]],
     teacher:[[
@@ -124,9 +124,8 @@
       ['teachers','دليل المعلم','وظّف أدوات المنصة في التعليم.','teacher-guide']
     ],[study,transfer('نقل التقدّم'),...services]],
     parent:[[
-      ['progress','رحلة تقدّم ابني','تابع نتائج ابنك ونقاط قوته وأولوياته التعليمية.','family-progress'],
-      ['guide','مساندة التعلّم في المنزل','تعرّف إلى كيفية مساعدة ابنك.','family'],
-      ['progress~reports','تقارير ابني','اعرض التقارير واطبعها أو نزّلها.','report']
+      ['progress','رحلة ابني التعليمية','تابع تقدّم ابنك وإنجازاته وتقاريره التعليمية','family-progress'],
+      ['guide','مساندة التعلّم في المنزل','تعرّف إلى كيفية مساعدة ابنك','family']
     ],[...grades,transfer('نقل تقدّم ابني','استورد سجل التقدّم أو صدّره.'),study],services]
   };
   // Retain the old group destinations for saved and direct links.

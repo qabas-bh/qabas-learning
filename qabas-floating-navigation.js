@@ -8,7 +8,7 @@
     student:[
       ['learning-hub~learn','تعلّم وأتقن','lessons',/^(?:learning-hub~learn|qb-(?:lessons|desk|study)-)/,'qb-lessons'],
       ['games','الألعاب','games',/^(?:games|fourth-math-games|qb-games-|science-games-|star-play|play)/],
-      ['progress','تقدّمي','progress',/^(?:progress(?:$|~)|mastery$|qb-(?:map|review)-)/]
+      ['progress','ملفي','progress',/^(?:progress(?:$|~)|mastery$|qb-(?:map|review)-)/]
     ],
     teacher:[
       ['teachers','رفيق المعلم','classes',/^teachers(?:$|~)/],
@@ -16,9 +16,8 @@
       ['qb-teacher~class','التقارير','reports',/^qb-teacher~(?:class|student|report)/]
     ],
     parent:[
-      ['progress','رحلة ابني','progress',/^(?:progress(?:$|~(?!reports(?:$|&)))|qb-parent-)/],
-      ['guide','دعم ابني','family',/^(?:guide|family-mastery|training|paper-assessment|daily)(?:$|~)/],
-      ['progress~reports','التقارير','reports',/^progress~reports(?:$|&)/]
+      ['progress','رحلة ابني','progress',/^(?:progress(?:$|~)|qb-parent-)/],
+      ['guide','دعم ابني','family',/^(?:guide|family-mastery|training|paper-assessment|daily)(?:$|~)/]
     ]
   };
   const artBase=new URL('./assets/visual-v2/icons/',document.currentScript.src);
@@ -135,6 +134,7 @@
 
     renderTabs(role) {
       this.currentRole=role;
+      this.bar.dataset.role=role;
       this.bar.replaceChildren();
       this.routeButtons.clear();
       for(const tab of [homeTab,...tabs[role]]) {

@@ -17,9 +17,9 @@ const server=http.createServer((req,res)=>{
   fs.createReadStream(file).pipe(res);
 });
 const roles={
-  student:[['تعلّم وأتقن','learning-hub~learn'],['الألعاب','games'],['تقدّمي','progress']],
+  student:[['تعلّم وأتقن','learning-hub~learn'],['الألعاب','games'],['ملفي','progress']],
   teacher:[['رفيق المعلم','teachers'],['التقويم','learning-hub~assessment-tools'],['التقارير','qb-teacher~class']],
-  parent:[['رحلة ابني','progress'],['دعم ابني','guide'],['التقارير','progress~reports']]
+  parent:[['رحلة ابني','progress'],['دعم ابني','guide']]
 };
 const sizes=[[320,568],[390,844],[412,915],[768,1024],[844,390],[1366,768]];
 const shotDir=process.env.QABAS_NAV_SHOTS;
@@ -181,8 +181,10 @@ async function checkOffline(browser,base) {
     await page.reload();
     const tabs=page.locator('.qabas-mobile-tabs');
     await tabs.waitFor();
-    await tabs.getByRole('button',{name:'تقدّمي',exact:true}).click();
+    await tabs.getByRole('button',{name:'ملفي',exact:true}).click();
     await page.waitForURL('**/#progress');
+    await page.getByRole('tab',{name:'إنجازاتي'}).click();
+    assert.equal(await page.locator('.qprofile-badges button').count(),9);
     assert.equal(await page.evaluate(()=>localStorage.getItem('qabas-learning-attempts-v1')),'[]');
     assert.ok(await tabs.locator('img').evaluateAll(images=>images.every(img=>img.complete&&img.naturalWidth)));
   } finally {

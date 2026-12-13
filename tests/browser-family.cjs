@@ -74,6 +74,7 @@ async function main(){
   };
   const select=async(page,key)=>{
     await go(page,'progress');
+    await page.getByRole('tab',{name:'الأداء'}).click();
     await page.locator('.family-path-picker > summary').click();
     await page.locator('a.family-path[href="#progress~family-'+key+'"]').click();
     await page.locator('.family-progress').waitFor();
@@ -154,14 +155,16 @@ async function main(){
     await go(page,'progress');
     await role(page,'parent');
     const parentHome=page.locator('#homeView .qabas-guide nav');
-    assert.equal(await parentHome.locator('[data-qabas-destination]').count(),11);
+    assert.equal(await parentHome.locator('[data-qabas-destination]').count(),10);
     await parentHome.locator('a[href="#progress"]').click();
+    await page.getByRole('tab',{name:'الأداء'}).click();
     await page.getByRole('heading',{name:'ملخص المتابعة الأسرية'}).waitFor();
     assert.equal(await page.locator('.family-log[open]').count(),0);
     if(process.env.QABAS_FAMILY_PDF_DIR)await page.locator('.family-progress').screenshot({path:path.join(process.env.QABAS_FAMILY_PDF_DIR,'family-summary.png')});
     await select(page,'timss4math');
     assert.equal(await page.locator('.family-log-row').count(),5);
     assert.equal(await page.locator('.family-path-picker > summary').innerText(),'تغيير الصف أو المادة');
+    await page.getByRole('tab',{name:'التقارير'}).click();
     await page.locator('.family-log > summary').click();
     assert.match(await page.locator('.family-log').innerText(),/تحدي|الاختبار|الألعاب/);
     assert.match(await page.locator('.family-log').innerText(),/مغامرة كنوز الأعداد/);
@@ -191,6 +194,7 @@ async function main(){
     await page.evaluate(()=>{window.dispatchEvent(new Event('afterprint'));});
     await downloadPdf(page,page.getByRole('button',{name:'تنزيل تقرير التقدّم PDF'}),'family-filtered');
     await go(page,'progress');
+    await page.getByRole('tab',{name:'التقارير'}).click();
     await page.getByText('تقارير جميع المواد',{exact:true}).click();
     await downloadPdf(page,page.getByRole('button',{name:'تنزيل تقارير جميع المواد PDF'}),'family-complete');
     await page.getByRole('button',{name:'طباعة تقارير جميع المواد',exact:true}).click();
@@ -214,6 +218,7 @@ async function main(){
     assert(!packet.text.includes('طالب تجريبي فقط'));
     const tablet=await setup('parent',{width:768,height:950},'dark');
     await go(tablet.page,'progress');
+    await tablet.page.getByRole('tab',{name:'الأداء'}).click();
     await tablet.page.locator('.family-empty').getByText('لا توجد نتائج محفوظة').waitFor();
     assert.equal(await tablet.page.locator('meter').count(),0);
     await tablet.page.locator('.family-empty').getByRole('link',{name:'استيراد تقدّم ابني'}).click();

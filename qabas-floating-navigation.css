@@ -156,6 +156,7 @@ html[data-qabas-standalone="game"] body:has(:is(#dive,#play):not(.hidden)) > qab
     box-shadow:0 -4px 16px #153f4512;
     pointer-events:auto;
   }
+  .qabas-mobile-tabs[data-role="parent"] { grid-template-columns:repeat(4,minmax(44px,1fr)); }
   .qabas-mobile-tabs button,.qabas-mobile-more button {
     display:flex;
     align-items:center;

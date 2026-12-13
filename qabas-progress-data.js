@@ -322,20 +322,25 @@
       return list(names,2)&&names.length===2&&names.every(x=>typeof x==='string'&&x.trim().length>0);
     } catch { return false; }
   };
-  function sourceGame(id,storageKeys) {
+  function sourceGame(id,storageKeys,identity) {
     const [base,version]=gameTypes[id];
     const stored=gamePayload(id,read(gameKey(id),null));
     const candidates=union(storageKeys.flatMap(k=>k.startsWith(base)&&k.endsWith(version)?
       [k.slice(0,-version.length)]:k.startsWith(base)?[k]:[])).filter(k=>profileKey(k,id));
     const selected=dataStorage.getItem(activeKey(id));
-    const profile=candidates.includes(selected)?selected:candidates.length===1?candidates[0]:null;
+    const matching=identity?candidates.filter(key=>{
+      const [name,section]=JSON.parse(key.slice(base.length));
+      const student=QabasPdfName.normalize({name,section});
+      return student.name===identity.name&&student.section===identity.section;
+    }):candidates;
+    const profile=matching.includes(selected)?selected:matching.length===1?matching[0]:null;
     if (!profile) return {data:stored,ambiguous:candidates.length>1};
     const local={stages:stages(read(profile,{})),version,run:gameRun(read(profile+version,null),true),
       history:gameHistory(read(activityKey(profile),[]))};
     const data=mergeGame(local,stored);
     return {data:gamePayload(id,data),ambiguous:false};
   }
-  function collect() {
+  function collect({gameProfile}={}) {
     const storageKeys=dataStorage.keys?.() || Array.from({length:dataStorage.length},(_,i)=>dataStorage.key(i)).filter(Boolean);
     const data={attempts:values(read(keys.attempts,[]),record).map(attempt).filter(Boolean),
       evidence:values(read(keys.evidence,[]),record).map(evidence).filter(Boolean),
@@ -351,7 +356,7 @@
       else if (raw) skipped++;
     }
     for (const id of Object.keys(gameTypes)) {
-      const {data:game,ambiguous}=sourceGame(id,storageKeys);
+      const {data:game,ambiguous}=sourceGame(id,storageKeys,gameProfile);
       if (game) data.games[id]=game;
       if (ambiguous) skipped++;
     }
@@ -372,7 +377,12 @@
     Object.keys(data.labs).length||data.labHistory?.length||data.resume||Object.keys(data.drafts).length||Object.keys(data.games).length);
   async function createBackup(data=collect().data) {
     if (!hasProgress(data)) throw failure('empty');
-    const packet={format,schema,release,created:new Date().toISOString(),data};
+    const achievementModel=globalThis.QabasProfileAchievements;
+    const achievements=achievementModel&&Object.fromEntries([4,8].map(grade=>[grade,
+      achievementModel.evaluate(data,grade).badges.filter(row=>row.earned).map(({id,date})=>date?{id,date}:{id})
+    ]));
+    // The recipient derives awards again from validated evidence in data.
+    const packet={format,schema,release,created:new Date().toISOString(),data,...(achievements?{achievements}:{})};
     const file={...packet,checksum:await checksum(packet)};
     const text=JSON.stringify(file);
     if (new TextEncoder().encode(text).length>maxBytes) throw failure('size');

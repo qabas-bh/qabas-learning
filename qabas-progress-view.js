@@ -1,4 +1,7 @@
 (() => {
+  const profileEntry=new URL('./qabas-local-profile.mjs',document.currentScript.src);
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>import(profileEntry),{once:true});
+  else import(profileEntry);
   const title='نقل تقدّمي التعليمي';
   const svg=(contents)=>`<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${contents}</svg>`;
   const icons={

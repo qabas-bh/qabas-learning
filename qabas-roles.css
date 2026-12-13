@@ -189,7 +189,15 @@ body:has(#challengeBody[data-floating-activity]) .role-switch [data-role-map] { 
 .qabas-guide-motto { margin:.15rem 0 .35rem; color:var(--q-ink); font-weight:700; }
 #homeView #qabasGuideCards { display:flex; flex-direction:column; gap:clamp(1rem,2.5vw,1.9rem); }
 #homeView #qabasGuideCards > [data-home-tier] { inline-size:100%; }
-#homeView #qabasGuideCards[data-role]:not([data-role="student"]) [data-home-tier="primary"] > .home-card:first-child { flex-basis:100%; }
+#homeView #qabasGuideCards[data-role="teacher"] [data-home-tier="primary"] > .home-card:first-child { flex-basis:100%; }
+#homeView #qabasGuideCards[data-role="parent"] > [data-home-tier="primary"] {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#homeView #qabasGuideCards[data-role="parent"] > [data-home-tier="primary"] > .home-card { grid-column:auto; }
+@media (max-width:39rem) {
+  #homeView #qabasGuideCards[data-role="parent"] > [data-home-tier="primary"] { grid-template-columns:minmax(0,1fr); }
+}
 #homeView #qabasGuideCards [data-home-tier="primary"] > .home-card {
   border-color:var(--interior-line,#dfcda1); background:var(--interior-ivory,#fff8e7);
 }

@@ -1,4 +1,4 @@
-const version='2026-12-12-qabas-phase-4-visual-audit';
+const version='2026-12-13-qabas-local-learning-profiles';
 const cleanQuestionCrops=[
   './assets/assessment-questions/timss4math-source-ch1-19-graph.webp',
   './assets/assessment-questions/timss4math-source-memo2-measure-8-graph.webp',
@@ -46,6 +46,8 @@ const paths=["./qabas-visual-v2.css?v=1","./qabas-visual-v2.js?v=1","./qabas-rol
   './labs/science-photos/meniscus.webp','./labs/science-photos/indicator.webp','./labs/science-photos/convex.webp',
   './labs/planet-photos/sun.webp','./labs/planet-photos/mercury.webp','./labs/planet-photos/venus.webp','./labs/planet-photos/earth.webp','./labs/planet-photos/mars.webp','./labs/planet-photos/jupiter.webp','./labs/planet-photos/saturn.webp','./labs/planet-photos/uranus.webp','./labs/planet-photos/neptune.webp',
   './qabas-progress-data.js?v=live-labs','./qabas-progress-view.js?v=actions','./qabas-progress.css','./qabas-family.js?v=actions','./qabas-science-games.js?v=actions','./games/science-bank.js?v=science-games','./games/science.css?v=science-games','./qabas-family.css?v=table-colors','./icons/qabas-curriculum-units.webp',
+  './qabas-local-profile.mjs','./qabas-local-profile.css','./qabas-profile-achievements.js',
+  './assets/visual-v2/achievement-badges/approval-sheet.webp','./assets/visual-v2/achievement-badges/bahrain-flag-preview.webp',
   './qabas-report-pdf.js?v=documents','./qabas-report-pdf.js?v=training-plan','./qabas-print.js?v=documents',
   './qabas-question-source.js','./qabas-mastery.js?v=cognitive-performance','./qabas-progress-data.js?v=cognitive-performance',
   './qabas-vector-pdf.js?v=documents','./vendor/educational-pdf/pdfkit.js','./vendor/educational-pdf/bidi.js',
