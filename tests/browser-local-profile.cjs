@@ -25,10 +25,10 @@ async function main() {
       const picker = page.getByRole('dialog', {name: 'اختر صورتك الرمزية'});
       assert.equal(await picker.getByLabel('الصف', {exact:true}).inputValue(), '');
       for (const grade of ['4','8']) {
-        assert.equal(await picker.locator('[data-grade="'+grade+'"] [data-choice]').count(), 14);
+        assert.equal(await picker.locator('[data-grade="'+grade+'"] [data-choice]').count(), 20);
       }
       assert.ok(await picker.locator('.qprofile-avatar-options .qabas-avatar').evaluateAll(items =>
-        items.length === 28 && items.every(item => item.offsetWidth >= 48 && item.offsetHeight === item.offsetWidth)));
+        items.length === 40 && items.every(item => item.offsetWidth >= 48 && item.offsetHeight === item.offsetWidth)));
       assert.doesNotMatch(await picker.innerText(),/محجب[ةه]/u);
       for (const id of ['grade4_girl_extra_calm','grade4_girl_extra_bright','grade8_girl_extra_poised','grade8_girl_extra_creative']) {
         assert.equal(await picker.locator('[data-choice="'+id+'"]').count(), 0);
@@ -36,7 +36,7 @@ async function main() {
       assert.equal(await picker.getByLabel('فئة الصورة').locator('option[value="extra"]').count(), 0);
       assert.equal(await picker.getByRole('heading',{name:'خيارات إضافية'}).count(), 0);
       await picker.getByLabel('عرض الشخصيات').selectOption('girl');
-      assert.equal(await picker.locator('[data-choice]').count(), 16);
+      assert.equal(await picker.locator('[data-choice]').count(), 28);
       await picker.getByLabel('فئة الصورة').selectOption('traditional');
       assert.equal(await picker.locator('[data-choice]').count(), 4);
       await picker.getByLabel('الصف', {exact:true}).selectOption('4');
@@ -92,7 +92,7 @@ async function main() {
       await profile.getByRole('button', {name: 'غيّر الصورة الرمزية'}).click();
       assert.equal(await picker.getByLabel('الصف', {exact:true}).inputValue(), '8');
       await picker.getByLabel('فئة الصورة').selectOption('interest');
-      assert.equal(await picker.locator('[data-choice]').count(), 4);
+      assert.equal(await picker.locator('[data-choice]').count(), 7);
       await picker.getByRole('button', {name:'المبتكرة'}).click();
       await picker.getByRole('button', {name:'إغلاق',exact:true}).click();
       assert.equal(await portrait.getAttribute('data-avatar'), 'grade8_girl_uniform_01');
@@ -123,7 +123,7 @@ async function main() {
           const image = new Image();
           image.src = './assets/visual-v2/avatars/' + file + '.webp';
           await image.decode();
-          return image.naturalWidth === 1440 && image.naturalHeight === 1440;
+          return image.naturalWidth === 1440 && image.naturalHeight === 1800;
         }))).every(Boolean);
       }));
 

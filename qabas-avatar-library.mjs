@@ -13,8 +13,12 @@ const gradeOptions = Object.fromEntries(Object.keys(avatarGrades).map(grade => {
     ['الواثق','المتأمّل','المتّزن','محبّ التقنية','الواثقة','الطموحة','المجتهدة','المبتكرة'];
   const additions=grade === '4' ? [
     ['interest','reader','القارئة'],['interest','explorer','المستكشفة'],
+    ['uniform','04','الطموحة'],['uniform','05','النشيطة'],['uniform','06','المتأنّية'],
+    ['interest','04','المتأمّلة'],['interest','05','الباحثة'],['interest','06','المغامِرة'],
   ] : [
     ['interest','researcher','الباحثة'],['interest','achiever','المتفوقة'],
+    ['uniform','04','المبادرة'],['uniform','05','المثابرة'],['uniform','06','المبتسمة'],
+    ['interest','04','الملاحِظة'],['interest','05','محبّة التقنية'],['interest','06','القارئة'],
   ];
   const descriptors = [
     ['boy','uniform','01'],['boy','uniform','02'],['boy','uniform','03'],['boy','interest',grade==='4'?'reader':'tech'],
@@ -30,8 +34,19 @@ const gradeOptions = Object.fromEntries(Object.keys(avatarGrades).map(grade => {
 }));
 const library = new Map(Object.values(gradeOptions).flat().map(avatar => [avatar.id, avatar]));
 
+// Interleave the additions with existing choices within the same curriculum and clothing categories.
+const newOptionsAfter = [4,5,6,7,12,13];
+const pickerOptions = Object.fromEntries(Object.entries(gradeOptions).map(([grade, options]) => [grade,
+  Object.freeze(options.slice(0,14).flatMap(option => {
+    const addition = newOptionsAfter.indexOf(option.cell);
+    if (addition === -1) return [option];
+    const added = options[14+addition];
+    return addition % 2 === 0 ? [option,added] : [added,option];
+  })),
+]));
+
 export function avatarOptions(grade) {
-  return Object.hasOwn(gradeOptions, grade) ? gradeOptions[grade] : Object.values(gradeOptions).flat();
+  return Object.hasOwn(pickerOptions, grade) ? pickerOptions[grade] : Object.values(pickerOptions).flat();
 }
 
 function canonicalId(grade, id) {
@@ -92,7 +107,7 @@ export function updateAvatar(portrait, id) {
   if (item) {
     portrait.dataset.avatarGrade = item.grade;
     portrait.style.setProperty('--avatar-x', (item.cell % 4) * 100 / 3 + '%');
-    portrait.style.setProperty('--avatar-y', Math.floor(item.cell / 4) * 100 / 3 + '%');
+    portrait.style.setProperty('--avatar-y', Math.floor(item.cell / 4) * 25 + '%');
   } else {
     delete portrait.dataset.avatarGrade;
     portrait.style.removeProperty('--avatar-x');

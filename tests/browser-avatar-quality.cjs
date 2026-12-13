@@ -9,7 +9,7 @@ const cells = {small:96,medium:240,large:360};
 async function verifyAssets(page) {
   const results = await page.evaluate(async cells => {
     const results = [];
-    for (const [sheet, columns, rows] of [['grade-4',4,4],['grade-8',4,4],['heritage',2,1]]) {
+    for (const [sheet, columns, rows] of [['grade-4',4,5],['grade-8',4,5],['heritage',2,1]]) {
       for (const [tier, size] of Object.entries(cells)) {
         const image = new Image();
         image.src = './assets/visual-v2/avatars/' + sheet + '-hd-' + tier + '.webp';
@@ -101,6 +101,12 @@ async function captureWomensReview(page, width, dpr, theme) {
       .avatar-board-title {margin:0 0 1rem;padding:.65rem 1rem;border-inline-start:5px solid #ba8c3c;
         color:var(--q-ink);background:var(--interior-paper);border-radius:.75rem;font-size:clamp(1.2rem,3.4vw,2.2rem)}
       .avatar-board-group {display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+      @media (min-width:1200px) {
+        .avatar-board-group:has(.avatar-board-category:nth-child(3)) {
+          grid-template-columns:minmax(0,3fr) minmax(0,1.25fr) minmax(0,3fr);align-items:start
+        }
+        .avatar-board-group:has(.avatar-board-category:only-child) {grid-template-columns:minmax(0,205px)}
+      }
       .avatar-board-category {min-inline-size:0;border:1px solid var(--interior-line);border-radius:.95rem;
         background:var(--interior-paper);padding:.7rem}
       .avatar-board-category h3 {margin:0 0 .55rem;font-size:clamp(.96rem,2.3vw,1.15rem);
@@ -117,6 +123,9 @@ async function captureWomensReview(page, width, dpr, theme) {
     heading.textContent='الصور الرمزية للطالبات';
     board.append(heading);
     const portraits = avatarOptions().filter(option=>option.group==='girl');
+    for (const grade of Object.keys(avatarGrades)) {
+      if (portraits.filter(option=>option.grade===grade).length!==14) throw new Error('Missing portraits for grade '+grade);
+    }
     portraits.push({grade:'national',id:'national-girl',label:'الاحتفاء الوطني',category:'national'});
     for (const [grade,label] of [...Object.entries(avatarGrades),['national','الاحتفاء الوطني']]) {
       const section=document.createElement('section');
@@ -170,7 +179,7 @@ async function captureWomensReview(page, width, dpr, theme) {
     }
     return cards.length;
   });
-  assert.equal(count,17);
+  assert.equal(count,29);
   assert.doesNotMatch(await page.locator('main').innerText(),/محجب[ةه]/u);
   await page.screenshot({path:path.join(out,`womens-avatar-review-${width}-${dpr}x-${theme}.png`),fullPage:true,scale:'css'});
 }
@@ -219,7 +228,7 @@ async function main() {
             return {size:avatar.offsetWidth,height:avatar.offsetHeight,round:style.borderRadius,image:style.backgroundImage};
           });
         });
-        assert.equal(rendered.length, 90);
+        assert.equal(rendered.length, 126);
         for (const {size,height,round,image} of rendered) {
           assert.equal(height,size);
           assert.equal(round,'50%');
@@ -236,7 +245,7 @@ async function main() {
         }, urls);
         if (out) await page.screenshot({path:path.join(out,`avatar-quality-${width}-${dpr}x-${theme}.png`),fullPage:true,scale:'css'});
         await captureWomensReview(page,width,dpr,theme);
-        console.log(`30 portraits, three circle sizes, ${width}px, DPR ${dpr}, ${theme}`);
+        console.log(`42 portraits, three circle sizes, ${width}px, DPR ${dpr}, ${theme}`);
       } finally { await context.close(); }
     }
   } finally { await browser.close(); }
