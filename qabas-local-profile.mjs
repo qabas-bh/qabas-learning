@@ -4,7 +4,6 @@ import {avatarArt, avatarId, avatarOptions, installAvatarArt, setAvatar} from '.
 const styles = document.createElement('link');
 styles.rel = 'stylesheet';
 styles.href = new URL('./qabas-local-profile.css', import.meta.url);
-document.head.append(styles);
 
 const receiptsKey = 'qabas-profile-celebrations-v1';
 const numerals = new Intl.NumberFormat('ar-BH-u-nu-arab');
@@ -338,7 +337,8 @@ function mount() {
   }, 0);
 }
 
-if (detail) {
+function connectProfile() {
+  if (!detail) return;
   installAvatarArt();
   document.addEventListener('qabas-avatar-changed', () => {
     const page = detail.querySelector('.qprofile');
@@ -349,3 +349,6 @@ if (detail) {
   new MutationObserver(mount).observe(detail, {childList: true, subtree: true});
   mount();
 }
+
+styles.addEventListener('load', connectProfile, {once:true});
+document.head.append(styles);
