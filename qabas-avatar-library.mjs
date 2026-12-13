@@ -1,18 +1,35 @@
 export const avatarKey = 'qabas-student-avatars-v1';
+export const avatarGrades = Object.freeze({'4':'الصف الرابع','8':'الصف الثامن'});
 
 const familyStore = () => QabasRoles.familyStores.learner;
 const local = source => QabasRoles.familyStores[source || 'learner'];
-const school = Object.freeze({
-  4: [{id:'school-4-boy', label:'طالب بالزي المدرسي'}, {id:'school-4-girl', label:'طالبة بالزي المدرسي'}],
-  8: [{id:'school-8-boy', label:'طالب بالزي المدرسي'}, {id:'school-8-girl', label:'طالبة بالزي المدرسي'}],
-});
-const heritage = Object.freeze([
-  {id:'heritage-boy', label:'طالب بالزي البحريني الشعبي'},
-  {id:'heritage-girl', label:'طالبة بالزي البحريني الشعبي'},
-]);
+const gradeOptions = Object.fromEntries(Object.keys(avatarGrades).map(grade => {
+  const titles = grade === '4' ?
+    ['المبتسم','النشيط','الهادئ','القارئ الصغير','المبتسمة','المجتهدة','الواثقة','العالمة الصغيرة'] :
+    ['الواثق','المتأمّل','المتّزن','محبّ التقنية','الواثقة','الباحثة','المجتهدة','المبتكرة'];
+  const descriptors = [
+    ['boy','uniform','01'],['boy','uniform','02'],['boy','uniform','03'],['boy','interest',grade==='4'?'reader':'tech'],
+    ['girl','uniform','01'],['girl','uniform','02'],['girl','uniform','03'],['girl','interest',grade==='4'?'scientist':'innovator'],
+    ['boy','traditional','01'],['boy','traditional','02'],['girl','traditional','01'],['girl','traditional','02'],
+  ];
+  const labels = [...titles,'الثوب والغترة','البشت البحريني','النشل العنابي','النشل البترولي'];
+  return [grade, Object.freeze(descriptors.map(([group,category,variant], cell) => Object.freeze({
+    id: `grade${grade}_${group}_${category}_${variant}`, grade, group, category, label: labels[cell], cell,
+  })))];
+}));
+const library = new Map(Object.values(gradeOptions).flat().map(avatar => [avatar.id, avatar]));
 
 export function avatarOptions(grade) {
-  return [...school[grade === '8' ? 8 : 4], ...heritage];
+  return Object.hasOwn(gradeOptions, grade) ? gradeOptions[grade] : Object.values(gradeOptions).flat();
+}
+
+function canonicalId(grade, id) {
+  const existing = library.get(id);
+  if (existing?.grade === grade) return id;
+  const legacy = {
+    ['school-'+grade+'-boy']:0, ['school-'+grade+'-girl']:4, 'heritage-boy':8, 'heritage-girl':10,
+  };
+  return gradeOptions[grade][Object.hasOwn(legacy, id) ? legacy[id] : 0].id;
 }
 
 export function avatarGrade(source, route = location.hash) {
@@ -21,72 +38,104 @@ export function avatarGrade(source, route = location.hash) {
   const {section} = QabasPdfName.profile(source || 'learner');
   if (section.startsWith('ثامن')) return '8';
   if (section.startsWith('رابع')) return '4';
-  try { return /timss([48])/.exec(local(source).getItem('qabas-next-v1-last-subject') || '')?.[1] || '4'; }
-  catch { return '4'; }
+  try { return /timss([48])/.exec(local(source).getItem('qabas-next-v1-last-subject') || '')?.[1] || ''; }
+  catch { return ''; }
 }
 
 function preferences() {
-  const saved = JSON.parse(familyStore().getItem(avatarKey) || '{}');
-  return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  try {
+    const saved = JSON.parse(familyStore().getItem(avatarKey) || '{}');
+    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  } catch { return {}; }
+}
+
+export function avatarDefaultGrade(source = 'learner') {
+  return source === 'learner' && preferences().lastGrade === '8' ? '8' : '4';
 }
 
 export function avatarId(grade, {source = 'learner', purpose = 'profile'} = {}) {
-  const options = avatarOptions(grade);
-  let selected = options[0].id;
-  if (source === 'learner') try {
-    const saved = preferences()[grade];
-    if (options.some(option => option.id === saved)) selected = saved;
-  } catch { /* The school avatar is available without storage. */ }
-  const girl = selected.endsWith('-girl');
-  if (purpose === 'national') return girl ? 'national-girl' : 'national-boy';
-  if (purpose === 'school') return options[girl ? 1 : 0].id;
-  return selected;
+  const scope = grade === '4' || grade === '8' ? grade : avatarDefaultGrade(source);
+  const id = canonicalId(scope, source === 'learner' ? preferences()[scope] : undefined);
+  const selected = library.get(id);
+  if (purpose === 'national') return selected.group === 'girl' ? 'national-girl' : 'national-boy';
+  if (purpose === 'school' && selected.category === 'traditional')
+    return gradeOptions[scope][selected.group === 'girl' ? 4 : 0].id;
+  return id;
 }
 
 export function setAvatar(grade, id) {
-  if (QabasRoles.role !== 'student' || !avatarOptions(grade).some(option => option.id === id)) return false;
+  if (!['4','8'].includes(grade) || QabasRoles.role !== 'student' || library.get(id)?.grade !== grade) return false;
   try {
     if (!QabasPrivacyData.canWrite(avatarKey)) return false;
-    familyStore().setItem(avatarKey, JSON.stringify({...preferences(), [grade]: id}));
+    familyStore().setItem(avatarKey, JSON.stringify({...preferences(), [grade]: id, lastGrade:grade}));
     document.dispatchEvent(new Event('qabas-avatar-changed'));
     return true;
   } catch { return false; }
 }
 
+export function updateAvatar(portrait, id) {
+  const item = library.get(id);
+  portrait.dataset.avatar = id;
+  if (item) {
+    portrait.dataset.avatarGrade = item.grade;
+    portrait.style.setProperty('--avatar-x', (item.cell % 4) * 100 / 3 + '%');
+    portrait.style.setProperty('--avatar-y', Math.floor(item.cell / 4) * 50 + '%');
+  } else {
+    delete portrait.dataset.avatarGrade;
+    portrait.style.removeProperty('--avatar-x');
+    portrait.style.removeProperty('--avatar-y');
+  }
+}
+
 export function avatarArt(id, className = '') {
   const portrait = document.createElement('span');
   portrait.className = 'qabas-avatar' + (className ? ' ' + className : '');
-  portrait.dataset.avatar = id;
   portrait.setAttribute('aria-hidden', 'true');
+  updateAvatar(portrait, id);
   return portrait;
 }
 
-function placeArt(slot, id, className) {
+function placeArt(slot, id) {
   const existing = slot.querySelector(':scope > .qabas-avatar');
-  if (existing) existing.dataset.avatar = id;
-  else slot.replaceChildren(avatarArt(id, className));
+  if (existing) updateAvatar(existing, id);
+  else slot.replaceChildren(avatarArt(id, 'qabas-avatar-card'));
 }
 
 export function installAvatarArt() {
   const home = document.getElementById('qabasGuideCards');
   const detail = document.getElementById('detailView');
+  const identity = document.getElementById('qabasRoleHomeTitle');
   if (!home || !detail) return;
   function update() {
     const role = QabasRoles.role;
     if (!['student', 'parent'].includes(role)) return;
     const source = role === 'parent' ? QabasRoles.familySource() : 'learner';
+    const visibleGrade = /^#progress(?:$|~)/.test(location.hash) ?
+      detail.querySelector('.qprofile-grade select')?.value : null;
+    const currentId = avatarId(visibleGrade || avatarGrade(source), {source});
+    const homeId = avatarId(avatarGrade(source, ''), {source});
     const card = home.querySelector('[data-qabas-destination="progress"] .icon');
-    if (card) placeArt(card, avatarId(avatarGrade(source, ''), {source, purpose:'school'}), 'qabas-avatar-card');
+    if (card) placeArt(card, homeId);
+    const welcome = document.querySelector('#qv2-role-hero[data-qv2-welcome-role="' + role + '"] strong');
+    const welcomeAvatar = welcome?.querySelector('.qabas-avatar-welcome');
+    if (welcomeAvatar) updateAvatar(welcomeAvatar, homeId);
+    else welcome?.prepend(avatarArt(homeId, 'qabas-avatar-welcome'));
+    const inline = role === 'student' ? identity?.querySelector('.qabas-role-inline-art') : null;
+    if (inline?.matches('.qabas-avatar')) updateAvatar(inline, currentId);
+    else if (inline) inline.replaceWith(avatarArt(currentId, 'qabas-role-inline-art'));
     const header = detail.querySelector('.qv2-context[data-qv2-tone="learning"], .qv2-context[data-qv2-tone="assessment"]');
     const art = header?.querySelector(':scope > .qv2-context-art');
     if (!art || detail.querySelector('#challengeBody[data-floating-activity], .q-lab-workspace')) return;
     const id = avatarId(avatarGrade(source), {source, purpose:'school'});
-    if (art.matches('.qabas-avatar')) art.dataset.avatar = id;
+    if (art.matches('.qabas-avatar')) updateAvatar(art, id);
     else art.replaceWith(avatarArt(id, 'qv2-context-art'));
   }
   new MutationObserver(update).observe(home, {childList:true});
   new MutationObserver(update).observe(detail, {childList:true});
+  if (identity) new MutationObserver(update).observe(identity, {childList:true});
+  addEventListener('hashchange', update);
   document.addEventListener('qabas-avatar-changed', update);
+  document.addEventListener('qabas-profile-grade-changed', update);
   QabasPrivacyData.onReset(update);
   update();
 }

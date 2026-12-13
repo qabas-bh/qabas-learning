@@ -1,5 +1,5 @@
 import './qabas-profile-achievements.js';
-import {avatarArt, avatarId, avatarOptions, installAvatarArt, setAvatar} from './qabas-avatar-library.mjs';
+import {avatarArt, avatarDefaultGrade, avatarGrade, avatarGrades, avatarId, avatarOptions, installAvatarArt, setAvatar, updateAvatar} from './qabas-avatar-library.mjs';
 
 const styles = document.createElement('link');
 styles.rel = 'stylesheet';
@@ -18,26 +18,103 @@ function node(tag, className, content) {
   return result;
 }
 
-function chooseAvatar(page, grade, trigger) {
+function chooseAvatar(page, grade, knownGrade, trigger) {
   const dialog = node('dialog', 'qdoc-dialog qprofile-avatar-picker');
   const heading = node('h2', '', 'اختر صورتك الرمزية');
   heading.id = 'qprofile-avatar-title';
   dialog.setAttribute('aria-labelledby', heading.id);
-  const choices = node('div', 'qprofile-avatar-options');
+  const options = avatarOptions();
+  const filters = node('div', 'qprofile-avatar-filters');
+  function filter(name, values, current = '') {
+    const label = node('label');
+    const select = node('select');
+    const caption = node('span', '', name);
+    caption.id = 'qprofile-avatar-filter-' + (filters.children.length + 1);
+    select.setAttribute('aria-labelledby', caption.id);
+    for (const [value, caption] of values) {
+      const option = node('option', '', caption);
+      option.value = value;
+      select.append(option);
+    }
+    select.value = current;
+    label.append(caption, select);
+    filters.append(label);
+    return select;
+  }
+  const gradeFilter = filter('الصف', [['','الصفان'],...Object.entries(avatarGrades)], knownGrade ? grade.value : '');
+  const groupFilter = filter('الفئة', [['','الجميع'],['boy','أولاد'],['girl','بنات']]);
+  const categories = [['uniform','الزي المدرسي'],['traditional','الزي البحريني'],['interest','الاهتمامات التعليمية']];
+  const clothingFilter = filter('نوع الصورة', [['','جميع الأنواع'],...categories]);
+  const initial = options.find(option => option.id === avatarId(grade.value));
+  let selected = initial;
+  const preview = node('div', 'qprofile-avatar-preview');
+  const previewArt = avatarArt(selected.id);
+  const previewLabel = node('p');
+  const summary = node('strong', '', 'معاينة الصورة');
+  const previewDetails = node('span');
+  previewLabel.setAttribute('aria-live', 'polite');
+  previewLabel.append(summary, previewDetails);
+  preview.append(previewArt, previewLabel);
+  const choices = node('div', 'qprofile-avatar-groups');
   const status = node('p');
   status.setAttribute('role', 'status');
-  const current = avatarId(grade);
-  for (const option of avatarOptions(grade)) {
-    const button = node('button', 'qprofile-badge');
-    button.type = 'button';
-    button.setAttribute('aria-pressed', String(option.id === current));
-    button.append(avatarArt(option.id), node('span', '', option.label));
-    button.addEventListener('click', () => {
-      if (setAvatar(grade, option.id)) dialog.close();
-      else status.textContent = 'تعذّر حفظ الصورة الرمزية في هذا المتصفح.';
-    });
-    choices.append(button);
+  const controls = node('div', 'qprofile-avatar-actions');
+  const save = node('button', 'btn', 'حفظ الصورة الرمزية');
+  save.type = 'button';
+  save.dataset.actionIcon = 'check';
+  function updatePreview() {
+    updateAvatar(previewArt, selected.id);
+    previewDetails.textContent = selected.label + ' · ' + avatarGrades[selected.grade];
+    save.disabled = selected.id === initial.id && selected.grade === grade.value;
+    for (const button of choices.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button.dataset.choice === selected.id));
+    }
   }
+  function renderChoices() {
+    choices.replaceChildren();
+    const visible = options.filter(option => (!gradeFilter.value || option.grade === gradeFilter.value) &&
+      (!groupFilter.value || option.group === groupFilter.value) &&
+      (!clothingFilter.value || option.category === clothingFilter.value));
+    for (const [level, title] of Object.entries(avatarGrades)) {
+      const group = visible.filter(option => option.grade === level);
+      if (!group.length) continue;
+      const section = node('section');
+      section.dataset.grade = level;
+      const titleNode = node('h3', '', title);
+      titleNode.id = 'qprofile-avatar-grade-' + level;
+      section.setAttribute('aria-labelledby', titleNode.id);
+      section.append(titleNode);
+      for (const [category, categoryLabel] of categories) {
+        const matches = group.filter(option => option.category === category);
+        if (!matches.length) continue;
+        const grid = node('div', 'qprofile-avatar-options');
+        for (const option of matches) {
+          const button = node('button', 'qprofile-badge');
+          button.type = 'button';
+          button.dataset.choice = option.id;
+          button.append(avatarArt(option.id), node('span', '', option.label));
+          button.addEventListener('click', () => {
+            selected = option;
+            status.textContent = '';
+            updatePreview();
+          });
+          grid.append(button);
+        }
+        if (!clothingFilter.value) section.append(node('h4', '', categoryLabel));
+        section.append(grid);
+      }
+      choices.append(section);
+    }
+    updatePreview();
+  }
+  filters.addEventListener('change', renderChoices);
+  save.addEventListener('click', () => {
+    if (setAvatar(selected.grade, selected.id)) {
+      grade.value = selected.grade;
+      grade.dispatchEvent(new Event('change'));
+      dialog.close();
+    } else status.textContent = 'تعذّر حفظ الصورة الرمزية في هذا المتصفح.';
+  });
   const close = node('button', 'btn secondary', 'إغلاق');
   close.type = 'button';
   close.dataset.actionIcon = 'close';
@@ -46,7 +123,9 @@ function chooseAvatar(page, grade, trigger) {
     dialog.remove();
     trigger.focus({preventScroll: true});
   }, {once:true});
-  dialog.append(heading, choices, status, close);
+  controls.append(save, close);
+  dialog.append(heading, preview, filters, choices, status, controls);
+  renderChoices();
   page.append(dialog);
   QabasActionDialog.present(dialog);
 }
@@ -239,8 +318,8 @@ function mount() {
   let data;
   try { data = (parent ? QabasProgress.family(source) : QabasProgress).collect({gameProfile: identity}).data; }
   catch { return; }
-  const currentGrade = scoped || (/^ثامن/.test(identity.section) ? '8' : /^رابع/.test(identity.section) ? '4' : '') ||
-    /timss([48])/.exec(data.subject || data.attempts[0]?.id || '')?.[1] || '4';
+  const knownGrade = scoped || avatarGrade(source) || /timss([48])/.exec(data.subject || data.attempts[0]?.id || '')?.[1];
+  const currentGrade = knownGrade || avatarDefaultGrade(source);
   const heading = detail.querySelector('.detail-head h2');
   if (heading && !scoped) heading.textContent = parent ? 'رحلة ابني التعليمية' : 'ملفي الشخصي';
 
@@ -256,7 +335,7 @@ function mount() {
     const picker = node('button', 'btn secondary qprofile-avatar-trigger', 'غيّر الصورة الرمزية');
     picker.type = 'button';
     picker.setAttribute('aria-haspopup', 'dialog');
-    picker.addEventListener('click', () => chooseAvatar(page, grade.value, picker));
+    picker.addEventListener('click', () => chooseAvatar(page, grade, knownGrade, picker));
     intro.append(picker);
   }
   banner.append(intro, portrait);
@@ -319,13 +398,16 @@ function mount() {
   page.prepend(banner, list, gradeLabel, ...panels);
   page.classList.add('qprofile');
   function refresh() {
-    portrait.dataset.avatar = avatarId(grade.value, {source});
+    updateAvatar(portrait, avatarId(grade.value, {source}));
     const model = QabasProfileAchievements.evaluate(data, grade.value);
     const celebration = !parent && !scoped ? nextCelebration(model, grade.value, identity) : null;
     renderOverview(page, panels[0], model, parent, celebration, select);
     renderBadges(page, panels[2], model, parent);
   }
-  grade.addEventListener('change', refresh);
+  grade.addEventListener('change', () => {
+    refresh();
+    document.dispatchEvent(new Event('qabas-profile-grade-changed'));
+  });
   refresh();
   const storedTab = history.state?.qabasLocalProfile;
   const savedIndex = storedTab?.hash === hash && storedTab.source === source && [0, 1, 2, 3].includes(storedTab.index) ?
@@ -344,7 +426,7 @@ function connectProfile() {
     const page = detail.querySelector('.qprofile');
     const portrait = page?.querySelector('.qprofile-banner .qabas-avatar');
     const grade = page?.querySelector('.qprofile-grade select')?.value;
-    if (portrait && grade) portrait.dataset.avatar = avatarId(grade);
+    if (portrait && grade) updateAvatar(portrait, avatarId(grade));
   });
   new MutationObserver(mount).observe(detail, {childList: true, subtree: true});
   mount();

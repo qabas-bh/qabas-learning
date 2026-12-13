@@ -185,6 +185,17 @@ async function checkOffline(browser,base) {
     await page.waitForURL('**/#progress');
     await page.getByRole('tab',{name:'إنجازاتي'}).click();
     assert.equal(await page.locator('.qprofile-badges button').count(),9);
+    await page.getByRole('button',{name:'غيّر الصورة الرمزية'}).click();
+    assert.equal(await page.locator('.qprofile-avatar-picker [data-choice]').count(),24);
+    assert.ok(await page.evaluate(async ()=>{
+      const checks=await Promise.all(['4','8'].map(async grade=>{
+        const image=new Image();
+        image.src='./assets/visual-v2/avatars/grade-'+grade+'.webp';
+        await image.decode();
+        return image.naturalWidth===1152;
+      }));
+      return checks.every(Boolean);
+    }));
     assert.equal(await page.evaluate(()=>localStorage.getItem('qabas-learning-attempts-v1')),'[]');
     assert.ok(await tabs.locator('img').evaluateAll(images=>images.every(img=>img.complete&&img.naturalWidth)));
   } finally {

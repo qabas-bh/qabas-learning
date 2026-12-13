@@ -20,22 +20,38 @@ async function main() {
       const profile = page.locator('.qprofile');
       await profile.getByRole('heading', {name: 'رحلتي التعليمية'}).waitFor();
       const portrait = profile.locator('.qprofile-banner .qabas-avatar');
-      assert.equal(await portrait.getAttribute('data-avatar'), 'school-4-boy');
+      assert.equal(await portrait.getAttribute('data-avatar'), 'grade4_boy_uniform_01');
       await profile.getByRole('button', {name: 'غيّر الصورة الرمزية'}).click();
       const picker = page.getByRole('dialog', {name: 'اختر صورتك الرمزية'});
-      assert.ok(await picker.locator('.qabas-avatar').evaluateAll(items =>
-        items.length === 4 && items.every(item => item.offsetWidth >= 48 && item.offsetHeight === item.offsetWidth)));
+      assert.equal(await picker.getByLabel('الصف', {exact:true}).inputValue(), '');
+      for (const grade of ['4','8']) {
+        assert.equal(await picker.locator('[data-grade="'+grade+'"] [data-choice]').count(), 12);
+      }
+      assert.ok(await picker.locator('.qprofile-avatar-options .qabas-avatar').evaluateAll(items =>
+        items.length === 24 && items.every(item => item.offsetWidth >= 48 && item.offsetHeight === item.offsetWidth)));
+      await picker.getByLabel('الفئة').selectOption('girl');
+      assert.equal(await picker.locator('[data-choice]').count(), 12);
+      await picker.getByLabel('نوع الصورة').selectOption('traditional');
+      assert.equal(await picker.locator('[data-choice]').count(), 4);
+      await picker.getByLabel('الصف', {exact:true}).selectOption('4');
+      assert.equal(await picker.locator('[data-choice]').count(), 2);
       if (process.env.QABAS_PROFILE_SHOTS) {
         await picker.screenshot({path: path.join(process.env.QABAS_PROFILE_SHOTS, 'avatars-' + width + '-' + theme + '.png')});
       }
-      await picker.getByRole('button', {name: 'طالبة بالزي البحريني الشعبي'}).click();
+      await picker.getByRole('button', {name: 'النشل العنابي'}).click();
+      assert.equal(await picker.locator('.qprofile-avatar-preview .qabas-avatar').getAttribute('data-avatar'), 'grade4_girl_traditional_01');
+      assert.equal(await portrait.getAttribute('data-avatar'), 'grade4_boy_uniform_01');
+      await picker.getByRole('button', {name:'حفظ الصورة الرمزية'}).click();
       await picker.waitFor({state: 'hidden'});
-      assert.equal(await portrait.getAttribute('data-avatar'), 'heritage-girl');
+      assert.equal(await portrait.getAttribute('data-avatar'), 'grade4_girl_traditional_01');
+      assert.equal(await page.locator('#qabasRoleHomeTitle .qabas-avatar').getAttribute('data-avatar'), 'grade4_girl_traditional_01');
       await profile.getByRole('tab', {name: 'إنجازاتي'}).click();
       assert.equal(await profile.locator('.qprofile-badges [data-earned="false"]').count(), 9);
       await profile.getByRole('tab', {name: 'إنجازاتي'}).press('ArrowLeft');
       assert.equal(await profile.getByRole('tab', {name: 'تقاريري'}).getAttribute('aria-selected'), 'true');
       await page.evaluate(stamp => {
+        const avatars = JSON.parse(QabasRoles.storage.getItem('qabas-student-avatars-v1'));
+        QabasRoles.storage.setItem('qabas-student-avatars-v1', JSON.stringify({...avatars, 8:'school-8-girl'}));
         QabasRoles.storage.setItem('qabas-learning-attempts-v1', JSON.stringify([
           {id: 'timss4math', mode: 'practice', total: 1, score: 1, date: stamp, missed: []},
           {id: 'timss8science', mode: 'simulation', total: 2, score: 2, date: stamp, missed: []},
@@ -49,11 +65,18 @@ async function main() {
       await page.reload();
       await profile.waitFor();
       assert.equal(await celebration.count(), 0);
-      assert.equal(await portrait.getAttribute('data-avatar'), 'heritage-girl');
+      assert.equal(await portrait.getAttribute('data-avatar'), 'grade4_girl_traditional_01');
       await profile.getByRole('tab', {name: 'إنجازاتي'}).click();
       assert.deepEqual(await profile.locator('.qprofile-badges [data-earned="true"]').evaluateAll(items => items.map(item => item.dataset.badge)), ['pearl']);
       await profile.getByLabel('عرض إنجازات الصف').selectOption('8');
-      assert.equal(await portrait.getAttribute('data-avatar'), 'school-8-boy');
+      assert.equal(await portrait.getAttribute('data-avatar'), 'grade8_girl_uniform_01');
+      await profile.getByRole('button', {name: 'غيّر الصورة الرمزية'}).click();
+      assert.equal(await picker.getByLabel('الصف', {exact:true}).inputValue(), '8');
+      await picker.getByLabel('نوع الصورة').selectOption('interest');
+      assert.equal(await picker.locator('[data-choice]').count(), 2);
+      await picker.getByRole('button', {name:'المبتكرة'}).click();
+      await picker.getByRole('button', {name:'إغلاق',exact:true}).click();
+      assert.equal(await portrait.getAttribute('data-avatar'), 'grade8_girl_uniform_01');
       assert.deepEqual(await profile.locator('.qprofile-badges [data-earned="true"]').evaluateAll(items => items.map(item => item.dataset.badge)), ['summit']);
       await profile.getByLabel('عرض إنجازات الصف').selectOption('4');
       const backup = await page.evaluate(async () => {
@@ -72,16 +95,16 @@ async function main() {
         await profile.screenshot({path: path.join(process.env.QABAS_PROFILE_SHOTS, 'student-' + width + '-' + theme + '.png')});
       }
       await page.goto(base + '#qb-lessons-timss4math');
-      const learningAvatar = page.locator('.qv2-context-art[data-avatar="school-4-girl"]');
+      const learningAvatar = page.locator('.qv2-context-art[data-avatar="grade4_girl_uniform_01"]');
       await learningAvatar.waitFor();
       assert.ok(await learningAvatar.evaluate(el => Math.abs(el.offsetWidth - el.offsetHeight) <= 1));
       assert.ok(await page.evaluate(async () => {
-        const files = ['school', 'heritage'];
+        const files = ['grade-4', 'grade-8'];
         return (await Promise.all(files.map(async file => {
           const image = new Image();
           image.src = './assets/visual-v2/avatars/' + file + '.webp';
           await image.decode();
-          return image.naturalWidth === 640 && image.naturalHeight === 640;
+          return image.naturalWidth === 1152 && image.naturalHeight === 864;
         }))).every(Boolean);
       }));
 
@@ -93,6 +116,7 @@ async function main() {
       await page.reload();
       const cards = page.locator('#qabasGuideCards[data-role=parent] [data-home-tier=primary] .home-card');
       assert.equal(await cards.count(), 2);
+      assert.equal(await page.locator('#qv2-role-hero .qabas-avatar-welcome').getAttribute('data-avatar'), 'grade4_girl_traditional_01');
       const bounds = await cards.evaluateAll(items => items.map(item => ({
         top: item.offsetTop, bottom: item.offsetTop + item.offsetHeight, width: item.offsetWidth,
       })));
@@ -100,7 +124,7 @@ async function main() {
         JSON.stringify({width, bounds}));
       assert.ok(Math.abs(bounds[0].width - bounds[1].width) <= 1);
       await cards.first().click();
-      assert.equal(await portrait.getAttribute('data-avatar'), 'heritage-girl');
+      assert.equal(await portrait.getAttribute('data-avatar'), 'grade4_girl_traditional_01');
       await profile.getByRole('tab', {name: 'الإنجازات'}).click();
       assert.equal(await profile.locator('.qprofile-badges [data-badge="pearl"]').getAttribute('data-earned'), 'true');
       assert.equal(await celebration.count(), 0);
