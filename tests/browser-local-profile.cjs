@@ -99,7 +99,7 @@ async function main() {
       await learningAvatar.waitFor();
       assert.ok(await learningAvatar.evaluate(el => Math.abs(el.offsetWidth - el.offsetHeight) <= 1));
       assert.ok(await page.evaluate(async () => {
-        const files = ['grade-4-large', 'grade-8-large'];
+        const files = ['grade-4-hd-large', 'grade-8-hd-large'];
         return (await Promise.all(files.map(async file => {
           const image = new Image();
           image.src = './assets/visual-v2/avatars/' + file + '.webp';

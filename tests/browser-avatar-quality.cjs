@@ -9,10 +9,10 @@ const cells = {small:96,medium:240,large:360};
 async function verifyAssets(page) {
   const results = await page.evaluate(async cells => {
     const results = [];
-    for (const [sheet, columns, rows] of [['grade-4',4,3],['grade-8',4,3],['heritage',2,2]]) {
+    for (const [sheet, columns, rows] of [['grade-4',4,3],['grade-8',4,3],['heritage',2,1]]) {
       for (const [tier, size] of Object.entries(cells)) {
         const image = new Image();
-        image.src = './assets/visual-v2/avatars/' + sheet + '-' + tier + '.webp';
+        image.src = './assets/visual-v2/avatars/' + sheet + '-hd-' + tier + '.webp';
         await image.decode();
         const canvas = document.createElement('canvas');
         canvas.width = image.naturalWidth;
@@ -37,6 +37,59 @@ async function verifyAssets(page) {
   }
 }
 
+async function verifyProfileSurfaces(page, dpr) {
+  await page.getByRole('button',{name:'غيّر الصورة الرمزية'}).click();
+  const chooser = page.getByRole('dialog',{name:'اختر صورتك الرمزية'});
+  const failures = await chooser.evaluate(async (dialog, dpr) => {
+    const {avatarOptions,setAvatar} = await import('./qabas-avatar-library.mjs');
+    const issues = [];
+    const matches = (avatar, id, tier) => avatar?.dataset.avatar === id &&
+      getComputedStyle(avatar).backgroundImage.includes('-hd-'+tier+'.webp') &&
+      Math.abs(avatar.offsetWidth-avatar.offsetHeight) <= 1;
+    const profile = document.querySelector('.qprofile');
+    const preview = dialog.querySelector('.qprofile-avatar-preview .qabas-avatar');
+    if (preview.offsetWidth < 76 || preview.offsetWidth*dpr > 360) issues.push('preview dimensions');
+    for (const option of avatarOptions()) {
+      const tile = dialog.querySelector('[data-choice="'+option.id+'"]');
+      if (!matches(tile?.querySelector('.qabas-avatar'),option.id,'medium')) issues.push(option.id+' picker');
+      tile?.click();
+      if (!matches(preview,option.id,'large')) issues.push(option.id+' preview');
+      const grade = profile.querySelector('.qprofile-grade select');
+      grade.value = option.grade;
+      grade.dispatchEvent(new Event('change'));
+      if (!setAvatar(option.grade,option.id)) issues.push(option.id+' storage');
+      if (!matches(profile.querySelector('.qprofile-banner .qabas-avatar'),option.id,'large')) issues.push(option.id+' profile');
+      if (!matches(document.querySelector('#qabasRoleHomeTitle .qabas-avatar'),option.id,dpr<=2?'small':'medium'))
+        issues.push(option.id+' header');
+    }
+    return issues;
+  }, dpr);
+  assert.deepEqual(failures,[]);
+  await chooser.getByRole('button',{name:'إغلاق',exact:true}).click();
+
+  await page.evaluate(()=>{
+    const setting = JSON.parse(localStorage.getItem('qabas-roles-v1'));
+    localStorage.setItem('qabas-roles-v1',JSON.stringify({...setting,role:'parent'}));
+  });
+  await page.goto(base+'#progress');
+  await page.reload();
+  await page.locator('.family-progress .qprofile-banner .qabas-avatar').waitFor();
+  const parent = await page.evaluate(async () => {
+    const {avatarOptions,avatarKey} = await import('./qabas-avatar-library.mjs');
+    const issues = [];
+    for (const option of avatarOptions()) {
+      QabasRoles.familyStores.learner.setItem(avatarKey,JSON.stringify({[option.grade]:option.id,lastGrade:option.grade}));
+      renderFamilyProgress('timss'+option.grade+'math');
+      await new Promise(requestAnimationFrame);
+      const avatar = document.querySelector('.family-progress .qprofile-banner .qabas-avatar');
+      if (avatar?.dataset.avatar !== option.id ||
+          !getComputedStyle(avatar).backgroundImage.includes('-hd-large.webp')) issues.push(option.id);
+    }
+    return issues;
+  });
+  assert.deepEqual(parent,[]);
+}
+
 async function main() {
   const browser = await chromium.launch({executablePath:process.env.QABAS_CHROME});
   try {
@@ -44,13 +97,14 @@ async function main() {
       const context = await browser.newContext({viewport:{width,height:900},colorScheme:theme,deviceScaleFactor:dpr,serviceWorkers:'block'});
       try {
         await context.addInitScript(theme => {
-          localStorage.setItem('qabas-roles-v1',JSON.stringify({role:'student'}));
+          if (!localStorage.getItem('qabas-roles-v1')) localStorage.setItem('qabas-roles-v1',JSON.stringify({role:'student'}));
           localStorage.setItem('qabas-appearance',theme);
         }, theme);
         const page = await context.newPage();
         await page.goto(base+'#progress');
         await page.locator('.qprofile .qabas-avatar').waitFor();
         if (width===1366 && theme==='light') await verifyAssets(page);
+        await verifyProfileSurfaces(page,dpr);
         const rendered = await page.evaluate(async () => {
           const {avatarOptions,avatarArt} = await import('./qabas-avatar-library.mjs');
           const gallery = document.createElement('main');

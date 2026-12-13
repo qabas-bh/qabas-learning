@@ -24,24 +24,24 @@
 }
 .qabas-avatar[data-avatar-grade="4"] {
   background-color: light-dark(#fbf2dc, #283e46);
-  --qabas-avatar-small: url("assets/visual-v2/avatars/grade-4-small.webp");
-  --qabas-avatar-medium: url("assets/visual-v2/avatars/grade-4-medium.webp");
-  --qabas-avatar-large: url("assets/visual-v2/avatars/grade-4-large.webp");
+  --qabas-avatar-small: url("assets/visual-v2/avatars/grade-4-hd-small.webp");
+  --qabas-avatar-medium: url("assets/visual-v2/avatars/grade-4-hd-medium.webp");
+  --qabas-avatar-large: url("assets/visual-v2/avatars/grade-4-hd-large.webp");
 }
 .qabas-avatar[data-avatar-grade="8"] {
   background-color: light-dark(#e7f0eb, #203944);
-  --qabas-avatar-small: url("assets/visual-v2/avatars/grade-8-small.webp");
-  --qabas-avatar-medium: url("assets/visual-v2/avatars/grade-8-medium.webp");
-  --qabas-avatar-large: url("assets/visual-v2/avatars/grade-8-large.webp");
+  --qabas-avatar-small: url("assets/visual-v2/avatars/grade-8-hd-small.webp");
+  --qabas-avatar-medium: url("assets/visual-v2/avatars/grade-8-hd-medium.webp");
+  --qabas-avatar-large: url("assets/visual-v2/avatars/grade-8-hd-large.webp");
 }
 .qabas-avatar[data-avatar^="national-"] {
-  --qabas-avatar-small: url("assets/visual-v2/avatars/heritage-small.webp");
-  --qabas-avatar-medium: url("assets/visual-v2/avatars/heritage-medium.webp");
-  --qabas-avatar-large: url("assets/visual-v2/avatars/heritage-large.webp");
-  background-size: 200% 200%;
-  background-position: 0 100%;
+  --qabas-avatar-small: url("assets/visual-v2/avatars/heritage-hd-small.webp");
+  --qabas-avatar-medium: url("assets/visual-v2/avatars/heritage-hd-medium.webp");
+  --qabas-avatar-large: url("assets/visual-v2/avatars/heritage-hd-large.webp");
+  background-size: 200% 100%;
+  background-position: 0 0;
 }
-.qabas-avatar[data-avatar="national-girl"] { background-position: 100% 100%; }
+.qabas-avatar[data-avatar="national-girl"] { background-position: 100% 0; }
 .qabas-avatar:is(.qprofile-pose, .qv2-context-art, .qprofile-avatar-preview .qabas-avatar) {
   --qabas-avatar-image: var(--qabas-avatar-large);
 }
@@ -68,7 +68,7 @@
   padding-block: .25rem;
   background: var(--interior-paper, var(--panel, #fffdf5));
 }
-.qprofile-avatar-preview .qabas-avatar { flex: none; inline-size: clamp(3.5rem, 17vw, 6rem); }
+.qprofile-avatar-preview .qabas-avatar { flex: none; inline-size: clamp(4.75rem, 22vw, 7rem); }
 .qprofile-avatar-preview p { display: grid; gap: .2rem; margin: 0; }
 .qprofile-avatar-filters {
   display: grid;
