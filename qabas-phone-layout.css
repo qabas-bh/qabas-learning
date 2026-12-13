@@ -40,6 +40,11 @@
     align-items: stretch;
     gap: var(--q-phone-card-gap);
   }
+  #homeView #qabasGuideCards[data-role="student"] > [data-home-tier="learning"] > .home-card:last-child:nth-child(odd) {
+    grid-column:1 / -1;
+    inline-size:calc((100% - var(--q-phone-card-gap)) / 2);
+    justify-self:center;
+  }
   #detailView :is(.qabas-route-cards,.game-card-grid) > :only-child { grid-column: 1 / -1; }
 
   :is(#homeView #qabasGuideCards,#detailView .qabas-route-cards) .home-card {

@@ -123,10 +123,10 @@ export function avatarArt(id, className = '') {
   return portrait;
 }
 
-function placeArt(slot, id) {
+function placeArt(slot, id, className = 'qabas-avatar-card') {
   const existing = slot.querySelector(':scope > .qabas-avatar');
   if (existing) updateAvatar(existing, id);
-  else slot.replaceChildren(avatarArt(id, 'qabas-avatar-card'));
+  else slot.replaceChildren(avatarArt(id, className));
 }
 
 export function installAvatarArt() {
@@ -140,17 +140,19 @@ export function installAvatarArt() {
     const source = role === 'parent' ? QabasRoles.familySource() : 'learner';
     const visibleGrade = /^#progress(?:$|~)/.test(location.hash) ?
       detail.querySelector('.qprofile-grade select')?.value : null;
-    const currentId = avatarId(visibleGrade || avatarGrade(source), {source});
-    const homeId = avatarId(avatarGrade(source, ''), {source});
-    const card = home.querySelector('[data-qabas-destination="progress"] .icon');
-    if (card) placeArt(card, homeId);
-    const welcome = document.querySelector('#qv2-role-hero[data-qv2-welcome-role="' + role + '"] strong');
-    const welcomeAvatar = welcome?.querySelector('.qabas-avatar-welcome');
-    if (welcomeAvatar) updateAvatar(welcomeAvatar, homeId);
-    else welcome?.prepend(avatarArt(homeId, 'qabas-avatar-welcome'));
-    const inline = role === 'student' ? identity?.querySelector('.qabas-role-inline-art') : null;
-    if (inline?.matches('.qabas-avatar')) updateAvatar(inline, currentId);
-    else if (inline) inline.replaceWith(avatarArt(currentId, 'qabas-role-inline-art'));
+    if (role === 'student') {
+      const slot = identity?.parentElement?.querySelector('[data-profile-portrait]');
+      const savedGrade = preferences().lastGrade;
+      if (slot) placeArt(slot, avatarId(savedGrade || visibleGrade || avatarGrade(source)), 'qabas-student-profile-avatar');
+    } else {
+      const homeId = avatarId(avatarGrade(source, ''), {source});
+      const card = home.querySelector('[data-qabas-destination="progress"] .icon');
+      if (card) placeArt(card, homeId);
+      const welcome = document.querySelector('#qv2-role-hero[data-qv2-welcome-role="parent"] strong');
+      const welcomeAvatar = welcome?.querySelector('.qabas-avatar-welcome');
+      if (welcomeAvatar) updateAvatar(welcomeAvatar, homeId);
+      else welcome?.prepend(avatarArt(homeId, 'qabas-avatar-welcome'));
+    }
     const header = detail.querySelector('.qv2-context[data-qv2-tone="learning"], .qv2-context[data-qv2-tone="assessment"]');
     const art = header?.querySelector(':scope > .qv2-context-art');
     if (!art || detail.querySelector('#challengeBody[data-floating-activity], .q-lab-workspace')) return;
@@ -162,6 +164,7 @@ export function installAvatarArt() {
   new MutationObserver(update).observe(detail, {childList:true});
   if (identity) new MutationObserver(update).observe(identity, {childList:true});
   addEventListener('hashchange', update);
+  document.addEventListener('qabas-role-changed', update);
   document.addEventListener('qabas-avatar-changed', update);
   document.addEventListener('qabas-profile-grade-changed', update);
   QabasPrivacyData.onReset(update);

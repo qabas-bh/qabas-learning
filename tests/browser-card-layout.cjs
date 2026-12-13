@@ -29,7 +29,7 @@ const out=process.env.QABAS_LAYOUT_OUT;
 const start=(route,marker)=>({route,marker});
 const regexSafe=value=>value.replace(/[^a-z0-9-]/gi,'_');
 const guideRoutes={
-  student:['timss4','timss8','learning-hub~learn','games','learning-hub~test','learning-hub~labs','daily','progress','mastery',
+  student:['timss4','timss8','learning-hub~learn','games','learning-hub~test','learning-hub~labs','daily','mastery',
     'timss','progress-transfer','story','install','privacy','qb-settings'],
   teacher:['qb-teacher','learning-hub~assessment-tools','qb-teacher-worksheet','learning-hub~banks','qb-teacher~import',
     'qb-teacher~class','qb-teacher~interventions','timss4','timss8','games','learning-hub~labs','teachers',
@@ -348,7 +348,7 @@ async function inspectRole(browser,base,role,theme){
       assert.equal(await page.locator('#homeView .entry-brand').count(),0);
       assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(node=>node.dataset.qabasDestination)),guideRoutes[role]);
       assert.deepEqual(await guide.locator('[data-home-tier]').evaluateAll(nodes=>nodes.map(node=>node.children.length)),
-        {student:[2,8,5],teacher:[7,5,6],parent:[3,4,4]}[role]);
+        {student:[2,7,5],teacher:[7,5,6],parent:[3,4,4]}[role]);
       assert.equal(await guide.locator('[data-qabas-destination="institution"],a[href*="institution.html"]').count(),0);
       assert.equal(await cards.locator('.icon:empty').count(),0);
       assert.equal(await page.locator('.role-map-dialog').count(),0);

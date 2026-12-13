@@ -58,7 +58,10 @@
     if (!title) return;
     const label=document.createElement('span');
     label.textContent='مسار '+R.roles[R.role].label;
-    title.replaceChildren(R.roleImage(R.role,'qabas-role-inline-art'),label);
+    const studentProfile=title.parentElement?.querySelector('[data-student-profile]');
+    if (studentProfile) studentProfile.hidden=R.role!=='student';
+    if (studentProfile && R.role==='student') title.replaceChildren(label);
+    else title.replaceChildren(R.roleImage(R.role,'qabas-role-inline-art'),label);
   }
   function init(options={}) {
     ({activity=()=>null,showHome,showChooser}=options);
@@ -73,11 +76,14 @@
     control.setAttribute('data-qabas-role-switch','');
     const heading=control.querySelector('#qabasRoleHomeTitle')||document.createElement('span');
     heading.className='qabas-role-home-title';
-    renderIdentity(heading);
     control.replaceChildren(heading);
     control.insertAdjacentHTML('beforeend','<button class="btn secondary" data-role-map type="button" aria-label="دليلك في قَبَس">'+
       QabasIcons.html('map')+'<span class="qabas-role-map-label">دليلك في قَبَس</span></button>'+
       '<button class="btn secondary" type="button" data-role-choose>'+QabasIcons.action('switch')+' تغيير المسار</button>');
+    if (showHome) control.insertAdjacentHTML('beforeend',
+      '<a href="#progress" class="qabas-student-profile" data-student-profile aria-label="ملفي الشخصي" hidden>'+
+      '<span class="qabas-student-profile-label">ملفي الشخصي</span><span data-profile-portrait></span></a>');
+    renderIdentity(heading);
     const main=document.querySelector('body > .container, body > main');
     if(!control.isConnected)main?.prepend(control);
     control.removeAttribute('aria-hidden');

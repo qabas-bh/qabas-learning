@@ -59,7 +59,8 @@ async function verifyProfileSurfaces(page, dpr) {
       grade.dispatchEvent(new Event('change'));
       if (!setAvatar(option.grade,option.id)) issues.push(option.id+' storage');
       if (!matches(profile.querySelector('.qprofile-banner .qabas-avatar'),option.id,'large')) issues.push(option.id+' profile');
-      if (!matches(document.querySelector('#qabasRoleHomeTitle .qabas-avatar'),option.id,dpr<=2?'small':'medium'))
+      const compactTier = dpr<=1.8 || (innerWidth<=780 && dpr<=2) ? 'small' : 'medium';
+      if (!matches(document.querySelector('[data-student-profile] .qabas-avatar'),option.id,compactTier))
         issues.push(option.id+' header');
     }
     return issues;
@@ -187,7 +188,7 @@ async function captureWomensReview(page, width, dpr, theme) {
 async function main() {
   const browser = await chromium.launch({executablePath:process.env.QABAS_CHROME});
   try {
-    for (const [width,dpr,theme] of [[360,3,'light'],[1366,1,'light'],[360,2,'dark'],[1366,1,'dark']]) {
+    for (const [width,dpr,theme] of [[360,3,'light'],[1366,1,'light'],[360,2,'dark'],[1366,2,'dark']]) {
       const context = await browser.newContext({viewport:{width,height:900},colorScheme:theme,deviceScaleFactor:dpr,serviceWorkers:'block'});
       try {
         await context.addInitScript(theme => {
@@ -213,7 +214,7 @@ async function main() {
             for (const option of art.filter(option=>option.grade===grade)) {
               const row = document.createElement('div');
               row.style.cssText = 'display:flex;align-items:center;justify-content:space-evenly;gap:.25rem;min-height:124px;border-block-end:1px solid var(--interior-line)';
-              for (const [kind,size] of [['qabas-role-inline-art',36],['qabas-avatar-card',68],['qprofile-pose',120]]) {
+              for (const [kind,size] of [['qabas-student-profile-avatar',44],['qabas-avatar-card',68],['qprofile-pose',120]]) {
                 const portrait = avatarArt(option.id,kind);
                 portrait.style.inlineSize = size+'px';
                 row.append(portrait);
@@ -232,7 +233,8 @@ async function main() {
         for (const {size,height,round,image} of rendered) {
           assert.equal(height,size);
           assert.equal(round,'50%');
-          const tier = size===120 ? 'large' : size===36 && dpr<=2 ? 'small' : 'medium';
+          const compact = dpr<=1.8 || (width<=780 && dpr<=2);
+          const tier = size===120 ? 'large' : size===44 && compact ? 'small' : 'medium';
           assert.ok(image.includes('-'+tier+'.webp'), image);
         }
         const urls = [...new Set(rendered.map(row=>row.image.slice(5,-2)))];

@@ -68,17 +68,22 @@ async function checkRoleRow(page,role,isHome) {
     const label=el.querySelector('.qabas-role-home-title');
     const button=el.querySelector('[data-role-choose]');
     const a=label.getBoundingClientRect(),b=button.getBoundingClientRect(),bar=el.getBoundingClientRect();
+    const profile=el.querySelector('[data-student-profile]');
+    const profileBox=profile?.getClientRects().length && profile.getBoundingClientRect();
+    const start=profileBox || b;
     const style=getComputedStyle(button);
     return {label:label.textContent,heading:label.getAttribute('role'),
+      profile:profileBox?{fits:profileBox.right<=b.left+1,touch:profileBox.height>=44,route:profile.hash}:null,
       asset:label.querySelector('img')?.getAttribute('src')?.split('/').pop(),
-      aligned:a.left>=b.right-1&&Math.abs(a.top+a.bottom-b.top-b.bottom)<3&&Math.abs(bar.left-b.left)<2,
+      aligned:a.left>=b.right-1&&Math.abs(a.top+a.bottom-b.top-b.bottom)<3&&Math.abs(bar.left-start.left)<2,
       fits:bar.left>=0&&bar.right<=innerWidth&&b.height>=44,
       hasIcon:!!button.querySelector('[data-icon-action="switch"]'),
       style:[style.width,style.height,style.fontSize,style.borderRadius,style.color,style.backgroundColor,style.padding]};
   });
   assert.equal(data.label,roleLabels[role]);
   assert.equal(data.heading,isHome?'heading':null);
-  assert.equal(data.asset,{student:'welcome.webp',teacher:'organise.webp',parent:'family.webp'}[role]);
+  assert.equal(data.asset,{teacher:'organise.webp',parent:'family.webp'}[role]);
+  assert.deepEqual(data.profile,role==='student'?{fits:true,touch:true,route:'#progress'}:null);
   assert.ok(data.aligned&&data.fits&&data.hasIcon,JSON.stringify(data));
   assert.equal(await page.locator('[data-role-choose]:visible').count(),1);
   return data.style;
@@ -95,18 +100,18 @@ async function state(page,role,theme) {
   },{role,theme});
 }
 
-async function checkPairs(page,selector) {
+async function checkPairs(page,selector,stacked=false) {
   const group=page.locator(selector).first();
   await group.waitFor();
-  const geometry=await group.evaluate(el=>{
+  const geometry=await group.evaluate((el,stacked)=>{
     const cards=[...el.children].filter(node=>node.getClientRects().length);
     const [right,left]=cards.map(card=>card.getBoundingClientRect());
-    return {count:cards.length,pair:right&&left&&Math.abs(right.top-left.top)<2&&left.right<=right.left&&
-      Math.abs(right.width-left.width)<2&&Math.abs(right.height-left.height)<2,
+    return {count:cards.length,pair:right&&left&&Math.abs(right.width-left.width)<2&&
+      (stacked?right.bottom<=left.top:Math.abs(right.top-left.top)<2&&left.right<=right.left&&Math.abs(right.height-left.height)<2),
       wraps:cards.every(card=>card.clientWidth+2>=card.scrollWidth),
       sizes:cards.every(card=>card.offsetHeight>=44&&card.getBoundingClientRect().width>=44),
       frames:cards.every(card=>getComputedStyle(card).borderTopWidth!=='0px'&&getComputedStyle(card).backgroundColor!=='rgba(0, 0, 0, 0)')};
-  });
+  },stacked);
   assert.ok(geometry.count>1&&geometry.pair&&geometry.wraps&&geometry.sizes&&geometry.frames,
     selector+' '+page.url()+' '+JSON.stringify(geometry));
 }
@@ -126,7 +131,7 @@ async function checkPhone(browser,base,width,height,theme) {
       await state(page,role,theme);
       await page.goto(base+'#qabas-guide');
       await page.reload();
-      await checkPairs(page,'#qabasGuideCards [data-home-tier="primary"]');
+      await checkPairs(page,'#qabasGuideCards [data-home-tier="primary"]',role==='parent'&&width<624);
       const reference=await checkRoleRow(page,role,true);
       assert.ok(await noHorizontal(page));
       if(width===390) await capture(page,'after',width+'x'+height+'-'+theme+'-'+role);

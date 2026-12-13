@@ -16,7 +16,26 @@ async function main() {
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
-      await page.goto(base + '#progress', {waitUntil: 'domcontentloaded'});
+      await page.goto(base + '#qabas-guide', {waitUntil: 'domcontentloaded'});
+      const profileEntry = page.getByRole('link', {name:'ملفي الشخصي', exact:true});
+      const headerAvatar = profileEntry.locator('.qabas-avatar');
+      await headerAvatar.waitFor();
+      assert.equal(await page.locator('#qabasGuideCards [data-qabas-destination="progress"]').count(), 0);
+      assert.equal(await page.locator('#qv2-role-hero .qabas-avatar').count(), 0);
+      assert.equal(await page.locator('#qabasRoleHomeTitle .qabas-role-inline-art').count(), 0);
+      const widthInPx = (await headerAvatar.boundingBox()).width;
+      assert.equal(widthInPx, width <= 780 ? 44 : 52);
+      const bar = page.locator('[data-qabas-role-switch]');
+      const title = await bar.locator('#qabasRoleHomeTitle').boundingBox();
+      const change = await bar.locator('[data-role-choose]').boundingBox();
+      const entry = await profileEntry.boundingBox();
+      assert.ok(entry.x >= 0 && entry.x + entry.width <= change.x && change.x + change.width <= title.x);
+      assert.ok(entry.height >= 44 && Math.abs(entry.y + entry.height/2 - change.y - change.height/2) <= 1);
+      assert.deepEqual(await page.locator('#qabasGuideCards [data-home-tier="learning"] > .home-card').evaluateAll(cards=>
+        cards.map(card=>card.dataset.qabasDestination)),
+      ['learning-hub~learn','games','learning-hub~test','learning-hub~labs','daily','mastery','timss']);
+      await profileEntry.click();
+      await page.waitForURL('**/#progress');
       const profile = page.locator('.qprofile');
       await profile.getByRole('heading', {name: 'رحلتي التعليمية'}).waitFor();
       const portrait = profile.locator('.qprofile-banner .qabas-avatar');
@@ -50,7 +69,7 @@ async function main() {
       await picker.getByRole('button', {name:'حفظ الصورة الرمزية'}).click();
       await picker.waitFor({state: 'hidden'});
       assert.equal(await portrait.getAttribute('data-avatar'), 'grade4_girl_traditional_01');
-      assert.equal(await page.locator('#qabasRoleHomeTitle .qabas-avatar').getAttribute('data-avatar'), 'grade4_girl_traditional_01');
+      assert.equal(await page.locator('[data-student-profile] .qabas-avatar').getAttribute('data-avatar'), 'grade4_girl_traditional_01');
       await profile.getByRole('tab', {name: 'إنجازاتي'}).click();
       assert.equal(await profile.locator('.qprofile-badges [data-earned="false"]').count(), 9);
       await profile.getByRole('tab', {name: 'إنجازاتي'}).press('ArrowLeft');
@@ -77,13 +96,17 @@ async function main() {
         ]));
       }, {stamp, removedAvatar:theme === 'light' ? 'grade8_girl_extra_poised' : 'grade8_girl_extra_creative'});
       await page.goto(base + '#training');
-      await page.goto(base + '#progress');
+      assert.equal(await headerAvatar.getAttribute('data-avatar'), 'grade4_girl_traditional_01');
+      await profileEntry.focus();
+      await profileEntry.press('Enter');
+      await page.waitForURL('**/#progress');
       const celebration = page.locator('.qprofile-dialog[open]');
       await celebration.getByRole('heading', {name: 'لؤلؤة المعرفة'}).waitFor();
       await celebration.getByRole('button', {name: 'واصل رحلتك'}).click();
       await page.reload();
       await profile.waitFor();
       assert.equal(await celebration.count(), 0);
+      assert.equal(await headerAvatar.getAttribute('data-avatar'), 'grade4_girl_traditional_01');
       assert.equal(await portrait.getAttribute('data-avatar'), 'grade4_girl_traditional_01');
       await profile.getByRole('tab', {name: 'إنجازاتي'}).click();
       assert.deepEqual(await profile.locator('.qprofile-badges [data-earned="true"]').evaluateAll(items => items.map(item => item.dataset.badge)), ['pearl']);
@@ -133,6 +156,7 @@ async function main() {
       });
       await page.goto(base + '#qabas-guide');
       await page.reload();
+      assert.equal(await profileEntry.isVisible(), false);
       const cards = page.locator('#qabasGuideCards[data-role=parent] [data-home-tier=primary] .home-card');
       assert.equal(await cards.count(), 2);
       assert.equal(await page.locator('#qv2-role-hero .qabas-avatar-welcome').getAttribute('data-avatar'), 'grade4_girl_traditional_01');

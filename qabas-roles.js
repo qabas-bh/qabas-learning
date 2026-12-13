@@ -109,7 +109,6 @@
       ['learning-hub~learn','أتعلّم وأتدرّب','الدروس والتدريبات.','training'],games,
       ['learning-hub~test','أختبر نفسي','الاختبارات والتشخيص.','simulation'],labs,
       ['daily','تحدّي اليوم',dailyDescription,'daily'],
-      ['progress','ملفي الشخصي','تقدّمي وإنجازاتي وتقاريري.','progress'],
       ['mastery','خطواتي نحو الإتقان','طوّر مهاراتك خطوة بخطوة.','mastery'],study
     ],[transfer('نقل تقدّمي التعليمي'),...services]],
     teacher:[[

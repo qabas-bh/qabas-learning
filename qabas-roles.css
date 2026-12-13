@@ -40,6 +40,27 @@
   [data-qabas-standalone] .role-switch [data-role-map] .qabas-role-map-label { display:none; }
 }
 body:has(#challengeBody[data-floating-activity]) .role-switch [data-role-map] { display: none; }
+.qabas-student-profile:not([hidden]) {
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  flex:none;
+  min-block-size:44px;
+  border-radius:.6rem;
+  color:var(--q-ui-ink,#153f45);
+  font-size:clamp(.75rem,2.45vw,.875rem);
+  font-weight:700;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.qabas-student-profile:hover { color:var(--q-ui-accent); }
+.qabas-student-profile:focus-visible { outline:2px solid var(--q-ui-accent); outline-offset:3px; }
+.qabas-student-profile [data-profile-portrait] { display:grid; }
+body:has(#challengeBody:is([data-floating-activity],[data-qabas-mobile-focus]), :fullscreen) .qabas-student-profile:not([hidden]),
+body:is(.qprint-active,.print-worksheet) .qabas-student-profile:not([hidden]) { display:none; }
+@media screen and (max-width:370px) {
+  .qabas-student-profile-label { display:none; }
+}
 .role-dialog {
   box-sizing: border-box; inline-size: min(50rem, calc(100% - 1rem)); max-block-size: min(92dvh, 60rem);
   overflow: auto; padding: clamp(.9rem, 4vw, 1.6rem); margin: auto; border: 1px solid var(--q-gold,#c99c48);

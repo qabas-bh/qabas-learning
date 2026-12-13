@@ -46,12 +46,21 @@
   --qabas-avatar-image: var(--qabas-avatar-large);
 }
 @media (max-resolution: 2dppx) {
-  .qabas-avatar:is(.qabas-role-inline-art, .qabas-avatar-welcome) {
+  .qabas-avatar.qabas-avatar-welcome {
     --qabas-avatar-image: var(--qabas-avatar-small);
   }
 }
 .qabas-avatar.qv2-context-art { max-inline-size: 120px; max-block-size: 120px; }
-.qabas-avatar.qabas-role-inline-art { inline-size: clamp(1.75rem, 5vw, 2.45rem); block-size: auto; }
+.qabas-avatar.qabas-student-profile-avatar {
+  inline-size:52px;
+  box-shadow:inset 0 0 0 1px var(--q-ui-line, #dfcda1);
+}
+@media (max-width:780px), (pointer:coarse) and (max-height:500px) and (max-width:950px) {
+  .qabas-avatar.qabas-student-profile-avatar { inline-size:44px; }
+}
+@media (max-resolution:1.8dppx), (max-width:780px) and (max-resolution:2dppx) {
+  .qabas-avatar.qabas-student-profile-avatar { --qabas-avatar-image:var(--qabas-avatar-small); }
+}
 .qabas-avatar.qabas-avatar-card { inline-size: 100%; }
 .qv2-hero strong:has(> .qabas-avatar-welcome) { display: inline-flex; align-items: center; gap: .4rem; }
 .qabas-avatar.qabas-avatar-welcome { flex: none; inline-size: clamp(1.65rem, 5vw, 2.25rem); }

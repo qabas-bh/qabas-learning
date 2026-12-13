@@ -124,6 +124,7 @@ async function checkActivities(browser,base) {
     await page.getByRole('button',{name:'ابدأ اللعب الآن',exact:true}).click();
     await page.locator('#challengeBody[data-floating-activity="games"]').waitFor();
     await tabs.waitFor({state:'hidden'});
+    assert.equal(await page.locator('[data-student-profile]').isVisible(),false);
     await page.goBack();
     await tabs.waitFor();
     for (const game of ['bahrain-knowledge-drive','number-treasures']) {
@@ -145,6 +146,7 @@ async function checkActivities(browser,base) {
     await bank.locator('[data-assessment-mode="simulation"]').evaluate(el=>el.click());
     await page.locator('#challengeBody[data-floating-activity="simulation"]').waitFor();
     await tabs.waitFor({state:'hidden'});
+    assert.equal(await page.locator('[data-student-profile]').isVisible(),false);
     await page.locator('.exam-cancel-trigger').click();
     await page.locator('.exam-cancel-confirm').click();
     await bank.waitFor();
@@ -183,6 +185,7 @@ async function checkOffline(browser,base) {
     await tabs.waitFor();
     await tabs.getByRole('button',{name:'ملفي',exact:true}).click();
     await page.waitForURL('**/#progress');
+    await page.locator('[data-student-profile] .qabas-avatar').waitFor();
     await page.getByRole('tab',{name:'إنجازاتي'}).click();
     assert.equal(await page.locator('.qprofile-badges button').count(),9);
     await page.getByRole('button',{name:'غيّر الصورة الرمزية'}).click();
