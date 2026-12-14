@@ -152,11 +152,27 @@ async function keepNewFocus(page,base){
   const routes=page.locator('#detailView .qabas-route-cards');
   await routes.locator('a[href="#training"]').press('Enter');
   await page.waitForURL('**/#training');
-  await page.evaluate(()=>Object.defineProperty(document.fonts,'ready',{configurable:true,value:new Promise(()=>{})}));
-  await page.goBack();
-  await page.waitForFunction(()=>QabasNavigation.restoring);
+  const focusedDuringRestore=await page.evaluate(()=>new Promise(resolve=>{
+    Object.defineProperty(document.fonts,'ready',{configurable:true,value:new Promise(()=>{})});
+    const deadline=performance.now()+3000;
+    const focusWhenRestoring=()=>{
+      if(location.hash==='#learning-hub'&&QabasNavigation.restoring){
+        const next=document.querySelector('#detailView .qabas-route-cards a[href="#simulation"]');
+        if(next){
+          next.focus();
+          resolve(document.activeElement===next);
+          return;
+        }
+      }
+      if(performance.now()>=deadline){resolve(false);return;}
+      requestAnimationFrame(focusWhenRestoring);
+    };
+    // Start the observation before going back, so a fast restore cannot finish before the test focuses.
+    requestAnimationFrame(focusWhenRestoring);
+    history.back();
+  }));
+  assert.equal(focusedDuringRestore,true,'focus must move while the previous page is still restoring');
   const next=routes.locator('a[href="#simulation"]');
-  await next.focus();
   await page.waitForFunction(()=>!QabasNavigation.restoring);
   assert(await next.evaluate(node=>node===document.activeElement));
   await page.evaluate(()=>{delete document.fonts.ready;});
