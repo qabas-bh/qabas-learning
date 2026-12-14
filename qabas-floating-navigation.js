@@ -6,9 +6,9 @@
   const homeTab=['qabas-guide','الرئيسية','home',/^qabas-guide$/];
   const tabs={
     student:[
-      ['learning-hub~learn','تعلّم وأتقن','lessons',/^(?:learning-hub~learn|qb-(?:lessons|desk|study)-)/,'qb-lessons'],
-      ['games','الألعاب','games',/^(?:games|fourth-math-games|qb-games-|science-games-|star-play|play)/],
-      ['progress','ملفي','progress',/^(?:progress(?:$|~)|mastery$|qb-(?:map|review)-)/]
+      ['learning-hub~learn','تعلّم وأتقن','lessons',/^(?:learning-hub~learn|qb-(?:lessons|desk|study|diagnostic|skills-practice|labs)-)/,'qb-lessons'],
+      ['games','الألعاب','games',/^(?:games|fourth-math-games|qb-(?:skills-)?games-|science-games-|star-play|play)/],
+      ['progress','ملفي','progress',/^(?:progress(?:$|~)|mastery(?:$|~)|qb-(?:map|review|mistakes)-)/]
     ],
     teacher:[
       ['teachers','رفيق المعلم','classes',/^teachers(?:$|~)/],

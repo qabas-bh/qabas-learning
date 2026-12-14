@@ -161,6 +161,7 @@
       const group=view.students?' · '+scope+' · '+n(ids.length)+' من '+n(students.length)+' من الطلبة':'';
       return '<li>'+escape(row.label)+group+(link?' · <a href="'+escape(link)+'">افتح التدريب المرتبط</a>':'')+
         ' · '+n(row.questions)+' من الأدلة المستقلة'+
+        (review?' · رُصدت إجابات مستقلة تحتاج إلى مراجعة هذه المهارة.':'')+
         (row.date?' · آخر قياس '+date(row.date):'')+
         (names.length?'<details><summary>أسماء الطلبة</summary><ul>'+names.map(name=>'<li>'+escape(name)+'</li>').join('')+'</ul></details>':'')+'</li>';
     };

@@ -124,10 +124,13 @@ async function run(){
     const original=challengeState.questions[0];
     submitElectronicExam(challengeState,[wrong,undefined]);
     const saved=qbStoredEvidence(course);
-    return {items:saved.map(q=>q.item),source:original.id,wrong:saved[0]?.correct===false,attempts:readAttempts().length};
+    const answered=saved.filter(q=>!q.empty);
+    return {items:answered.map(q=>q.item),source:original.id,wrong:answered[0]?.correct===false,
+      omissions:saved.filter(q=>q.empty).length,attempts:readAttempts().length};
   },{course,wrong:prepared});
   assert.deepEqual(history.items,[history.source]);
   assert(history.wrong&&history.attempts===1);
+  assert.equal(history.omissions,1);
   await page.getByRole('heading',{name:'خطوتي القادمة'}).waitFor();
   assert.match(await page.locator('[data-next-activity]').innerText(),/تقدير المجموع والفرق/);
   if(shots)await page.locator('[data-next-activity]').screenshot({path:path.join(shots,'next-'+width+'.png')});
@@ -180,6 +183,12 @@ async function run(){
   await lab.locator('[data-verify] input').nth(1).check();
   await lab.locator('[data-verify] button').click();
   await lab.locator('[data-panel="4"]').waitFor();
+  await lab.locator('[data-retry-start]').click();
+  await lab.locator('[data-retry] input').first().check();
+  await lab.locator('[data-retry] button').click();
+  assert.match(await lab.locator('[data-lab-next] button').getAttribute('data-role-route'),/learn=1-1&phase=practice/);
+  await lab.locator('[data-lab-next] button').click();
+  await page.waitForURL(/learn=1-1&phase=practice/);
   await page.goto(base+'#qb-mistakes-timss4math');
   const labMistake=page.locator('[data-review-skill="1-1"]');
   await labMistake.waitFor();

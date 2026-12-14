@@ -261,7 +261,7 @@
         (students.size?planForm(chosen):'<p>أضف قائمة الطلبة لتخطيط تدخل ومتابعته.</p>')+
         plans.map(plan=>details(esc(plan.activity),planContent(plan,rowsFor('')),plan.id===editingPlan)).join('')+
         (followUp(view,true)||'<p>تظهر متابعة الأداء بعد حفظ قياس قبلي وقياس لاحق يمكن مقارنتهما.</p>')+
-        (scope&&view.scored?details('أولويات التدخل والأدلة',charts.support(view,scope,adapter.practice,{roster:students})): '')+
+        (scope&&view.scored?details('أولويات التدخل والأدلة',charts.support(view,scope,adapter.practice,{roster:students}),true): '')+
         (records.length?details('سجل المتابعة وإعادة التقويم',table(['الطالب','النشاط','نوع القياس','التاريخ','الأداء'],records)):'')+
         '<p><a href="./docs/qabas-v7-field-kit.html">نماذج التطبيق الميداني للطباعة</a></p>';
     }

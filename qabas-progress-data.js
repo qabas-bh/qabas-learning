@@ -104,6 +104,7 @@
     if (!knownSkill(row.path,skill)) return null;
     const item={path:row.path,item:row.item,skill,date:row.date,origin:row.origin,correct:row.correct,hint:row.hint===true||integer(row.hints,1,4),
       ...(integer(row.hints,1,4)?{hints:row.hints}:{})};
+    if(row.empty===true&&!item.correct) item.empty=true;
     if (numeric(row.max,1)&&numeric(row.points,0,row.max)) { item.max=row.max; item.points=row.points; }
     item.transferId=evidenceId(item);
     return item;

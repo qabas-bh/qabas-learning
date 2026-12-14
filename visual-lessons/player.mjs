@@ -21,8 +21,22 @@ export function mountVisualLesson(host,path,skill){
  function message(t){notice.textContent=t;notice.hidden=!t}
  const play=makeButton('تشغيل الشرح',()=>active?stop():start(false),true),auto=makeButton('تشغيل متتابع',()=>active?stop():start(true)),prev=makeButton('السابق',()=>select(index-1)),next=makeButton('التالي',()=>select(index+1)),restart=makeButton('من البداية',()=>select(0));
  controls.append(play,auto,prev,next,restart);
+ const check=el('section','learning-box');
+ if(pilot.question){
+   const {prompt,choices,correct,explanation}=pilot.question;
+   const feedback=el('p','');feedback.setAttribute('role','status');
+   const answers=el('div','q-workspace-actions');
+   choices.forEach((label,i)=>{
+     const button=makeButton(label,()=>{
+       feedback.textContent=i===correct?'صحيح. '+explanation:'جرّب مرة أخرى. بأي عملية نعكس القسمة؟';
+     });
+     button.dir='ltr';
+     answers.append(button);
+   });
+   check.append(el('h4','','تحقّق من فهمك'),el('p','',prompt),answers,feedback);
+ }
  const dots=pilot.steps.map((_,i)=>{const b=makeButton(ar(i+1),()=>select(i));b.setAttribute('aria-label','الخطوة '+ar(i+1));progress.append(b);return b});
- function render(){const d=pilot.steps[index];stepLabel.textContent='الخطوة '+ar(index+1)+' من '+ar(pilot.steps.length);title.textContent=d[0];description.textContent=d[1];tip.textContent=d[2];visual.innerHTML=pilot.visual(index);prev.disabled=index===0;next.disabled=index===pilot.steps.length-1;dots.forEach((b,i)=>b.setAttribute('aria-current',i===index?'step':'false'))}
+ function render(){const d=pilot.steps[index];stepLabel.textContent='الخطوة '+ar(index+1)+' من '+ar(pilot.steps.length);title.textContent=d[0];description.textContent=d[1];tip.textContent=d[2];visual.innerHTML=pilot.visual(index);prev.disabled=index===0;next.disabled=index===pilot.steps.length-1;check.hidden=!pilot.question||!next.disabled;dots.forEach((b,i)=>b.setAttribute('aria-current',i===index?'step':'false'))}
  function stop(){serial++;active=false;run=false;controller?.abort();controller=null;cancelAnimationFrame(frame);clearTimeout(timer);audio.onplaying=audio.onwaiting=audio.onpause=audio.ontimeupdate=audio.onended=audio.onerror=audio.onloadedmetadata=audio.onseeked=null;audio.pause();setSpeaking(false);play.textContent='تشغيل الشرح';auto.textContent='تشغيل متتابع'}
  function select(i){if(i<0||i>=pilot.steps.length)return;stop();index=i;render()}
  async function start(sequence){if(disposed||!source){message('التسجيل غير متوفر. تابع الخطوات بصريًا.');return}
@@ -46,7 +60,7 @@ export function mountVisualLesson(host,path,skill){
  }
  function dispose(){if(disposed)return;disposed=true;stop();observer.disconnect();window.removeEventListener('pagehide',dispose);audio.removeAttribute('src');audio.load();if(prepared?.object)URL.revokeObjectURL(prepared.url)}
  const observer=new MutationObserver(()=>{if(!host.isConnected)dispose()});observer.observe(document.body,{childList:true,subtree:true});window.addEventListener('pagehide',dispose,{once:true});
- host.replaceChildren(notice,stage,progress,controls);render();
+ host.replaceChildren(notice,stage,progress,controls,check);render();
  if(!source){play.disabled=auto.disabled=true}
  return {stop,dispose};
 }

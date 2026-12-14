@@ -2,7 +2,7 @@ const {chromium}=require(process.env.QABAS_PLAYWRIGHT||'playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'), path=require('node:path'), http=require('node:http');
 const root=path.resolve(__dirname,'..'), scope='/qabas-learning/';
-const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.svg':'image/svg+xml',
+const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.woff2':'font/woff2','.svg':'image/svg+xml',
   '.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};
 const server=http.createServer((request,response)=>{
   const page=new URL(request.url,'http://localhost').pathname;
@@ -113,12 +113,14 @@ async function verifyExamFinish(open,go) {
         return {finished:st.finished,score:st.score,statuses:st.evaluations.map(row=>row.status),
           recordCount:attempts.length,missed:attempts[0].missed,assessed:attempts[0].assessed,
           total:attempts[0].total,points:attempts[0].pointsEarned,duration:attempts[0].durationMs,
-          evidence:qbStoredEvidence(st.id).length,
+          evidence:qbStoredEvidence(st.id).filter(row=>!row.empty).length,
+          omissions:qbStoredEvidence(st.id).filter(row=>row.empty).length,
           draft:qbRead(qbDraftName(st.id,st.mode,st.semester,st.kind),null)};
       });
       assert.equal(saved.finished,true);
       assert.equal(saved.recordCount,1);
       assert.equal(saved.total,total);
+      assert.equal(saved.omissions,saved.statuses.filter(status=>status==='empty').length);
       assert.equal(saved.draft,null);
       assert(saved.duration>=0);
       assert.equal(await page.locator('#qbTime').count(),0);
@@ -230,6 +232,121 @@ async function verifyExamCancellation(open,go) {
   }
 }
 
+async function verifyEstimationJourney(open,go) {
+  const {context,page}=await open('student',390,'dark');
+  const path='timss4math',skill='2-2';
+  const mistakes='qb-mistakes-'+path+'~skill='+skill;
+  const finish=()=>page.locator('.exam-finish-dialog').getByRole('button',{name:'تسليم الاختبار',exact:true}).click();
+  const wrong=()=>page.evaluate(()=>{
+    const q=challengeState.questions[challengeState.i];
+    return (q.answer+1)%q.options.length;
+  });
+  try{
+    await go(page,'qabas-guide');
+    assert.match(await page.locator('#qabasGuideNext').innerText(),/أدلة غير كافية/);
+    const diagnostic=await page.evaluate(({path,skill})=>QabasDiagnostics.route(path,[skill],'run',{per:6}),{path,skill});
+    await go(page,diagnostic);
+    const choice=page.locator('#challengeBody .qb-choice-card');
+    await choice.first().waitFor();
+    const ids=await page.evaluate(()=>challengeState.questions.map(q=>q.id));
+    assert(ids.length>=3);
+    assert(ids.some(id=>id.startsWith('m4-2-2-estimate-review-')));
+    await page.reload();
+    await page.locator('#challengeBody').getByRole('button',{name:'استئناف',exact:true}).click();
+    await choice.first().waitFor();
+    assert.deepEqual(await page.evaluate(()=>challengeState.questions.map(q=>q.id)),ids);
+    const target=ids.indexOf('m4-2-2-estimate-review-1');
+    assert(target>=0);
+    const skip=page.locator('#challengeBody').getByRole('button',{name:'تخطَّ السؤال',exact:true});
+    for(let index=0;index<target;index++)await skip.click();
+    const missed=await page.evaluate(()=>challengeState.questions[challengeState.i].id);
+    await choice.nth(await wrong()).click();
+    const skipped=ids.find(id=>id!==missed);
+    await page.locator('.exam-finish-trigger').click();
+    await finish();
+    await page.locator('#challengeBody [data-next-activity]').waitFor();
+    await go(page,mistakes);
+    const review=page.locator('[data-review-skill="2-2"][open]');
+    await review.first().waitFor();
+    assert.match(await review.first().innerText(),/تقدير المجموع والفرق[\s\S]*تشخيص المهارات/);
+    assert.equal(await page.evaluate(id=>qbReviewRows('timss4math').some(row=>row.source===id),skipped),false);
+    const omission=page.getByText('أسئلة متروكة',{exact:false});
+    await omission.click();
+    assert.match(await omission.locator('..').innerText(),/تقدير المجموع والفرق/);
+    await review.first().getByRole('button',{name:'راجع شرح المهارة'}).click();
+    await page.waitForURL(/learn=2-2/);
+    await go(page,mistakes);
+    await review.first().locator('[data-equivalent]').click();
+    assert.equal(await page.evaluate(()=>QabasMastery.skill(qbStudy.q)),skill);
+    assert.notEqual(await page.locator('#qbStudy').getAttribute('data-question'),missed);
+    assert.match(await page.locator('#qbStudy').innerText(),/أقرب مئة/);
+    const later=await page.evaluate(()=>Math.max(...qbReviewRows('timss4math').map(row=>row.due))+1000);
+    await page.clock.setFixedTime(later);
+    await go(page,'qb-map-'+path);
+    await go(page,mistakes);
+    await review.first().locator('[data-source]').click();
+    const right=await page.evaluate(()=>({choice:qbStudy.q.answer,value:qbStudy.q.answerRule?.[1]}));
+    if(Number.isInteger(right.choice))await page.locator('#qbStudy .qb-choice-card').nth(right.choice).click();
+    else await page.locator('#qbStudy .math4-answer input').fill(String(right.value));
+    await page.locator('#qbSubmitStudy').click();
+    assert.equal(await page.evaluate(()=>qbReviewRows('timss4math')[0].correctIds.length),1);
+    await go(page,'simulation-timss4math-s1~lesson=2-2');
+    const attempt=await page.evaluate(()=>{
+      const q=challengeState.questions[challengeState.i];
+      return {options:q.options?.length,numeric:Boolean(q.answerRule&&!q.selection)};
+    });
+    if(attempt.options)await choice.nth(await wrong()).click();
+    else if(attempt.numeric)await page.locator('#challengeBody .math4-answer input').fill('1');
+    else {
+      await skip.click();
+      const numeric=page.locator('#challengeBody .math4-answer input');
+      if(await numeric.count())await numeric.fill('1');
+      else await choice.nth(await wrong()).click();
+    }
+    await page.locator('.exam-finish-trigger').click();
+    await finish();
+    await go(page,mistakes);
+    assert.match(await review.first().innerText(),/اختبار إلكتروني/);
+    await go(page,'qb-map-'+path);
+    await page.locator('.qperf-details summary').first().click();
+    await page.locator('[data-qperf-unit="1"] > summary').filter({hasText:'جمع الأعداد الكلية وطرحها'}).click();
+    assert.match(await page.locator('.qperf-unit[open]').innerText(),/أسئلة التقدير المستقلة[\s\S]*آخر دليل/);
+    await page.evaluate(()=>QabasRoleUI.switchTo('parent'));
+    await go(page,'progress~family-timss4math');
+    assert.match(await page.locator('.family-progress').innerText(),/نشاط منزلي/);
+    await page.evaluate(()=>QabasRoleUI.switchTo('student'));
+    await page.clock.setFixedTime(new Date('2026-12-20T10:00:00Z'));
+    await go(page,'timss');
+    const plan=page.locator('.q-study-plan');
+    await plan.locator('[name=target]').fill('2026-12-26');
+    await plan.getByRole('button',{name:'حفظ الخطة'}).click();
+    assert.match(await plan.locator('[data-plan-today]').innerText(),/التشخيص وتحديد الاحتياجات/);
+    await page.clock.setFixedTime(new Date('2026-12-21T10:00:00Z'));
+    await page.reload();
+    assert.match(await plan.locator('[data-plan-today]').innerText(),/التشخيص وتحديد الاحتياجات/);
+    await plan.getByText('المراحل القادمة والسجل',{exact:true}).click();
+    assert.match(await plan.locator('ol').innerText(),/التشخيص وتحديد الاحتياجات · اليوم/);
+    await page.evaluate(course=>{
+      const plans=qbRead('study-plans',{});
+      const first=readAttempts().find(row=>row.id===course&&row.kind==='skills');
+      plans[course].started=first.date-1;
+      qbWrite('study-plans',plans);
+    },path);
+    await page.reload();
+    await plan.getByText('تعديل الخطة',{exact:true}).click();
+    await plan.locator('[name=minutes]').selectOption('15');
+    await plan.getByRole('button',{name:'حفظ الخطة'}).click();
+    await plan.getByText('المراحل القادمة والسجل',{exact:true}).click();
+    assert.match(await plan.locator('ol').innerText(),/التشخيص وتحديد الاحتياجات · مكتملة/);
+    await go(page,'qb-lessons-timss4math~learn=7-7');
+    await page.locator('.qvl-details summary').click();
+    const pilot=page.locator('.qvl-details');
+    await pilot.getByRole('button',{name:'الخطوة ١٠',exact:true}).click();
+    await pilot.getByRole('button',{name:'٣١٢ × ٣',exact:true}).click();
+    assert.match(await pilot.getByText(/صحيح\. نضرب/).innerText(),/٩٣٦/);
+  } finally {await context.close();}
+}
+
 async function main(){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base=process.env.QABAS_RELEASE_URL||'http://127.0.0.1:'+server.address().port+scope;
@@ -259,6 +376,8 @@ async function main(){
     if(pending) await page.locator('.qabas-action-dialog[open]').getByRole('button',{name:'مغادرة الاختبار',exact:true}).click();
   };
   try{
+    await verifyEstimationJourney(open,go);
+    if(process.env.QABAS_ONLY_SKILL_JOURNEY)return;
     await verifyExamFinish(open,go);
     await verifyExamCancellation(open,go);
     const {context,page}=await open('student',1366,'light');

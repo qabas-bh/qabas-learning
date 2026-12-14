@@ -351,6 +351,7 @@ summary.q-workspace-tile-head::-webkit-details-marker { display:none; }
 }
 
 .qperf-next { border-color: var(--q-ui-accent); }
+#qabasGuideNext:not(:empty) { margin-block:.7rem 1rem; text-align:start; }
 .qperf-next h3 { display:flex; align-items:center; gap:.5rem; }
 .qperf-next details { margin-block-start:.5rem; }
 .qperf-next summary,.qb-review-states summary { cursor:pointer; min-block-size:44px; align-content:center; }
