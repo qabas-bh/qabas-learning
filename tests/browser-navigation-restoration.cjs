@@ -151,7 +151,8 @@ async function keepNewFocus(page,base){
   await page.goto(base+'#learning-hub');
   const routes=page.locator('#detailView .qabas-route-cards');
   await routes.locator('a[href="#training"]').press('Enter');
-  await page.waitForURL('**/#training');
+  // The URL changes before the app registers the new entry.
+  await page.waitForFunction(()=>history.state?.qabasNavigation?.route==='#training'&&!QabasNavigation.restoring);
   const focusedDuringRestore=await page.evaluate(()=>new Promise(resolve=>{
     Object.defineProperty(document.fonts,'ready',{configurable:true,value:new Promise(()=>{})});
     const deadline=performance.now()+3000;
