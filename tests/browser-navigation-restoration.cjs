@@ -197,18 +197,22 @@ async function main(){
     await page.evaluate(()=>navigator.serviceWorker.ready);
     if(!await page.evaluate(()=>Boolean(navigator.serviceWorker.controller))) await page.reload();
     await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    // Close the origin so loading the app cannot silently fall back to the network.
+    const stopped=new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
+    server.closeAllConnections();
+    await stopped;
     await context.setOffline(true);
     // Fetch the current shell through the service worker so this test cannot pass on a retained DOM alone.
-    await page.goto(base+'?source=app#timss4math');
+    const shell=await page.goto(base+'?source=app#timss4math');
+    assert.ok(shell?.ok()&&shell.fromServiceWorker(),'the offline shell must load from the service worker');
     await expectScroll(page,0);
-    assert.ok(await page.evaluate(()=>('QabasNavigation' in window)&&!navigator.onLine));
     await routeCards(page,base,'student');
     await labs(page,base);
     await context.close();
     console.log('offline app shell 760x450 passed');
   }finally{
     await browser.close();
-    server.close();
+    if(server.listening)server.close();
   }
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
