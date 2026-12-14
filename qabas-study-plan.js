@@ -26,17 +26,44 @@
       return {index,minutes,date:day<=last?dateAt(day):null};
     });
   }
-  const complete=(path,since)=>{
+  const completedDate=(date,since)=>Number.isFinite(date)&&date>=since?date:Infinity;
+  function recordGuidedAnswer(path,skill,question,total) {
+    if(QabasRoles.role!=='student')return;
+    const plans=qbRead('study-plans',{}),plan=plans[path],date=Date.now();
+    if(!Number.isFinite(plan?.started)||date<plan.started||Number.isFinite(plan.guidedCompletedAt))return;
+    const practice={...plan.guidedPractice};
+    const prior=Object.hasOwn(practice,skill)&&practice[skill]?.total===total?practice[skill].answered:[];
+    const answered=[...new Set([...(Array.isArray(prior)?prior:[]),question])];
+    if(answered.length===total){
+      const {guidedPractice,...finished}=plan;
+      qbWrite('study-plans',{...plans,[path]:{...finished,guidedCompletedAt:date}});
+      return;
+    }
+    practice[skill]={total,answered};
+    qbWrite('study-plans',{...plans,[path]:{...plan,guidedPractice:practice}});
+  }
+  function rememberReview(path,review) {
+    if(QabasRoles.role!=='student'||!review?.correctIds.length)return;
+    const plans=qbRead('study-plans',{}),plan=plans[path];
+    if(!Number.isFinite(plan?.started)||Number.isFinite(plan.reviewCompletedAt))return;
+    const date=qbStoredEvidence(path).reduce((earliest,row)=>
+      row.origin==='review'&&row.correct&&!row.hint&&!row.hints&&
+      row.date>=Math.max(plan.started,review.wrongDate)&&review.correctIds.includes(row.item)?Math.min(earliest,row.date):earliest,Infinity);
+    if(Number.isFinite(date))qbWrite('study-plans',{...plans,[path]:{...plan,reviewCompletedAt:date}});
+  }
+  const complete=config=>{
+    const {path,started:since}=config;
     const events=(readAttempts()||[]).filter(row=>row.id===path&&row.date>=since);
     const rows=qbMasteryRows(path).filter(row=>row.date>=since&&!row.empty&&!row.invalid);
     const reviews=qbReviewRows(path);
     const guided=new Set(['guided','independent','reasoning','example','prerequisite','lesson','practice','bank']);
     const first=(items,predicate)=>items.reduce((date,row)=>predicate(row)?Math.min(date,row.date):date,Infinity);
     const dates=[first(events,row=>['diagnostic','skills'].includes(row.kind)&&row.assessed?.length),
-      first(rows,row=>guided.has(row.origin)),
+      Math.min(completedDate(config.guidedCompletedAt,since),first(rows,row=>guided.has(row.origin))),
       first(events,row=>row.mode==='practice'&&(row.selectedSkills?.length>1||new Set(row.assessed||[]).size>1)),
       first(events,row=>row.mode==='simulation'&&!['diagnostic','skills'].includes(row.kind)&&row.assessed?.length),
-      first(rows,row=>row.origin==='review'&&row.correct&&!row.hint&&reviews.some(review=>review.correctIds.includes(row.item)))
+      Math.min(completedDate(config.reviewCompletedAt,since),first(rows,row=>row.origin==='review'&&row.correct&&!row.hint&&!row.hints&&
+        reviews.some(review=>row.date>=review.wrongDate&&review.correctIds.includes(row.item))))
     ];
     return dates.map(date=>Number.isFinite(date)?date:null);
   };
@@ -89,7 +116,7 @@
   }
   function display(host,config){
     const today=calendar.format(new Date());
-    const done=config?complete(config.path,config.started):[];
+    const done=config?complete(config):[];
     const dates=config?schedule(config,done,today):[];
     const task=dates.find(row=>row.date===today);
     const step=task?.index??-1;
@@ -124,7 +151,7 @@
       if(!Object.hasOwn(routesData,path)||!validDate(target)||target<today||![5,10,15,20,30,45,60].includes(minutes))return;
       const next={path,target,minutes,started:config?.path===path?config.started:Date.now()};
       const plans=qbRead('study-plans',{});
-      if(!qbWrite('study-plans',{...plans,selected:path,[path]:{...next,started:plans[path]?.started??next.started}})){
+      if(!qbWrite('study-plans',{...plans,selected:path,[path]:{...plans[path],...next,started:plans[path]?.started??next.started}})){
         event.target.querySelector('[role="status"]').textContent='تعذّر حفظ الخطة على هذا الجهاز.';
         return;
       }
@@ -138,5 +165,5 @@
     display(host,saved&&Number.isFinite(saved.started)&&validDate(saved.target)&&
       [5,10,15,20,30,45,60].includes(saved.minutes)?saved:null);
   }
-  globalThis.QabasStudyPlan=Object.freeze({mount});
+  globalThis.QabasStudyPlan=Object.freeze({mount,recordGuidedAnswer,rememberReview});
 })();

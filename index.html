@@ -10886,14 +10886,17 @@ function qbSchedule(row) {
   if(!rows || typeof rows!=='object' || Array.isArray(rows)) return;
   const key=row.path+'|'+row.skill;
   const previous=qbReviewRows(row.path,row.correct).find(entry=>entry.skill===row.skill);
-  if(!row.correct) rows[key]=qbReviewEntry(row,previous);
+  if(!row.correct) {
+    globalThis.QabasStudyPlan?.rememberReview?.(row.path,previous);
+    rows[key]=qbReviewEntry(row,previous);
+  }
   else if(previous && !previous.resolved && !row.hint && row.date>=previous.due &&
     qbReviewItems(row.path,previous).some(item=>item.id===row.item)) {
     const correctIds=[...previous.correctIds,row.item];
     rows[key]={...previous,correctIds,resolved:correctIds.length>=3,
       due:row.date+(correctIds.length===1?3:7)*qbDay};
   } else return;
-  qbWrite('reviews',rows);
+  if(qbWrite('reviews',rows)&&row.correct&&row.origin==='review')globalThis.QabasStudyPlan?.rememberReview?.(row.path,rows[key]);
 }
 function qbAssess(evidence) {
   return QabasMastery.assessment(evidence.flatMap(row=>{

@@ -740,6 +740,7 @@
         QabasNumericAnswer.gradeGame({a:q.answer},attempt.value)===true;
       attempt.feedback=q.type==='choice'?q.feedback[attempt.choice]:attempt.correct?q.success:q.hint;
       attempt.submitted=true;
+      globalThis.QabasStudyPlan?.recordGuidedAnswer?.(path,skill,state.question,data.practice.length);
       updateStage(attempt.correct?'[data-qlm="next-question"]':'[data-qlm="retry"]');
     });
     root.addEventListener('click',event=>{
