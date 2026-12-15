@@ -54,11 +54,11 @@ export const lessonGuide=Object.freeze({
  ],targets:[[0],[0,1],[0,1],[0,1],[0]]},
  'timss4math|1-5':{goal:'رتّب الأعداد الكلية ترتيبًا تصاعديًا وتنازليًا باستعمال القيمة المنزلية وخط الأعداد',cues:[
  'اقرأ الكميات الثلاث، وقارن من أكبر منزلة.',
- 'حدّد العمود الذي يمثّل أصغر عدد.',
- 'قارن العددين الباقيين وحدّد الأكبر.',
+ 'قارن الأرقام في منزلة آحاد الألوف؛ حدّد الرقم الأصغر.',
+ 'ركّز على رقمي المئات ٥ و٨ في العددين الباقيين؛ حدّد الأكبر.',
  'اقرأ الترتيب الملوّن من الأكبر إلى الأصغر.',
  'تتبّع الأعداد على الخط من اليسار إلى اليمين.'
- ],targets:[[0,1,2],[0],[0],[0],[0,1,2]]},
+ ],targets:[[0,1,2],[0,1,2],[0,1],[0],[0,1,2]]},
  'timss4math|1-6':{goal:'قرّب العدد ٤٧٦٢ إلى أقرب ألف، وتحقّق من الناتج بخط الأعداد، ثم قرّب عددًا إلى أقرب مئة',cues:[
  'حدّد منزلة الألوف في العدد الملوّن.',
  'انظر إلى رقم المئات، وحدّد هل هو أقل من ٥ أم يساويها أو يزيد عليها.',
@@ -123,65 +123,117 @@ function renderText(target,text,highlight=''){
  }
  appendBidi(target,text.slice(end));
 }
-// The guide has its own clipped, in-flow lane below the diagram. Positions
-// and animation paths are local to that lane, even for very tall SVGs.
+// Keep a reserved lane as a fallback, but let the mascot stand close to the
+// current teaching point whenever there is real empty space in the illustration.
 const clamp=(n,min,max)=>Math.max(min,Math.min(Math.max(min,max),n));
-export function guidePosition(width,height,diagram,target,size,orientation='bottom'){
- const cx=target.x+target.width/2,cy=target.y+target.height/2;
- if(orientation==='right'){
-   const x=Math.max(0,width-size-3),y=clamp(cy-size*.42,0,height-size);
-   const start={x:x+size*.22,y:y+size*.27};
-   const dx=cx-start.x,dy=cy-start.y;
-   const scale=dx<0?clamp((6-start.x)/dx,0,1):0;
-   return {x,y,flip:true,start,end:{x:start.x+dx*scale,y:clamp(start.y+dy*scale,6,height-6)},lane:'right'};
+const right=r=>r.x+r.width,bottom=r=>r.y+r.height;
+const pad=(r,n)=>({x:r.x-n,y:r.y-n,width:r.width+n*2,height:r.height+n*2});
+const overlaps=(a,b)=>a.x<right(b)&&right(a)>b.x&&a.y<bottom(b)&&bottom(a)>b.y;
+const inside=(r,w,h,inset=0)=>r.x>=inset&&r.y>=inset&&right(r)<=w-inset&&bottom(r)<=h-inset;
+// Segment/rectangle intersection (including zero-width SVG strokes, padded by callers).
+export function crossesRect(a,b,r){
+ let lo=0,hi=1;
+ for(const [v,d,min,max] of [[a.x,b.x-a.x,r.x,right(r)],[a.y,b.y-a.y,r.y,bottom(r)]]){
+  if(Math.abs(d)<1e-8){if(v<min||v>max)return false;continue}
+  const t1=(min-v)/d,t2=(max-v)/d;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2));
+  if(lo>hi)return false;
  }
- const x=clamp(cx-size*.72,0,width-size),y=Math.max(0,height-size-3);
- const flip=cx<x+size*.42;
- const start={x:x+size*(flip ? .22 : .78),y:y+size*.27};
- // Stop the pointing arrow at the top of the guide lane: it must not
- // cross a drawing, a caption, or a photograph on its way to the focus.
- const dy=cy-start.y,dx=cx-start.x;
- const scale=dy<0?clamp((7-start.y)/dy,0,1):0;
- const end={x:clamp(start.x+dx*scale,6,width-6),y:start.y+dy*scale};
- return {x,y,flip,start,end,lane:'bottom'};
+ return true;
 }
-function makeGuide(lane,diagram,sprite,pointer){
+function edgePoint(start,target,gap=5){
+ const cx=target.x+target.width/2,cy=target.y+target.height/2,dx=start.x-cx,dy=start.y-cy;
+ const k=1/Math.max(Math.abs(dx)/(target.width/2+gap),Math.abs(dy)/(target.height/2+gap),1e-8);
+ return {x:cx+dx*Math.min(1,k),y:cy+dy*Math.min(1,k)}
+}
+// Coordinates are physical CSS pixels relative to the overlay (independent of RTL).
+// A mascot candidate must not cover any drawing or caption; its pointer must not
+// cross any SVG leaf. If no clear line exists, use a small local pointer and
+// anchor the mascot in its reserved lane. The exact target is always outlined.
+export function guidePlacement(width,height,target,size,lane,obstacles){
+ const cx=target.x+target.width/2,cy=target.y+target.height/2;
+ const blocked=obstacles.map(r=>pad(r,3));
+ const safeSprite=(x,y)=>inside({x,y,width:size,height:size},width,height,3)&&!blocked.some(r=>overlaps({x,y,width:size,height:size},r))&&!overlaps({x,y,width:size,height:size},pad(target,7));
+ const safeLine=(start,end)=>Math.hypot(start.x-end.x,start.y-end.y)>=9&&!blocked.some(r=>crossesRect(start,end,r));
+ const choices=[];
+ function offer(x,y,kind){
+  x=clamp(x,3,width-size-3);y=clamp(y,3,height-size-3);
+  if(!safeSprite(x,y))return;
+  for(const flip of [cx<x+size/2,cx>=x+size/2]){
+   const start={x:x+size*(flip?.22:.78),y:y+size*.27},end=edgePoint(start,target);
+   if(!safeLine(start,end))continue;
+   // Prefer facing the teaching point and standing close to it.
+   const score=Math.hypot(cx-(x+size/2),cy-(y+size/2))+(flip!==(cx<x+size/2)?size*.8:0);
+   choices.push({x,y,flip,start,end,kind,score});
+  }
+ }
+ for(const gap of [16,30,52,78]){
+  for(const y of [cy-size*.4,target.y-size*.22,bottom(target)-size*.75]){
+   offer(target.x-size-gap,y,'near');offer(right(target)+gap,y,'near');
+  }
+  for(const x of [cx-size*.5,target.x-size*.4,right(target)-size*.6]){
+   offer(x,target.y-size-gap,'near');offer(x,bottom(target)+gap,'near');
+  }
+ }
+ const lx=clamp(cx-size/2,lane.x+3,right(lane)-size-3),ly=clamp(cy-size*.4,lane.y+3,bottom(lane)-size-3);
+ offer(lx,ly,'lane');
+ choices.sort((a,b)=>a.score-b.score);
+ if(choices.length)return choices[0];
+ // Crowded scenes: nothing crosses educational content. Put a short arrow at
+ // an unobstructed edge of the particular target instead of pointing into empty space.
+ for(const [x,y,dx,dy] of [[cx,target.y,0,-1],[cx,bottom(target),0,1],[target.x,cy,-1,0],[right(target),cy,1,0]]){
+  const end={x:x+dx*5,y:y+dy*5},start={x:x+dx*24,y:y+dy*24};
+  if(inside({x:start.x,y:start.y,width:0,height:0},width,height,4)&&safeLine(start,end))
+   return {x:lx,y:ly,flip:cx<lx+size/2,start,end,kind:'local'};
+ }
+ return {x:lx,y:ly,flip:cx<lx+size/2,start:null,end:null,kind:'outline'};
+}
+function makeGuide(lane,diagram,overlay,sprite,pointer,halo){
  let current=null,pointed=null,stops=[],position=0,timer=null,flight=null,appear=null,lastSize='',stopped=false;
- const usable=()=>typeof diagram.querySelectorAll==='function'&&typeof lane.getBoundingClientRect==='function';
+ const usable=()=>typeof diagram.querySelectorAll==='function'&&typeof overlay.getBoundingClientRect==='function';
  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
  const relative=(r,c)=>({x:r.left-c.left,y:r.top-c.top,width:r.width,height:r.height});
+ const hide=()=>{sprite.hidden=true;pointer.hidden=true;halo.hidden=true};
  function layout(animate=false){
    if(!usable()||!stops.length)return false;
-   const c=lane.getBoundingClientRect(),d=diagram.getBoundingClientRect();
+   const c=overlay.getBoundingClientRect(),d=diagram.getBoundingClientRect(),l=lane.getBoundingClientRect();
    if(c.width<10||c.height<10||d.height<1)return false;
    sprite.hidden=false;const size=sprite.offsetWidth;
-   if(!size||c.width<size||c.height<size){sprite.hidden=true;pointer.hidden=true;return false}
+   if(!size||c.width<size||c.height<size){hide();return false}
    const focus=[...diagram.querySelectorAll('[data-qvl-focus="active"]')];
    const path=String(stops[position]).split(':').map(Number);
-   let selected=focus[path[0]]||focus[0];if(!selected){sprite.hidden=true;pointer.hidden=true;return false}
+   let selected=focus[path[0]]||focus[0];if(!selected){hide();return false}
    for(const child of path.slice(1))selected=selected.children[child]||selected;
    const part=path.length===1&&selected.classList.contains('cellpart')?selected.firstElementChild:null;
-   const box=(part||selected).getBoundingClientRect();
-   if(box.width<1||box.height<1){sprite.hidden=true;pointer.hidden=true;return false}
-   const orientation=c.left>=d.right-1?'right':'bottom';
-   const next=guidePosition(c.width,c.height,relative(d,c),relative(box,c),size,orientation);
-   pointed?.removeAttribute('data-qvl-pointing');pointed=part||selected;pointed.setAttribute('data-qvl-pointing','true');
-   const old=current?{x:clamp(current.x,0,c.width-size),y:clamp(current.y,0,c.height-size)}:{x:next.x,y:Math.min(c.height-size,next.y+3)};
+   const targetElement=part||selected,raw=relative(targetElement.getBoundingClientRect(),c);
+   if(raw.width<1&&raw.height<1){hide();return false}
+   const target=pad(raw,2);
+   // SVG leaf bounds include text, images, shapes and even dimmed context.
+   // Conservatively reserve their entire rectangles, never just opaque pixels.
+   const obstacles=[...diagram.querySelectorAll('svg rect,svg text,svg image,svg path,svg line,svg circle,svg ellipse,svg polygon,svg polyline,svg use')]
+    .filter(e=>!e.closest('defs,clipPath,mask,marker,pattern')&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden')
+    .map(e=>relative(e.getBoundingClientRect(),c)).filter(r=>r.width>0||r.height>0);
+   const next=guidePlacement(c.width,c.height,target,size,relative(l,c),obstacles);
+   pointed?.removeAttribute('data-qvl-pointing');pointed=targetElement;pointed.setAttribute('data-qvl-pointing','true');
    flight?.cancel();appear?.cancel();
    sprite.style.transform=`translate(${next.x}px,${next.y}px)`;
    sprite.setAttribute('data-direction',next.flip?'left':'right');
+   overlay.setAttribute('data-guide-placement',next.kind);
    lane.setAttribute('data-guide-target',String(stops[position]));
    lane.parentElement?.setAttribute('data-guide-target',String(stops[position]));
-   const dx=next.end.x-next.start.x,dy=next.end.y-next.start.y,length=Math.hypot(dx,dy);
-   pointer.style.width=`${Math.max(0,length)}px`;
-   pointer.style.transform=`translate(${next.start.x}px,${next.start.y}px) rotate(${Math.atan2(dy,dx)}rad)`;
-   sprite.hidden=false;pointer.hidden=length<8;
-   current=next;lastSize=`${Math.round(c.width)}:${Math.round(c.height)}:${Math.round(d.height)}`;
+   halo.style.left=`${target.x}px`;halo.style.top=`${target.y}px`;halo.style.width=`${target.width}px`;halo.style.height=`${target.height}px`;
+   halo.hidden=false;
+   if(next.start&&next.end){
+     const dx=next.end.x-next.start.x,dy=next.end.y-next.start.y,length=Math.hypot(dx,dy);
+     pointer.style.width=`${length}px`;pointer.style.transform=`translate(${next.start.x}px,${next.start.y}px) rotate(${Math.atan2(dy,dx)}rad)`;
+     pointer.hidden=false;
+   }else pointer.hidden=true;
+   sprite.hidden=false;
+   const last=current;current=next;lastSize=`${Math.round(c.width)}:${Math.round(c.height)}:${Math.round(d.width)}:${Math.round(d.height)}`;
    if(animate&&!reduced()&&typeof sprite.animate==='function'){
-     const tr=(x,y)=>`translate(${x}px,${y}px)`;
-     const midX=(old.x+next.x)/2,midY=Math.max(0,(old.y+next.y)/2-12);
-     flight=sprite.animate([{transform:tr(old.x,old.y)},{transform:tr(midX,midY),offset:.52},{transform:tr(next.x,next.y)}],{duration:650,easing:'cubic-bezier(.18,.72,.3,1)'});
-     appear=pointer.animate([{opacity:0,offset:0},{opacity:0,offset:.72},{opacity:.8,offset:1}],{duration:850,easing:'ease-out'});
+     // Never fly across an illustration. Fade into the next verified clear spot.
+     if(!last||Math.hypot(last.x-next.x,last.y-next.y)>3)
+      flight=sprite.animate([{opacity:.1},{opacity:1}],{duration:360,easing:'ease-out'});
+     appear=halo.animate([{opacity:.25},{opacity:1}],{duration:350,easing:'ease-out'});
    }
    return true;
  }
@@ -195,11 +247,21 @@ function makeGuide(lane,diagram,sprite,pointer){
  }
  function show(targets){pause();stops=targets||[0];position=0;stopped=false;visit()}
  const observer=typeof ResizeObserver==='function'?new ResizeObserver(()=>{
-   if(!usable())return;const c=lane.getBoundingClientRect(),d=diagram.getBoundingClientRect(),key=`${Math.round(c.width)}:${Math.round(c.height)}:${Math.round(d.height)}`;
+   if(!usable())return;const c=overlay.getBoundingClientRect(),d=diagram.getBoundingClientRect(),key=`${Math.round(c.width)}:${Math.round(c.height)}:${Math.round(d.width)}:${Math.round(d.height)}`;
    if(key!==lastSize){const wasHidden=!current;if(wasHidden&&!stopped)visit();else layout(false)}
  }):null;
- observer?.observe(lane);observer?.observe(diagram);
- return {show,pause,dispose(){pause();observer?.disconnect()}};
+ observer?.observe(overlay);observer?.observe(diagram);observer?.observe(lane);
+ // Fonts and animated laboratory shapes can settle after initial geometry.
+ let disposed=false,refreshFrame=0;
+ function refresh(){
+   if(disposed||!usable())return;
+   if(typeof window.requestAnimationFrame==='function'){
+     if(refreshFrame)return;refreshFrame=window.requestAnimationFrame(()=>{refreshFrame=0;if(!disposed)layout(false)});
+   }else layout(false);
+ }
+ diagram.addEventListener('animationend',refresh);
+ document.fonts?.ready?.then(refresh);
+ return {show,pause,dispose(){disposed=true;pause();observer?.disconnect();diagram.removeEventListener('animationend',refresh);if(refreshFrame)window.cancelAnimationFrame?.(refreshFrame)}};
 }
 // A learner controls the pace by default. Auto mode allows extra reading time for longer steps.
 export const stepDuration=step=>Math.min(16000,Math.max(7500,2200+step.join(' ').trim().split(/\s+/u).length*340));
@@ -213,12 +275,12 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
  objective.append(goalLabel,goalText,status);
  const stage=el('div','qvl-stage'),visual=el('div','qvl-visual qvl-guide-canvas'),diagram=el('div','qvl-diagram'),copy=el('div','qvl-copy'),stepLabel=el('p','qvl-step'),title=el('h4',''),description=el('p',''),tip=el('p','qvl-tip');
  const cue=el('div','qvl-cue'),cueLabel=el('strong','','مهمتك الآن'),cueText=el('p','');cue.append(cueLabel,cueText);
- const lane=el('div','qvl-guide-lane'),sprite=el('div','qvl-guide-sprite'),mascot=el('img','qvl-mascot'),pointer=el('div','qvl-guide-pointer');
+ const lane=el('div','qvl-guide-lane'),overlay=el('div','qvl-guide-overlay'),sprite=el('div','qvl-guide-sprite'),mascot=el('img','qvl-mascot'),pointer=el('div','qvl-guide-pointer'),halo=el('div','qvl-guide-halo');
  // Reuse Qabas' existing pointing pose to preserve identity and work offline.
  mascot.src=new URL('../assets/visual-v2/mascot/explain.webp',import.meta.url);mascot.alt='';mascot.decoding='async';
- sprite.append(mascot);sprite.setAttribute('aria-hidden','true');pointer.setAttribute('aria-hidden','true');sprite.hidden=true;pointer.hidden=true;
- lane.append(pointer,sprite);visual.append(diagram,lane);
- const guide=makeGuide(lane,diagram,sprite,pointer);
+ sprite.append(mascot);overlay.setAttribute('aria-hidden','true');sprite.hidden=true;pointer.hidden=true;halo.hidden=true;
+ overlay.append(halo,pointer,sprite);visual.append(diagram,lane,overlay);
+ const guide=makeGuide(lane,diagram,overlay,sprite,pointer,halo);
  copy.append(stepLabel,title,cue,description,tip);stage.append(objective,visual,copy);
  const controls=el('div','qvl-controls q-workspace-actions'),progress=el('div','qvl-progress');
  progress.setAttribute('aria-label','خطوات الشرح');
