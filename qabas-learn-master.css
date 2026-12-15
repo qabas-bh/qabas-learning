@@ -481,6 +481,8 @@ html:has(.qvl-focus-dialog[open]),body:has(.qvl-focus-dialog[open]){overflow:hid
  border-color:var(--qvl-b-border,var(--qvl-choice-border))!important;
  color:var(--qvl-b-text,var(--qvl-choice-text))!important;
  box-shadow:none!important;filter:none!important;opacity:1!important;
+ /* Feedback must be immediate, not interpolated through misleading colors. */
+ transition:none!important;
 }
 .qvl-details .qvl-answers button.btn{border-width:2px!important;display:inline-flex!important;align-items:center;justify-content:center;gap:.45rem;flex-wrap:wrap}
 .qvl-details .qvl-answers button.btn :is(span,bdi){color:inherit!important}
