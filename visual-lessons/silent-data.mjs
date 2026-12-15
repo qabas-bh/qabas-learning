@@ -1,9 +1,11 @@
+import {mathVisualOrder,mathTokens} from './math-layout.mjs';
 // Visual examples aligned to the platform's reviewed lesson summaries.
 // Models are original schematic illustrations, not copied textbook artwork.
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const colors={ink:'#153f45',green:'#23776e',gold:'#b38a43',pale:'#e6f0e9',cream:'#fff8e7',line:'#9ab7ad',blue:'#87c5d5',purple:'#ae91bf'};
-const tx=(x,y,v,size=20,opt={})=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" direction="${opt.dir||'rtl'}" unicode-bidi="${opt.dir==='ltr'?'bidi-override':'embed'}" fill="${opt.fill||colors.ink}" font-size="${size}" font-weight="${opt.bold?'700':'500'}" font-family="inherit">${esc(v)}</text>`;
+const tx=(x,y,v,size=20,opt={})=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" direction="${opt.dir||'rtl'}" unicode-bidi="${opt.dir==='ltr'?'bidi-override':'embed'}" fill="${opt.fill||colors.ink}" font-size="${size}" font-weight="${opt.bold?'700':'500'}" font-family="inherit"${opt.math?' data-qvl-math="rtl" aria-label="'+esc(opt.math)+'"':''}>${esc(v)}</text>`;
+const mathTx=(x,y,v,size=20,opt={})=>tx(x,y,mathVisualOrder(v),size,{...opt,dir:'ltr',math:v});
 const rect=(x,y,w,h,fill=colors.pale,stroke=colors.line,r=12)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
 const circ=(x,y,r,fill=colors.green,stroke=colors.ink)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
 const line=(x,y,a,b,stroke=colors.green,w=2)=>`<path d="M${x} ${y}L${a} ${b}" stroke="${stroke}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
@@ -12,15 +14,21 @@ const frame=(label,body,h=310)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox
 // Only the new teaching point is saturated; the surrounding model remains readable.
 const focus=(active,body)=>`<g data-qvl-focus="${active?'active':'context'}">${body}</g>`;
 const chip=(x,y,w,h,label,hot=false)=>rect(x,y,w,h,hot?'#f4dfa9':'#f5f9f5',hot?colors.gold:colors.line)+tx(x+w/2,y+h/2,label,24,{bold:hot,dir:'ltr'});
-const equation=(label,expression)=>frame(label,focus(false,tx(300,58,label,21,{bold:true}))+focus(true,rect(42,105,516,103,colors.cream,colors.gold)+tx(300,157,expression,36,{dir:'ltr',bold:true})));
+const equation=(label,expression)=>frame(label,focus(false,tx(300,58,label,21,{bold:true}))+focus(true,rect(42,105,516,103,colors.cream,colors.gold)+mathTx(300,157,expression,36,{bold:true})));
 const placeNames=['الآحاد','العشرات','المئات','آحاد','عشرات','مئات','آحاد','عشرات','مئات'];
 function placeChart(number,selected=[],mode='table',caption=''){
  const digits=String(number).split(''),len=digits.length,w=Math.min(91,564/len),left=(600-len*w)/2;let g='';
  for(let end=len-1;end>=0;){let start=Math.max(0,end-2),power=len-1-end,lab=power===0?'دورة الآحاد':power===3?'دورة الألوف':end===start?'الملايين':'دورة الملايين',hot=mode==='cycles';g+=focus(hot,rect(left+start*w+2,20,(end-start+1)*w-4,40,hot?'#f4dfa9':'#f6f8f4',hot?colors.gold:colors.line,8)+tx(left+(start+end+1)*w/2,40,lab,18,{bold:hot}));end=start-1}
  digits.forEach((d,i)=>{let power=len-1-i,x=left+i*w+2,hot=mode==='table'&&selected.includes(power);g+=focus(hot,rect(x,78,w-4,45,hot?'#f4dfa9':'#f6f8f4',hot?colors.gold:colors.line,6)+tx(x+(w-4)/2,100,placeNames[power],17,{bold:hot})+rect(x,128,w-4,82,hot?'#f4dfa9':'#fff',hot?colors.gold:colors.line,7)+tx(x+(w-4)/2,170,ar(d),40,{bold:true,dir:'ltr'}))});
- if(mode==='expanded'){let values=digits.map((d,i)=>Number(d)*10**(len-1-i)).filter(Boolean).map(ar);let rows=[];for(let i=0;i<values.length;i+=3)rows.push((i?' + ':'')+values.slice(i,i+3).join(' + '));g+=focus(true,rect(30,226,540,80,colors.cream,colors.gold)+rows.map((row,i)=>tx(300,249+i*29,row,23,{dir:'ltr',bold:true})).join(''));return frame('الصورة التحليلية للعدد '+ar(number),g,320)}
+ if(mode==='expanded'){
+  // Start with the units and proceed toward the largest place; put the first
+  // term on the right in one uninterrupted expression.
+  const expression=digits.map((d,i)=>Number(d)*10**(len-1-i)).reverse().filter(Boolean).map(ar).join(' + ');
+  g+=focus(true,rect(20,226,560,56,colors.cream,colors.gold)+mathTx(300,254,expression,23,{bold:true}));
+  return frame('الصورة التحليلية للعدد '+ar(number)+'؛ '+expression,g,300)
+ }
  if(mode==='verbal'){g+=focus(true,rect(35,226,530,80,colors.cream,colors.gold)+tx(300,248,'أربعمئة وسبعة آلاف',24,{bold:true})+tx(300,278,'ومئتان وثلاثة وستون',24,{bold:true}));return frame('الصورة اللفظية للعدد '+ar(number),g,320)}
- if(caption||mode==='read'){let text=caption||ar(number);g+=focus(true,rect(74,230,452,40,colors.cream,colors.gold,8)+tx(300,250,text,23,{bold:true,dir:/[٠-٩=+]/.test(text)?'ltr':'rtl'}))}
+ if(caption||mode==='read'){let text=caption||ar(number);g+=focus(true,rect(74,230,452,40,colors.cream,colors.gold,8)+(mathTokens(text).length>1?mathTx(300,250,text,23,{bold:true}):tx(300,250,text,23,{bold:true,dir:/[٠-٩]/.test(text)?'ltr':'rtl'})))}
  return frame('جدول منازل العدد '+ar(number),g,280);
 }
 function numberline(low,high,points,active=-1,mid=null){
@@ -31,17 +39,17 @@ function numberline(low,high,points,active=-1,mid=null){
 }
 function compareDigits(a,b,selected=0,result=false){
  let g='';const ds=[String(a),String(b)],w=82,start=54;ds.forEach((v,row)=>v.split('').forEach((d,i)=>{const hot=!result&&i===selected;g+=focus(hot,chip(start+i*w,45+row*85,w-6,68,ar(d),hot))}));
- if(result)g+=focus(true,rect(50,215,500,60,colors.cream,colors.gold)+tx(300,246,ar(a)+' > '+ar(b),36,{dir:'ltr',bold:true}));return frame('مقارنة الأرقام حسب المنزلة',g,290)
+ if(result)g+=focus(true,rect(50,215,500,60,colors.cream,colors.gold)+mathTx(300,246,ar(a)+' > '+ar(b),36,{bold:true}));return frame('مقارنة الأرقام حسب المنزلة',g,290)
 }
 function tickets(stage){
  let g=focus(stage===0,tx(300,32,'٥ تذاكر دخول',24,{bold:true}));
  for(let i=0;i<5;i++){const x=20+i*116;g+=focus(stage===0,rect(x,70,104,116,stage===0?'#f4dfa9':'#fff',stage===0?colors.gold:colors.line)+tx(x+52,99,'تذكرة',17)+tx(x+52,142,'٨',34,{bold:true,dir:'ltr'})+tx(x+52,169,'دنانير',16))}
- const expr=['','٨ + ٨ + ٨ + ٨ + ٨','٥ × ٨ = ٤٠','٤٠ ÷ ٥ = ٨'][stage];if(expr)g+=focus(true,rect(50,205,500,52,colors.cream,colors.gold)+tx(300,231,expr,30,{dir:'ltr',bold:true}));
+ const expr=['','٨ + ٨ + ٨ + ٨ + ٨','٥ × ٨ = ٤٠','٤٠ ÷ ٥ = ٨'][stage];if(expr)g+=focus(true,rect(50,205,500,52,colors.cream,colors.gold)+mathTx(300,231,expr,30,{bold:true}));
  return frame('خمس تذاكر ثمن كل تذكرة ثمانية دنانير',g,270)
 }
 function bars(vals,selected=-1,reverse=false){
  const base=215,max=Math.max(...vals);let g=focus(false,line(45,base,555,base,colors.line,2)+tx(23,base, '٠',18,{dir:'ltr'}));vals.forEach((v,i)=>{let x=82+i*170,h=150*v/max,hot=!reverse&&(selected===-1||i===selected);g+=focus(hot,rect(x,base-h,105,h,hot?'#f4dfa9':'#b3d4c7',hot?colors.gold:colors.green,7)+tx(x+52.5,base-h-17,ar(v),24,{bold:true,dir:'ltr'}))});
- if(reverse)g+=focus(true,rect(22,232,556,55,colors.cream,colors.gold)+tx(300,259,'٣٢٨٠٠ > ٣٢٥٠٠ > ٣١٩٠٠',27,{bold:true,dir:'ltr'}));return frame('مقارنة كميات الحصاد',g,300);
+ if(reverse)g+=focus(true,rect(22,232,556,55,colors.cream,colors.gold)+mathTx(300,259,'٣٢٨٠٠ > ٣٢٥٠٠ > ٣١٩٠٠',27,{bold:true}));return frame('مقارنة كميات الحصاد',g,300);
 }
 function table(heads,rows,active=-1,label='جدول',headerFocus=false){
  const width=540/heads.length,h=49;let g='';heads.forEach((v,i)=>{let x=30+(heads.length-1-i)*width;g+=focus(headerFocus,rect(x+2,20,width-4,h,headerFocus?'#f4dfa9':'#f5f9f5',headerFocus?colors.gold:colors.line,6)+tx(x+width/2,20+h/2,v,20,{bold:true}))});
@@ -74,17 +82,17 @@ const q=(prompt,choices,correct,explanation)=>({prompt,choices,correct,explanati
 export const silentLessons=Object.freeze({
  'timss4math|1-1':lesson([
  ['اقرأ العدد','تأمّل العدد ٤٠٧٢٦٣ في جدول المنازل.','ابدأ من الآحاد في اليمين.'],
- ['حدّد الدورتين','الأرقام ٢ و٦ و٣ في دورة الآحاد، والأرقام ٤ و٠ و٧ في دورة الألوف.','كل دورة تتكوّن من ثلاث منازل.'],
+ ['حدّد الدورتين','دورة الآحاد: ٢٦٣\nدورة الألوف: ٤٠٧','كل دورة تتكوّن من ثلاث منازل.'],
  ['قيمة الرقم ٧','يقع ٧ في منزلة آحاد الألوف؛ قيمته ٧٠٠٠','الرقم نفسه قد تكون له قيمة مختلفة في منزلة أخرى.'],
- ['الصورة التحليلية','نجمع القيم غير الصفرية: ٤٠٠٠٠٠ + ٧٠٠٠ + ٢٠٠ + ٦٠ + ٣','الصفر يحفظ منزلة عشرات الألوف.'],
+ ['الصورة التحليلية','نجمع القيم غير الصفرية بدءًا من الآحاد:\n٣ + ٦٠ + ٢٠٠ + ٧٠٠٠ + ٤٠٠٠٠٠','الصفر يحفظ منزلة عشرات الألوف.'],
  ['الصورة اللفظية','أربعمئة وسبعة آلاف ومئتان وثلاثة وستون.','الصورة القياسية: ٤٠٧٢٦٣'],
  ['تدريب آخر','في العدد ١٨٦٤٢٩، يقع ٨ في عشرات الألوف.','حدّد القيمة المنزلية قبل الإجابة.']
  ],i=>i===5?placeChart(186429,[4]):placeChart(407263,i===2?[3]:[],['read','cycles','table','expanded','verbal'][i],i===2?'٧ × ١٠٠٠ = ٧٠٠٠':''),q('ما القيمة المنزلية للرقم ٨ في العدد ١٨٦٤٢٩؟',['٨٠٠','٨٠٠٠','٨٠٠٠٠','٨٠٠٠٠٠'],2,'الرقم ٨ يقع في عشرات الألوف؛ قيمته ٨٠٠٠٠')),
  'timss4math|1-2':lesson([
  ['دورة الملايين','اكتب العدد ٣٠٤٢١٠٦ في جدول المنازل.','نقسم الأرقام من اليمين إلى دورات من ثلاث منازل.'],
- ['حدّد الدورات','٣ في الملايين، و٠٤٢ في الألوف، و١٠٦ في الآحاد.','اقرأ كل دورة مع اسمها.'],
+ ['حدّد الدورات','دورة الآحاد: ١٠٦\nدورة الألوف: ٠٤٢\nدورة الملايين: ٣','اقرأ كل دورة مع اسمها.'],
  ['قيمة الرقم ٤','يقع الرقم ٤ في عشرات الألوف؛ قيمته ٤٠٠٠٠','لا تتجاهل الأصفار التي تحفظ المنازل.'],
- ['الصورة التحليلية','٣٠٠٠٠٠٠ + ٤٠٠٠٠ + ٢٠٠٠ + ١٠٠ + ٦','اجمع القيم غير الصفرية فقط.'],
+ ['الصورة التحليلية','نجمع القيم غير الصفرية بدءًا من الآحاد:\n٦ + ١٠٠ + ٢٠٠٠ + ٤٠٠٠٠ + ٣٠٠٠٠٠٠','اجمع القيم غير الصفرية فقط.'],
  ['اكتب عددًا بالكلمات','سبعة ملايين وأربعة آلاف وعشرون: ٧٠٠٤٠٢٠','الأصفار في المنازل الخالية ضرورية.']
  ],i=>i===4?placeChart(7004020,[],'read'):placeChart(3042106,i===0?[6]:i===2?[4]:[],['table','cycles','table','expanded'][i],i===2?'٤ × ١٠٠٠٠ = ٤٠٠٠٠':''),q('ما القيمة المنزلية للرقم ٤ في ٣٠٤٢١٠٦؟',['٤٠٠٠','٤٠٠٠٠','٤٠٠٠٠٠'],1,'٤ في عشرات الألوف وقيمتها ٤٠٠٠٠')),
  'timss4math|1-3':lesson([
