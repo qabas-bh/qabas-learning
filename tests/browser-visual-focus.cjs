@@ -47,6 +47,36 @@ async function pointing(page,label){
  assert.ok(state.gap===null||state.gap<=12,label+' arrow does not reach target '+JSON.stringify(state));
  return state;
 }
+async function singleAnswerLabels(page,course,lesson){
+ const report=await page.evaluate(async({course,lesson})=>{
+  const base=new URL('./visual-lessons/',location.href),{published}=await import(new URL('catalog.mjs',base));
+  const {cleanNumberStops}=await import(new URL('player.mjs',base)),{mathRuns,mathTokens,rtlSign}=await import(new URL('math-layout.mjs',base));
+  const canonical=text=>{
+   const cleaned=cleanNumberStops(text);
+   return Array.from(mathRuns(cleaned)).reverse().reduce((out,match)=>{
+    const parts=mathTokens(match[0]);
+    return parts.length>1?out.slice(0,match.index)+parts.map((token,i)=>i%2?rtlSign(token):token).join('')+out.slice(match.index+match[0].length):out;
+   },cleaned).replace(/\s+/gu,'');
+  };
+  const choices=published[course+'|'+lesson].question.choices;
+  return [...document.querySelectorAll('.qvl-focus-scroll>.qvl-check .qvl-answers button')].map((button,i)=>{
+   const label=button.querySelector('.qvl-answer-label');
+   const nums=[...label.querySelectorAll('.qvl-number')].map(e=>({text:e.textContent,x:e.getBoundingClientRect().left,y:e.getBoundingClientRect().top}));
+   return {expected:canonical(choices[i]),displayed:button.innerText.replace(/\s+/gu,''),label:label.textContent.replace(/\s+/gu,''),raw:[...button.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).length,children:button.children.length,nums};
+  });
+ },{course,lesson});
+ assert.ok(report.length>=2);
+ for(const r of report){
+  assert.equal(r.raw,0,course+' '+lesson+' raw duplicate text');
+  assert.equal(r.children,2);
+  assert.equal(r.displayed,r.expected,course+' '+lesson+' rendered answer must appear exactly once');
+  assert.equal(r.label,r.expected);
+  if(course==='timss4math'&&lesson==='1-5'){
+   assert.equal(r.nums.length,3);
+   for(let i=1;i<r.nums.length;i++)if(Math.abs(r.nums[i].y-r.nums[i-1].y)<2)assert.ok(r.nums[i].x<r.nums[i-1].x,'number sequence not right-to-left');
+  }
+ }
+}
 async function semanticColors(page,theme='light'){
  const css=loc=>loc.evaluate(e=>{const s=getComputedStyle(e);return {bg:s.backgroundColor,color:s.color,opacity:s.opacity,filter:s.filter}});
  const controls=page.locator('.qvl-focus-nav .qvl-controls'),dots=page.locator('.qvl-focus-nav .qvl-progress button');
@@ -126,6 +156,7 @@ async function run(){
      await page.locator('.qvl-focus-nav .qvl-controls button').nth(1).click();
      assert.equal(await page.locator('.qvl-focus-scroll>.qvl-stage').isVisible(),false);
      assert.equal(await page.locator('.qvl-focus-scroll>.qvl-check').isVisible(),true);
+     await singleAnswerLabels(page,course,lesson);
      if(course==='timss4math'&&lesson==='1-5')await semanticColors(page);
      await dots.nth(1).click();await settle(page);fits(await layout(page),'return from question '+course+' '+lesson);await pointing(page,'return from question '+course+' '+lesson);
      await page.locator('.qvl-focus-exit').click();
@@ -155,7 +186,7 @@ async function run(){
    await page.evaluate(()=>document.documentElement.setAttribute('data-theme','dark'));
    await page.locator('.qvl-focus-nav .qvl-progress button').last().click();
    await page.locator('.qvl-focus-nav .qvl-controls button').nth(1).click();
-   await settle(page);await semanticColors(page,'dark');
+   await settle(page);await singleAnswerLabels(page,'timss4math','1-5');await semanticColors(page,'dark');
   }finally{await mobile.close()}
  }finally{await browser.close();await new Promise(r=>server.close(r))}
 }
