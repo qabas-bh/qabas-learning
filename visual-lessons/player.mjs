@@ -192,11 +192,11 @@ function makeGuide(lane,diagram,overlay,sprite,pointer,halo){
  const usable=()=>typeof diagram.querySelectorAll==='function'&&typeof overlay.getBoundingClientRect==='function';
  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
  const relative=(r,c)=>({x:r.left-c.left,y:r.top-c.top,width:r.width,height:r.height});
- const hide=()=>{sprite.hidden=true;pointer.hidden=true;halo.hidden=true};
+ const hide=()=>{sprite.hidden=true;pointer.hidden=true;halo.hidden=true;lastSize=''};
  function layout(animate=false){
    if(!usable()||!stops.length)return false;
    const c=overlay.getBoundingClientRect(),d=diagram.getBoundingClientRect(),l=lane.getBoundingClientRect();
-   if(c.width<10||c.height<10||d.height<1)return false;
+   if(c.width<10||c.height<10||d.height<1){hide();return false}
    sprite.hidden=false;const size=sprite.offsetWidth;
    if(!size||c.width<size||c.height<size){hide();return false}
    const focus=[...diagram.querySelectorAll('[data-qvl-focus="active"]')];
@@ -245,10 +245,10 @@ function makeGuide(lane,diagram,overlay,sprite,pointer,halo){
    if(stopped||!layout(true))return;
    if(position+1<stops.length&&!reduced())timer=window.setTimeout(()=>{timer=null;position++;visit()},1850);
  }
- function show(targets){pause();stops=targets||[0];position=0;stopped=false;visit()}
+ function show(targets){pause();stops=targets||[0];position=0;stopped=false;lastSize='';visit();refresh()}
  const observer=typeof ResizeObserver==='function'?new ResizeObserver(()=>{
    if(!usable())return;const c=overlay.getBoundingClientRect(),d=diagram.getBoundingClientRect(),key=`${Math.round(c.width)}:${Math.round(c.height)}:${Math.round(d.width)}:${Math.round(d.height)}`;
-   if(key!==lastSize){const wasHidden=!current;if(wasHidden&&!stopped)visit();else layout(false)}
+   if(key!==lastSize||sprite.hidden){if(sprite.hidden&&!stopped&&timer===null)visit();else layout(false)}
  }):null;
  observer?.observe(overlay);observer?.observe(diagram);observer?.observe(lane);
  // Fonts and animated laboratory shapes can settle after initial geometry.
@@ -256,7 +256,7 @@ function makeGuide(lane,diagram,overlay,sprite,pointer,halo){
  function refresh(){
    if(disposed||!usable())return;
    if(typeof window.requestAnimationFrame==='function'){
-     if(refreshFrame)return;refreshFrame=window.requestAnimationFrame(()=>{refreshFrame=0;if(!disposed)layout(false)});
+     if(refreshFrame)return;refreshFrame=window.requestAnimationFrame(()=>{refreshFrame=0;if(!disposed){if(sprite.hidden&&!stopped&&timer===null)visit();else layout(false)}});
    }else layout(false);
  }
  diagram.addEventListener('animationend',refresh);
@@ -343,7 +343,10 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
    if(delta)progress.scrollBy({left:delta,top:0,behavior:'instant'});
  }
  function render(){
-   checking=false;stage.hidden=false;next.removeAttribute('data-qvl-result');visited.add(index);
+   checking=false;const last=index===pilot.steps.length-1;
+   // Hide the quiz before measuring the revealed stage; otherwise both grid
+   // children briefly share the viewport and Qabas can be measured as hidden.
+   check.hidden=focusMode||!pilot.question||!last;stage.hidden=false;next.removeAttribute('data-qvl-result');visited.add(index);
    const d=pilot.steps[index];stepLabel.textContent='الخطوة '+ar(index+1)+' من '+ar(pilot.steps.length);
    title.textContent=cleanNumberStops(d[0]);renderText(cueText,guideData.cues[index]);renderText(description,d[1],focusCopy[visualKey(path,skill)]?.[index]);renderText(tip,d[2]);tip.hidden=!d[2];
    diagram.innerHTML=pilot.visual(index);diagram.firstElementChild?.classList.add('qvl-reveal');
@@ -352,7 +355,7 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
      if(box?.length===4&&box[2]>0&&box[3]>0)diagram.style?.setProperty('--qvl-aspect',String(box[2]/box[3]));
    }
    guide.show(guideData.targets[index]);
-   const last=index===pilot.steps.length-1;prev.disabled=index===0;next.disabled=last&&(!focusMode||!pilot.question);check.hidden=focusMode||!pilot.question||!last;
+   prev.disabled=index===0;next.disabled=last&&(!focusMode||!pilot.question);
    next.textContent=focusMode&&last&&pilot.question?'تحقّق من فهمك':'التالي';
    dots.forEach((b,i)=>{b.setAttribute('aria-current',i===index?'step':'false');b.setAttribute('data-qvl-step',i===index?'current':visited.has(i)?'visited':'upcoming')});
    if(focusMode)revealDot();
