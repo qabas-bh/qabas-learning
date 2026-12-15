@@ -141,36 +141,36 @@ test('every published lesson has one explicit goal, one actionable cue and valid
   }
  }
 });
-test('guide stays within a separate clipped lane for tall and short scenes, at every screen width',async()=>{
- const {guidePosition}=await import('../visual-lessons/player.mjs');
+test('guide is close to the exact teaching point without obscuring any drawing or caption',async()=>{
+ const {guidePlacement,crossesRect}=await import('../visual-lessons/player.mjs');
  const css=fs.readFileSync(path.join(root,'qabas-learn-master.css'),'utf8');
  const player=fs.readFileSync(path.join(root,'visual-lessons/player.mjs'),'utf8');
- assert.match(player,/lane.append\(pointer,sprite\);visual.append\(diagram,lane\)/);
+ assert.match(player,/overlay.append\(halo,pointer,sprite\);visual.append\(diagram,lane,overlay\)/);
+ assert.match(css,/\.qvl-guide-overlay\{[^}]*pointer-events:none[^}]*overflow:hidden/);
  assert.match(css,/\.qvl-guide-lane\{[^}]*overflow:hidden[^}]*contain:paint/);
  assert.match(css,/\.qvl-guide-canvas \.qvl-diagram svg\{[^}]*height:auto;max-height:none/);
- assert.doesNotMatch(css,/\.qvl-diagram\{[^}]*max-height/);
- for(const width of [220,320,500,688,1050])for(const h of [180,330,520,850]){
-  const size=width<=320?80:96,height=size+32,diagram={x:0,y:-h,width,height:h};
-  for(const target of [{x:0,y:-h,width:20,height:20},{x:width-40,y:-h/2,width:40,height:30},{x:width/2,y:-35,width:90,height:25}]){
-   const p=guidePosition(width,height,diagram,target,size);
-   assert.equal(p.lane,'bottom');
-   assert.ok(p.x>=0&&p.x+size<=width);assert.ok(p.y>=0&&p.y+size<=height);
-   assert.ok(p.end.x>=0&&p.end.x<=width&&p.end.y>=6&&p.end.y<=height);
-   assert.ok(p.start.y>p.end.y);
-  }
+ const overlap=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
+ for(const width of [340,600,940])for(const height of [290,440,750]){
+  const size=64,lane={x:width-90,y:0,width:90,height},target={x:width*.35,y:height*.3,width:60,height:32};
+  const obstacles=[target,{x:20,y:20,width:width*.15,height:height*.6},{x:width*.7,y:height*.3,width:40,height:60}];
+  const p=guidePlacement(width,height,target,size,lane,obstacles);
+  assert.ok(['near','lane','local','outline'].includes(p.kind));
+  assert.ok(p.x>=0&&p.x+size<=width&&p.y>=0&&p.y+size<=height);
+  for(const o of obstacles)assert.ok(!overlap({x:p.x,y:p.y,width:size,height:size},o));
+  if(p.start){assert.ok(p.end);assert.ok(!obstacles.some(r=>crossesRect(p.start,p.end,r)));assert.ok(Math.abs(p.end.x-target.x)<target.width+10&&Math.abs(p.end.y-target.y)<target.height+10)}
  }
- for(const size of [64,88,96])for(const height of [200,350,620]){
-  const width=size+22,diagram={x:-600,y:0,width:600,height};
-  for(const target of [{x:-515,y:0,width:30,height:25},{x:-210,y:height/2,width:40,height:30},{x:-100,y:height-35,width:90,height:25}]){
-   const p=guidePosition(width,height,diagram,target,size,'right');
-   assert.equal(p.lane,'right');assert.equal(p.flip,true);
-   assert.ok(p.x>=0&&p.x+size<=width);assert.ok(p.y>=0&&p.y+size<=height);
-   assert.ok(p.end.x>=5&&p.end.x<=width&&p.end.y>=6&&p.end.y<=height);
-   assert.ok(p.start.x>p.end.x);
-  }
- }
+ // Crowded diagram: never point across the large foreground panel.
+ const target={x:80,y:70,width:60,height:30},lane={x:310,y:0,width:90,height:250};
+ const p=guidePlacement(400,250,target,64,lane,[{x:8,y:8,width:294,height:234},target]);
+ assert.equal(p.kind,'outline');assert.ok(p.x>=310);assert.equal(p.end,null);
+ // The reported ordering step now actually highlights the two hundreds digits.
+ const {published}=await import('../visual-lessons/catalog.mjs'),{lessonGuide}=await import('../visual-lessons/player.mjs');
+ const lesson=published['timss4math|1-5'],scene=lesson.visual(2);
+ assert.equal((scene.match(/data-qvl-focus="active"/g)||[]).length,2);
+ assert.match(scene,/data-qvl-focus="active"[^]*?>٥<\/text>/);
+ assert.match(scene,/data-qvl-focus="active"[^]*?>٨<\/text>/);
+ assert.deepEqual(lessonGuide['timss4math|1-5'].targets[2],[0,1]);
 });
- 
 test('Arabic formulas keep each numeral intact, start at the right, and preserve comparison meaning',async()=>{
  const {mathTokens,mathVisualOrder,rtlSign}=await import('../visual-lessons/math-layout.mjs');
  assert.deepEqual(mathTokens('٧ × ١٠٠٠ = ٧٠٠٠'),['٧','×','١٠٠٠','=','٧٠٠٠']);

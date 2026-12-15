@@ -28,6 +28,25 @@ function fits(d,label){
  for(const [name,start,end] of [['diagram',d.svg[2],d.svg[3]],['canvas',...d.canvas],['guide',...d.guide],['copy',...d.copy],['goal',...d.goal]])assert.ok(start>=d.view[0]-2&&end<=d.navTop+2,label+' '+name+' outside teaching area: '+JSON.stringify(d));
  assert.ok(Math.abs(d.navBottom-d.height)<=2,label+' controls not fixed');
 }
+async function pointing(page,label){
+ const state=await page.evaluate(()=>{
+  const q=s=>document.querySelector(s),r=e=>e.getBoundingClientRect(),sprite=q('.qvl-guide-sprite'),halo=q('.qvl-guide-halo'),pointer=q('.qvl-guide-pointer'),target=q('.qvl-diagram [data-qvl-pointing="true"]'),overlay=q('.qvl-guide-overlay');
+  if(!target||halo.hidden||sprite.hidden)return {missing:true};
+  const a=r(sprite),t=r(target),h=r(halo),o=r(overlay);
+  const overlap=(a,b)=>a.left<b.right-.5&&a.right>b.left+.5&&a.top<b.bottom-.5&&a.bottom>b.top+.5;
+  const leaves=[...document.querySelectorAll('.qvl-diagram svg rect,.qvl-diagram svg text,.qvl-diagram svg image,.qvl-diagram svg path,.qvl-diagram svg line,.qvl-diagram svg circle,.qvl-diagram svg ellipse,.qvl-diagram svg polygon,.qvl-diagram svg polyline,.qvl-diagram svg use')].filter(e=>!e.closest('defs,clipPath,mask,marker,pattern')&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden');
+  const covered=leaves.filter(e=>overlap(a,r(e))).map(e=>e.tagName+':'+e.textContent).slice(0,4);
+  let gap=null;
+  if(!pointer.hidden){const m=new DOMMatrix(getComputedStyle(pointer).transform),w=parseFloat(pointer.style.width),x=o.left+m.e+w*m.a,y=o.top+m.f+w*m.b;
+   gap=Math.hypot(Math.max(t.left-x,0,x-t.right),Math.max(t.top-y,0,y-t.bottom));}
+  return {missing:false,kind:overlay.dataset.guidePlacement,covered,gap,ring:[h.left-t.left,h.top-t.top,h.right-t.right,h.bottom-t.bottom],target:target.textContent};
+ });
+ assert.equal(state.missing,false,label+' no teaching target');
+ assert.deepEqual(state.covered,[],label+' mascot covers content: '+JSON.stringify(state));
+ assert.ok(state.ring.every(n=>Math.abs(n)<=4),label+' outline does not align '+JSON.stringify(state));
+ assert.ok(state.gap===null||state.gap<=12,label+' arrow does not reach target '+JSON.stringify(state));
+ return state;
+}
 async function openLesson(page,base,course,lesson){
  const url=base+'#qb-lessons-'+course+'~learn='+lesson;
  await page.goto(url);
@@ -48,7 +67,7 @@ async function run(){
    await context.addInitScript(()=>localStorage.setItem('qabas-roles-v1','{"role":"student"}'));
    try{
     const page=await context.newPage();
-    for(const [course,lesson] of [['timss4science','2-2'],['timss4science','1-2'],['timss4math','7-7'],['timss8science','1-1'],['timss4math','4-4'],['timss4math','5-6'],['timss4math','6-4'],['timss4math','7-8']]){
+    for(const [course,lesson] of [['timss4math','1-5'],['timss4science','2-2'],['timss4science','1-2'],['timss4math','7-7'],['timss8science','1-1'],['timss4math','4-4'],['timss4math','5-6'],['timss4math','6-4'],['timss4math','7-8']]){
      await openLesson(page,base,course,lesson);
      const dots=page.locator('.qvl-focus-nav .qvl-progress button');
      const count=await dots.count();
@@ -58,6 +77,8 @@ async function run(){
       await dots.nth(i).click();await settle(page);
       const d=await layout(page);fits(d,viewport.width+'x'+viewport.height+' '+course+' '+lesson+' step '+(i+1));
       assert.equal(d.top,initial.top);assert.equal(d.outer,initial.outer);
+      const focus=await pointing(page,course+' '+lesson+' step '+(i+1));
+      if(course==='timss4math'&&lesson==='1-5'&&i===2)assert.equal(focus.target.trim(),'٥');
       assert.equal(await dots.nth(i).getAttribute('aria-current'),'step');
      }
      await page.locator('.qvl-focus-nav .qvl-controls button').nth(1).click();
@@ -66,7 +87,7 @@ async function run(){
      await dots.nth(1).click();await settle(page);fits(await layout(page),'return from question');
      await page.locator('.qvl-focus-exit').click();
     }
-    console.log('Fits landscape '+viewport.width+'x'+viewport.height+' with no vertical jump; all checked steps and separate quiz passed');
+    console.log('Fits landscape '+viewport.width+'x'+viewport.height+'; exact teaching targets, no mascot overlap, stable steps and separate quiz passed');
    }finally{await context.close()}
   }
   const mobile=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce',hasTouch:true});
@@ -77,9 +98,17 @@ async function run(){
    await stage.evaluate(e=>e.scrollTop=Math.min(100,e.scrollHeight-e.clientHeight));
    const before=await layout(page);
    await page.locator('.qvl-focus-nav .qvl-progress button').nth(2).click();await settle(page);
-   const after=await layout(page);
+   const after=await layout(page);await pointing(page,'portrait teaching target');
    assert.equal(after.top,Math.min(before.top,after.max));assert.equal(after.outer,before.outer);
    console.log('Portrait preserves the scroll position when changing steps');
+   await page.emulateMedia({reducedMotion:'no-preference'});
+   await openLesson(page,base,'timss4math','1-5');
+   await page.locator('.qvl-focus-nav .qvl-progress button').nth(2).click();
+   await settle(page);
+   assert.equal((await pointing(page,'first hundreds digit')).target.trim(),'٥');
+   await page.waitForFunction(()=>document.querySelector('.qvl-guide-canvas')?.getAttribute('data-guide-target')==='1');
+   await settle(page);
+   assert.equal((await pointing(page,'second hundreds digit')).target.trim(),'٨');
   }finally{await mobile.close()}
  }finally{await browser.close();await new Promise(r=>server.close(r))}
 }

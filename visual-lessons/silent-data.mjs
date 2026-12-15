@@ -51,6 +51,18 @@ function bars(vals,selected=-1,reverse=false){
  const base=215,max=Math.max(...vals);let g=focus(false,line(45,base,555,base,colors.line,2)+tx(23,base, '٠',18,{dir:'ltr'}));vals.forEach((v,i)=>{let x=82+i*170,h=150*v/max,hot=!reverse&&(selected===-1||i===selected);g+=focus(hot,rect(x,base-h,105,h,hot?'#f4dfa9':'#b3d4c7',hot?colors.gold:colors.green,7)+tx(x+52.5,base-h-17,ar(v),24,{bold:true,dir:'ltr'}))});
  if(reverse)g+=focus(true,rect(22,232,556,55,colors.cream,colors.gold)+mathTx(300,259,'٣٢٨٠٠ > ٣٢٥٠٠ > ٣١٩٠٠',27,{bold:true}));return frame('مقارنة كميات الحصاد',g,300);
 }
+// Compare the actual place values, not barely distinguishable bar heights.
+function orderingPlaces(stage){
+ const vals=[32500,32800,31900],w=102,start=45,heads=['عشرات الألوف','آحاد الألوف','المئات','العشرات','الآحاد'];
+ let g='';
+ heads.forEach((v,i)=>g+=focus(false,tx(start+i*w+w/2,29,v,15,{bold:true})));
+ vals.forEach((v,row)=>String(v).split('').forEach((n,i)=>{
+   const hot=stage===1?i===1:row<2&&i===2;
+   const x=start+i*w,y=52+row*75;
+   g+=focus(hot,chip(x,y,w-8,62,ar(n),hot));
+ }));
+ return frame(stage===1?'مقارنة آحاد الألوف في الأعداد الثلاثة':'مقارنة المئات ٥ و٨ في العددين ٣٢٥٠٠ و٣٢٨٠٠',g,289);
+}
 function table(heads,rows,active=-1,label='جدول',headerFocus=false){
  const width=540/heads.length,h=49;let g='';heads.forEach((v,i)=>{let x=30+(heads.length-1-i)*width;g+=focus(headerFocus,rect(x+2,20,width-4,h,headerFocus?'#f4dfa9':'#f5f9f5',headerFocus?colors.gold:colors.line,6)+tx(x+width/2,20+h/2,v,20,{bold:true}))});
  rows.forEach((row,j)=>row.forEach((v,i)=>{let x=30+(heads.length-1-i)*width,hot=j===active;g+=focus(hot,rect(x+2,72+j*h,width-4,h-3,hot?'#f4dfa9':'#fff',hot?colors.gold:colors.line,5)+tx(x+width/2,72+j*h+(h-3)/2,v,25,{dir:'ltr',bold:hot}))}));
@@ -93,7 +105,7 @@ export const silentLessons=Object.freeze({
  ['حدّد الأكبر','بين ٣٢٥٠٠ و٣٢٨٠٠، رقم المئات ٨ أكبر من ٥','إذن ٣٢٨٠٠ هو الأكبر.'],
  ['رتّب تنازليًا','٣٢٨٠٠، ثم ٣٢٥٠٠، ثم ٣١٩٠٠','تنازليًا يعني من الأكبر إلى الأصغر.'],
  ['رتّب تصاعديًا','ضع ٤٣٠٠ و٤٨٠٠ و٥٠٠٠ بالترتيب من اليسار إلى اليمين.','تصاعديًا يعني من الأصغر إلى الأكبر.']
- ],i=>i===4?numberline(4000,5200,[4300,4800,5000],-1):bars(i===3?[32800,32500,31900]:[32500,32800,31900],i===1?2:i===2||i===3?i===3?0:1:-1,i===3),q('أي ترتيب تصاعدي صحيح؟',['٥٠٠٠، ٤٨٠٠، ٤٣٠٠','٤٣٠٠، ٤٨٠٠، ٥٠٠٠','٤٨٠٠، ٤٣٠٠، ٥٠٠٠'],1,'التصاعدي يبدأ بالأصغر ثم الأكبر.')),
+ ],i=>i===4?numberline(4000,5200,[4300,4800,5000],-1):i===1||i===2?orderingPlaces(i):bars(i===3?[32800,32500,31900]:[32500,32800,31900],-1,i===3),q('أي ترتيب تصاعدي صحيح؟',['٥٠٠٠، ٤٨٠٠، ٤٣٠٠','٤٣٠٠، ٤٨٠٠، ٥٠٠٠','٤٨٠٠، ٤٣٠٠، ٥٠٠٠'],1,'التصاعدي يبدأ بالأصغر ثم الأكبر.')),
  'timss4math|1-6':lesson([
  ['حدّد المطلوب','نقرّب ٤٧٦٢ إلى أقرب ألف.','حدد الألوف ثم المنزلة الواقعة مباشرة إلى يمينها.'],
  ['انظر إلى المئات','رقم المئات ٧؛ وهو ٥ أو أكثر.','نزيد رقم الألوف واحدًا.'],
