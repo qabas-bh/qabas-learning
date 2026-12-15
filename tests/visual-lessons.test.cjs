@@ -1,32 +1,70 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..');
-test('visual lesson inventory matches the existing summary library and does not expose planned entries',async()=>{
- const inv=JSON.parse(fs.readFileSync(path.join(root,'visual-lessons/inventory.json'),'utf8'));
- const {lessons}=await import('../visual-lessons/manifest.mjs');assert.equal(inv.length,222);
+const inv=JSON.parse(fs.readFileSync(path.join(root,'visual-lessons/inventory.json'),'utf8'));
+test('full inventory matches the existing 222-summary library',()=>{
+ assert.equal(inv.length,222);
  assert.equal(new Set(inv.map(x=>x.path+'|'+x.skill)).size,222);
- for(const e of inv){assert.ok(fs.existsSync(path.join(root,'lesson-summaries',e.path,e.skill+'.json')));assert.equal(Boolean(lessons[e.path+'|'+e.skill]),e.status==='pilot')}
+ for(const e of inv)assert.ok(fs.existsSync(path.join(root,'lesson-summaries',e.path,e.skill+'.json')),e.path+' '+e.skill);
 });
-test('the two pilots preserve ten valid contiguous step timings and have visual content',async()=>{
- const {lessons,validRanges}=await import('../visual-lessons/manifest.mjs');const {pilots}=await import('../visual-lessons/pilot-data.mjs');
- assert.equal(Object.keys(lessons).length,2);
- for(const [k,e] of Object.entries(lessons)){const p=pilots[k];assert.equal(p.steps.length,10);assert.ok(validRanges(e,p.steps.length));for(let i=0;i<10;i++)assert.match(p.visual(i),/<svg/)}
+test('published catalogue matches inventory: 12 curated lessons, planned lessons stay hidden',async()=>{
+ const {published,hasVisualLesson}=await import('../visual-lessons/catalog.mjs');
+ assert.equal(Object.keys(published).length,12);
+ for(const e of inv)assert.equal(hasVisualLesson(e.path,e.skill),e.status==='published');
+ assert.equal(hasVisualLesson('timss4math','2-1'),false);
 });
-test('stable media sources require HTTPS and override temporary preview; preview can be disabled',async()=>{
- const {lessons,audioSource}=await import('../visual-lessons/manifest.mjs');const e=lessons['timss4math|7-7'];
- assert.equal(audioSource(e,{baseUrl:null,allowTemporaryPreview:false}),null);
- assert.equal(audioSource(e,{baseUrl:null,allowTemporaryPreview:true}).temporary,true);
- assert.deepEqual(audioSource(e,{baseUrl:'https://media.example.org/',allowTemporaryPreview:false}),{url:'https://media.example.org/visual-lessons/v1/timss4math/7-7.mp3',temporary:false});
- for(const baseUrl of ['http://example.org','https://secret@example.org','https://example.org/?token=abc'])assert.equal(audioSource(e,{baseUrl}),null);
- assert.equal(audioSource({...e,objectKey:'../student-data.mp3'},{baseUrl:'https://media.example.org'}),null);
+test('each published lesson uses the approved curriculum summary, visual steps and a correct-index question',async()=>{
+ const {published}=await import('../visual-lessons/catalog.mjs');
+ const all=new Set();
+ for(const [k,p] of Object.entries(published)){
+   const [course,skill]=k.split('|'),data=JSON.parse(fs.readFileSync(path.join(root,'lesson-summaries',course,skill+'.json'),'utf8'));
+   assert.equal(data.status,'approved');assert.equal(data.path,course);assert.equal(data.skill,skill);
+   assert.equal(data.references.student.reviewed,true);
+   assert.ok(p.steps.length>=4);assert.ok(p.question);assert.ok(p.question.correct>=0&&p.question.correct<p.question.choices.length);
+   assert.ok(p.question.explanation);assert.ok(['explain.webp','experiment.webp'].includes(p.mascot));
+   p.steps.forEach((d,i)=>{assert.equal(d.length,3);assert.ok(d.every(x=>typeof x==='string'&&x.trim()));const svg=p.visual(i);assert.match(svg,/<svg\b/);assert.doesNotMatch(svg,/undefined|NaN|<script|onload=|javascript:/);assert.match(svg,/aria-label=/);all.add(svg)});
+ }
+ assert.ok(all.size>40);
 });
-test('audio URLs are not precached by the service worker',()=>{
- const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
- assert.match(sw,/visual-lessons\/\x27\+file/);assert.doesNotMatch(sw,/v3b\.fal\.media|visual-lessons\/v1\/.*\.mp3/);
+test('silent player is independent of audio, and new modules are precached',async()=>{
+ const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8'),player=fs.readFileSync(path.join(root,'visual-lessons/player.mjs'),'utf8'),app=fs.readFileSync(path.join(root,'qabas-learn-master.js'),'utf8');
+ assert.doesNotMatch(player,/new Audio|audioSource|prepareAudio|speechSynthesis|\.mp3|fetch\(/);
+ assert.match(app,/m\.hasVisualLesson\(path,skill\)/);
+ assert.match(sw,/visual-lessons\/\x27\+file/);for(const f of ['player.mjs','catalog.mjs','pilot-data.mjs','silent-data.mjs'])assert.ok(sw.includes("'"+f+"'"));
+ assert.doesNotMatch(sw,/v3b\.fal\.media|visual-lessons\/v1\/.*\.mp3/);
+ const {stepDuration}=await import('../visual-lessons/player.mjs');
+ assert.ok(stepDuration(['اقرأ','العدد',''])>=7500);
+ assert.ok(stepDuration([Array(130).fill('كلمة').join(' ')])<=16000)
 });
-
-test('the R2 pilot configuration resolves both uploaded objects without fal fallback',async()=>{
- const {mediaConfig}=await import('../visual-lessons/media-config.mjs');const {lessons,audioSource}=await import('../visual-lessons/manifest.mjs');
- assert.equal(mediaConfig.allowTemporaryPreview,false);
- assert.equal(audioSource(lessons['timss4math|7-7']).url,"https://pub-27e32f300be44afc914cef9dd1d43f3f.r2.dev/%D9%82%D8%A8%D8%B3/visual-lessons/v1/timss4math/7-7.mp3");
- assert.equal(audioSource(lessons['timss4science|1-1']).url,"https://pub-27e32f300be44afc914cef9dd1d43f3f.r2.dev/%D9%82%D8%A8%D8%B3/visual-lessons/v1/timss4science/1-1.mp3");
+test('silent player supports manual steps, automatic play, pause, restart, quiz and cleanup',async()=>{
+ const saved={};for(const k of ['document','window','MutationObserver','setTimeout','clearTimeout','Audio'])saved[k]=global[k];
+ class Elem{
+  constructor(tag){this.tagName=tag;this.children=[];this.events={};this.attrs={};this.className='';this.textContent='';this.hidden=false;this.disabled=false;this.isConnected=true;this.classList={add(){},remove(){}}}
+  append(...children){this.children.push(...children)}
+  replaceChildren(...children){this.children=children}
+  addEventListener(k,cb){this.events[k]=cb}
+  removeEventListener(k){delete this.events[k]}
+  setAttribute(k,v){this.attrs[k]=v}
+  removeAttribute(k){delete this.attrs[k]}
+  set innerHTML(v){this.html=v;this.children=[new Elem('svg')]}
+  get firstElementChild(){return this.children[0]}
+  click(){if(!this.disabled)this.events.click?.()}
+ }
+ let todo=null,created=0,documentEvents={};const fire=()=>{const cb=todo;todo=null;cb()};
+ global.document={body:new Elem('body'),createElement:tag=>new Elem(tag),addEventListener:(k,cb)=>documentEvents[k]=cb,removeEventListener:k=>delete documentEvents[k],hidden:false};
+ global.window={addEventListener(){},removeEventListener(){}};
+ global.MutationObserver=class{observe(){}disconnect(){}};
+ global.Audio=class{constructor(){created++;throw Error('Silent lessons must never construct Audio')}};
+ global.setTimeout=cb=>{todo=cb;return 1};global.clearTimeout=()=>{todo=null};
+ try{
+ const {mountVisualLesson}=await import('../visual-lessons/player.mjs');
+ const host=new Elem('div'),m=mountVisualLesson(host,'timss4math','1-3');
+ const [stage,progress,controls,check]=host.children,[prev,next,auto,restart]=controls.children;
+ assert.equal(created,0);assert.equal(prev.disabled,true);assert.equal(check.hidden,true);assert.equal(progress.children[0].attrs['aria-current'],'step');
+ next.click();assert.equal(progress.children[1].attrs['aria-current'],'step');prev.click();assert.equal(progress.children[0].attrs['aria-current'],'step');
+ auto.click();assert.equal(auto.attrs['aria-pressed'],'true');fire();assert.equal(progress.children[1].attrs['aria-current'],'step');auto.click();assert.equal(todo,null);
+ progress.children[3].click();assert.equal(next.disabled,true);assert.equal(check.hidden,false);const [,,answers,feedback]=check.children;answers.children[0].click();assert.match(feedback.textContent,/جرّب/);answers.children[1].click();assert.match(feedback.textContent,/أحسنت/);restart.click();assert.equal(progress.children[0].attrs['aria-current'],'step');
+ auto.click();for(let i=0;i<4;i++){assert.ok(todo);fire()}assert.equal(todo,null);assert.equal(auto.attrs['aria-pressed'],'false');assert.equal(progress.children[3].attrs['aria-current'],'step');
+ m.dispose();assert.equal(todo,null);assert.equal(documentEvents.visibilitychange,undefined);
+ assert.equal(created,0);
+ }finally{Object.assign(global,saved)}
 });
