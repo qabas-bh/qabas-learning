@@ -40,5 +40,9 @@ export const pilots=Object.freeze({
   choices:['٣١٢ × ٣','٣١٢ + ٣','٩٣٦ × ٣'],correct:0,
   explanation:'نضرب ناتج القسمة ٣١٢ في المقسوم عليه ٣، فنحصل على ٩٣٦، والباقي صفر.'
  }},
- "timss4science|1-1":{steps:science,visual:cellSvg,mascot:"experiment.webp"}
+ "timss4science|1-1":{steps:science,visual:cellSvg,mascot:"experiment.webp",question:{
+  prompt:'أي جزء يميّز الخلية النباتية في النموذج المعروض؟',
+  choices:['النواة','الجدار الخلوي','الغشاء الخلوي'],correct:1,
+  explanation:'الجدار الخلوي يدعم الخلية النباتية ويحميها، ولا يوجد في الخلية الحيوانية.'
+ }}
 });
