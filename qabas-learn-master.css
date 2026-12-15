@@ -341,3 +341,16 @@
 @keyframes qvl-ion-dispersal{from{transform:translate(var(--from-x,0px),var(--from-y,0px))}to{transform:translate(0,0)}}
 .qvl-visual .qvl-science-legend[data-qvl-focus="context"]{filter:saturate(.7);opacity:.85}
 @media(prefers-reduced-motion:reduce){.qvl-guide-canvas .qvl-science-particle{animation:none}}
+
+/* Genuine kingdom photos retain consistent framing through the five steps. */
+.qvl-kingdom-photo{image-rendering:auto}
+.qvl-visual [data-qvl-focus="context"] .qvl-kingdom-photo{opacity:.72}
+/* Qualitative side-by-side dissolving demonstration. Re-entering the step replays it. */
+.qvl-guide-canvas .qvl-stir-sugar{animation:qvl-ion-dispersal var(--duration) cubic-bezier(.36,.12,.27,1) var(--delay,0ms) both;transform-box:view-box;transform-origin:0 0}
+.qvl-guide-canvas .qvl-stir-spoon{transform-box:fill-box;transform-origin:50% 90%;animation:qvl-stir-spoon .8s ease-in-out 4 both}
+@keyframes qvl-stir-spoon{0%,100%{transform:rotate(0)}25%{transform:rotate(-13deg)}75%{transform:rotate(13deg)}}
+.qvl-guide-canvas .qvl-stir-flow{animation:qvl-stir-flow .8s ease-in-out 4 both;transform-box:fill-box;transform-origin:center}
+@keyframes qvl-stir-flow{0%,100%{opacity:.35;transform:translateX(-4px)}50%{opacity:1;transform:translateX(4px)}}
+.qvl-guide-canvas .qvl-stir-done{animation:qvl-stir-finish .3s ease-out var(--finish) both}
+@keyframes qvl-stir-finish{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.qvl-guide-canvas .qvl-stir-sugar,.qvl-guide-canvas .qvl-stir-spoon,.qvl-guide-canvas .qvl-stir-flow,.qvl-guide-canvas .qvl-stir-done{animation:none}}

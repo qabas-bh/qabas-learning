@@ -179,3 +179,42 @@ test('science pilot: cell comparison, six kingdoms and particle animation teach 
  assert.match(css,/@keyframes qvl-ion-dispersal/);
  assert.match(css,/prefers-reduced-motion:reduce[^\n]*qvl-science-particle\{animation:none\}/);
 });
+
+test('kingdoms use six local licensed photos and preserve their placement in all five steps',async()=>{
+ const {published}=await import('../visual-lessons/catalog.mjs');
+ const k=published['timss4science|1-2'];
+ const assets=['bacteria','archaea','protist','fungi','plant','animal'];
+ const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
+ const credits=fs.readFileSync(path.join(root,'visual-lessons/science-photo-credits.html'),'utf8');
+ const frames=[];
+ for(let i=0;i<5;i++){
+  const svg=k.visual(i);
+  const photos=[...svg.matchAll(/<image class="qvl-kingdom-photo" data-kingdom-photo="([^"]+)" x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"[^>]+href="([^"]+)"/g)];
+  assert.deepEqual(photos.map(p=>p[1]),assets);
+  assert.ok(photos.every(p=>p[6].endsWith('/science-photos/'+p[1]+'.webp')));
+  frames.push(photos.map(p=>p.slice(1,6)));
+  assert.match(svg,/مصادر الصور وتراخيصها/);
+ }
+ for(const frame of frames)assert.deepEqual(frame,frames[0]);
+ for(const name of assets){
+  const b=fs.readFileSync(path.join(root,'visual-lessons/science-photos/'+name+'.webp'));
+  assert.equal(b.subarray(0,4).toString(),'RIFF');assert.equal(b.subarray(8,12).toString(),'WEBP');
+  assert.ok(b.length>1000);assert.ok(credits.includes('science-photos/'+name+'.webp'));assert.ok(sw.includes("'"+name+"'"));
+ }
+ assert.match(credits,/CC BY-SA 3.0/);assert.match(credits,/CC BY-SA 4.0/);assert.match(credits,/CC0 1.0/);
+ assert.match(sw,/science-photo-credits\.html/);
+});
+
+test('stirring comparison animates only the stirred spoon and shows equal solute counts with different rates',async()=>{
+ const {published}=await import('../visual-lessons/catalog.mjs');
+ const mix=published['timss8science|1-1'],svg=mix.visual(6);
+ assert.equal((svg.match(/class="qvl-stir-spoon"/g)||[]).length,1);
+ assert.equal((svg.match(/data-cup="stirred"[^>]+--duration:2400ms/g)||[]).length,8);
+ assert.equal((svg.match(/data-cup="still"[^>]+--duration:5600ms/g)||[]).length,8);
+ assert.match(svg,/--finish:2900ms/);assert.match(svg,/--finish:6100ms/);
+ assert.match(svg,/ذاب المقدار نفسه في الكوبين/);
+ assert.match(svg,/لا قياس زمني فعلي/);
+ const css=fs.readFileSync(path.join(root,'qabas-learn-master.css'),'utf8');
+ assert.match(css,/@keyframes qvl-stir-spoon/);
+ assert.match(css,/prefers-reduced-motion:reduce[^\n]*qvl-stir-done\{animation:none\}/);
+});

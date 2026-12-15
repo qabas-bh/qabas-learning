@@ -1,4 +1,4 @@
-const version='2026-12-15-visual-lesson-science-pilot-v5';
+const version='2026-12-15-science-photos-motion-v6';
 const cleanQuestionCrops=[
   './assets/assessment-questions/timss4math-source-ch1-19-graph.webp',
   './assets/assessment-questions/timss4math-source-memo2-measure-8-graph.webp',
@@ -192,6 +192,10 @@ for(const file of ['qabas-navigation.js','qabas-cards.css','qabas-family.js','qa
 for(const file of ['player.mjs','catalog.mjs','pilot-data.mjs','silent-data.mjs','science-data.mjs','math-layout.mjs']){
   assets.add(new URL('visual-lessons/'+file,self.registration.scope).href);
 }
+for(const file of ['bacteria','archaea','protist','fungi','plant','animal']){
+  assets.add(new URL('visual-lessons/science-photos/'+file+'.webp',self.registration.scope).href);
+}
+assets.add(new URL('visual-lessons/science-photo-credits.html',self.registration.scope).href);
 const staticFiles=new Map();
 const cacheKeys=new Map();
 const indexPage=new URL('index.html',self.registration.scope).href;
