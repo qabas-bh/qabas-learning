@@ -346,7 +346,7 @@ async function verifyEstimationJourney(open,go) {
     await page.getByRole('button',{name:'شاهد وتعلّم',exact:true}).click();
     const pilot=page.locator('.qvl-focus-dialog[open]');
     await pilot.getByRole('button',{name:'الخطوة ١٠',exact:true}).click();
-    await pilot.getByRole('button',{name:'التالي',exact:true}).click();
+    await pilot.getByRole('button',{name:'تحقّق من فهمك',exact:true}).click();
     await pilot.getByRole('button',{name:'٣١٢ × ٣',exact:true}).click();
     assert.match(await pilot.locator('.qvl-feedback').innerText(),/أحسنت![\s\S]*٩٣٦/);
     await pilot.getByRole('button',{name:'الخروج من الشرح'}).click();
