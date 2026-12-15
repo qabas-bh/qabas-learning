@@ -269,3 +269,18 @@
 @media(max-width:40rem){.qvl-stage{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.qvl-speaker.is-speaking .qvl-mascot{animation:none}}
 @media print{.qvl-details{display:none!important}}
+
+/* Visual-only Qabas lessons: no audio loading or voice-dependent controls. */
+.qvl-visual .qvl-reveal{animation:qvl-reveal .35s ease-out}
+@keyframes qvl-reveal{from{opacity:.15;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.qvl-visual svg{font-family:var(--q-ui-body,Tahoma,Arial,sans-serif)}
+.qvl-controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.qvl-controls button{flex:1 1 auto}
+.qvl-check{margin-block:.75rem}
+.qvl-answers{flex-wrap:wrap}
+.qvl-answers button{min-height:44px}
+.qvl-answers .qvl-correct{border:2px solid #23776e;background:#e6f0e9;color:#153f45}
+.qvl-answers .qvl-wrong{border:2px solid #a34535;background:#fff0eb;color:#7e3127}
+.qvl-feedback:empty{display:none}
+.qvl-details [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.qvl-visual .qvl-reveal{animation:none}}
