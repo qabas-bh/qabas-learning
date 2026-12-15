@@ -1,4 +1,4 @@
-const version='2026-12-15-visual-focus-v15-semantic-colors';
+const version='2026-12-15-visual-focus-v16-single-answer-label';
 const cleanQuestionCrops=[
   './assets/assessment-questions/timss4math-source-ch1-19-graph.webp',
   './assets/assessment-questions/timss4math-source-memo2-measure-8-graph.webp',

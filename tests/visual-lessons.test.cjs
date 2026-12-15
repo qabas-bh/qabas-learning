@@ -99,6 +99,34 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
  focusCheck.children[2].children[1].click();assert.match(focusCheck.children[3].textContent,/أحسنت/);assert.equal(focusNext.attrs['data-qvl-result'],'correct');assert.equal(focusNext.disabled,true);assert.match(focusNext.textContent,/تمّ التحقّق/);
  dialog.events.cancel({preventDefault(){}});assert.equal(dialog.open,false);assert.equal(document.activeElement,launch);
  f.open();assert.match(focusCheck.children[3].textContent,/أحسنت/);f.close();
+ // Every rendered answer must have exactly one label, not a raw label plus a formatted copy.
+ const {published}=await import('../visual-lessons/catalog.mjs');
+ const {cleanNumberStops}=await import('../visual-lessons/player.mjs');
+ const {mathRuns,mathTokens,rtlSign}=await import('../visual-lessons/math-layout.mjs');
+ const canonical=text=>{
+  const cleaned=cleanNumberStops(text);
+  return Array.from(mathRuns(cleaned)).reverse().reduce((out,match)=>{
+   const parts=mathTokens(match[0]);
+   return parts.length>1?out.slice(0,match.index)+parts.map((token,i)=>i%2?rtlSign(token):token).join('')+out.slice(match.index+match[0].length):out;
+  },cleaned).replace(/\s+/gu,'');
+ };
+ let checked=0;
+ for(const [key,lesson] of Object.entries(published)){
+  const [course,skill]=key.split('|'),host=new Elem('div'),mounted=mountVisualLesson(host,course,skill);
+  const buttons=host.children[3].children[2].children;
+  assert.equal(buttons.length,lesson.question.choices.length,key);
+  assert.equal(new Set(lesson.question.choices).size,buttons.length,key+' duplicate choices in source');
+  buttons.forEach((button,i)=>{
+   const label=lesson.question.choices[i];
+   assert.equal(button.children.length,2,key);
+   assert.equal(button.children[0].className,'qvl-answer-label',key);
+   assert.equal(button.textContent.replace(/\s+/gu,''),canonical(label),key+' duplicated or altered answer '+i);
+   assert.equal(button.children[1].hidden,true,key);
+   checked++;
+  });
+  mounted.dispose();
+ }
+ assert.equal(checked,197);
  assert.equal(created,0);
  }finally{Object.assign(global,saved)}
 });
