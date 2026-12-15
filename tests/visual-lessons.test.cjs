@@ -93,3 +93,31 @@ test('all 70 teaching steps mark only the authored focus and avoid dots next to 
  assert.equal((verbal.match(/data-qvl-focus="context"/g)||[]).length,8);
  assert.notEqual(published['timss8science|1-1'].visual(0),published['timss8science|1-1'].visual(1));
 });
+
+test('every published lesson has one explicit goal, one actionable cue and valid ordered focus targets per step',async()=>{
+ const {published}=await import('../visual-lessons/catalog.mjs');
+ const {lessonGuide}=await import('../visual-lessons/player.mjs');
+ assert.equal(Object.keys(lessonGuide).length,12);
+ for(const [key,p] of Object.entries(published)){
+  const g=lessonGuide[key];assert.ok(g.goal.length>25,key);assert.equal(g.cues.length,p.steps.length,key);assert.equal(g.targets.length,p.steps.length,key);
+  for(let i=0;i<p.steps.length;i++){
+   assert.ok(g.cues[i].length>12,key+' '+i);assert.ok(g.targets[i].length>0);
+   const count=(p.visual(i).match(/data-qvl-focus="active"/g)||[]).length;
+   for(const t of g.targets[i]){const path=String(t).split(':').map(Number);assert.ok(path.every(n=>Number.isInteger(n)&&n>=0));assert.ok(path[0]<count,key+' '+i+' '+t)}
+  }
+ }
+});
+test('guide moves to actual focus in a free lane and remains inside the stage',async()=>{
+ const {guidePosition}=await import('../visual-lessons/player.mjs');
+ const desktop={x:105,y:8,width:575,height:330},bottom={x:8,y:8,width:320,height:185};
+ const left=guidePosition(688,448,desktop,{x:130,y:30,width:70,height:35},96);
+ const right=guidePosition(688,448,desktop,{x:500,y:250,width:90,height:40},96);
+ assert.equal(left.lane,'side');assert.equal(right.lane,'bottom');
+ assert.notEqual(left.x,right.x);assert.notEqual(left.y,right.y);
+ for(const target of [{x:12,y:12,width:20,height:20},{x:275,y:50,width:40,height:30},{x:100,y:150,width:90,height:30}]){
+   const p=guidePosition(336,282,bottom,target,80);
+   assert.equal(p.lane,'bottom');assert.ok(p.x>=0&&p.x+80<=336);assert.ok(p.y>=bottom.y+bottom.height&&p.y+80<=282);
+   assert.ok(p.end.x>=target.x-4.1&&p.end.x<=target.x+target.width+4.1);
+   assert.ok(p.end.y>=target.y-4.1&&p.end.y<=target.y+target.height+4.1);
+ }
+});
