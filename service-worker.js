@@ -1,4 +1,4 @@
-const version='2026-12-15-family-empty-state';
+const version='2026-12-15-visual-lessons-silent-batch1';
 const cleanQuestionCrops=[
   './assets/assessment-questions/timss4math-source-ch1-19-graph.webp',
   './assets/assessment-questions/timss4math-source-memo2-measure-8-graph.webp',
@@ -188,8 +188,8 @@ for(const file of ['qabas-navigation.js','qabas-cards.css','qabas-family.js','qa
   'qabas-theme.js','qabas-theme.css']){
   assets.add(new URL(file+'?v=quality-v5',self.registration.scope).href);
 }
-// Only small player files are precached. Audio files are requested by the student on demand.
-for(const file of ['player.mjs','pilot-data.mjs','manifest.mjs','media-config.mjs','audio-cache.mjs']){
+// Visual-only lesson modules are precached; no audio dependency or external media.
+for(const file of ['player.mjs','catalog.mjs','pilot-data.mjs','silent-data.mjs']){
   assets.add(new URL('visual-lessons/'+file,self.registration.scope).href);
 }
 const staticFiles=new Map();
