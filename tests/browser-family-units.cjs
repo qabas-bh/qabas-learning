@@ -4,7 +4,7 @@ const path=require('node:path');
 const http=require('node:http');
 const {chromium}=require(process.env.QABAS_PLAYWRIGHT||'playwright');
 const root=path.resolve(__dirname,'..'),scope='/qabas-learning/';
-const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml',
+const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.svg':'image/svg+xml',
   '.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{
   const {pathname}=new URL(req.url,'http://localhost');

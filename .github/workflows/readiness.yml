@@ -45,6 +45,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser-school-readiness.cjs
       - run: node tests/browser-navigation-restoration.cjs
+      - run: node tests/browser-learning-integration.cjs
       - run: node tests/browser-intervention-v7.cjs
       - run: node tests/browser-pwa-upgrade-v8.cjs
       - run: node tests/browser-family-units.cjs
@@ -53,4 +54,3 @@ jobs:
       - run: node tests/browser-answer-slots.cjs
       - run: node tests/browser-question-sources.cjs
       - run: node tests/browser-game-controls.cjs
-      - run: node tests/browser-learning-integration.cjs
