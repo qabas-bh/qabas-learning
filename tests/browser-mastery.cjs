@@ -338,12 +338,22 @@ async function verifyEstimationJourney(open,go) {
     await plan.getByRole('button',{name:'حفظ الخطة'}).click();
     await plan.getByText('المراحل القادمة والسجل',{exact:true}).click();
     assert.match(await plan.locator('ol').innerText(),/التشخيص وتحديد الاحتياجات · مكتملة/);
+    const lessonAudio=[];
+    page.on('request',request=>{
+      if(/\.(?:mp3|wav|ogg)(?:\?|$)|\.fal\.media\/|\.r2\.dev\//i.test(request.url()))lessonAudio.push(request.url());
+    });
     await go(page,'qb-lessons-timss4math~learn=7-7');
     await page.getByRole('button',{name:'شاهد وتعلّم',exact:true}).click();
     const pilot=page.locator('.qvl-focus-dialog[open]');
     await pilot.getByRole('button',{name:'الخطوة ١٠',exact:true}).click();
     await pilot.getByRole('button',{name:'٣١٢ × ٣',exact:true}).click();
-    assert.match(await pilot.getByText(/صحيح\. نضرب/).innerText(),/٩٣٦/);
+    assert.match(await pilot.locator('.qvl-feedback').innerText(),/أحسنت![\s\S]*٩٣٦/);
+    await pilot.getByRole('button',{name:'الخروج من الشرح'}).click();
+    await go(page,'qb-lessons-timss4science~learn=1-1');
+    await page.getByRole('button',{name:'شاهد وتعلّم',exact:true}).click();
+    await pilot.locator('.qvl-diagram svg').waitFor();
+    assert.match(await pilot.locator('h2').innerText(),/الخلايا/);
+    assert.deepEqual(lessonAudio,[]);
   } finally {await context.close();}
 }
 
