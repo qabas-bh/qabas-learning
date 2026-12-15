@@ -330,3 +330,8 @@
 .qvl-details .qvl-math-expression{display:inline-flex!important;direction:rtl!important;unicode-bidi:isolate!important;flex-direction:row;align-items:baseline;flex-wrap:nowrap;gap:.18em;max-inline-size:100%;vertical-align:baseline;white-space:nowrap;font-size:.94em;line-height:1.5;word-spacing:normal!important;letter-spacing:normal}
 .qvl-details .qvl-math-token{display:inline-block;flex:none}
 @media(max-width:360px){.qvl-details .qvl-math-expression{font-size:.84em;gap:.12em}}
+/* Do not inherit paragraph first-line indentation on individual math tokens. */
+.qvl-details .qvl-copy{grid-template-columns:minmax(0,1fr)}
+.qvl-details .qvl-copy>*{min-inline-size:0}
+.qvl-details .qvl-copy p,.qvl-details .qvl-goal p,.qvl-details .qvl-check p,
+.qvl-details .qvl-emphasis,.qvl-details .qvl-math-expression,.qvl-details .qvl-math-token,.qvl-details .qvl-number{text-indent:0!important}
