@@ -80,7 +80,7 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
  }finally{Object.assign(global,saved)}
 });
 
-test('all 169 teaching steps mark only the authored focus and avoid dots next to numerals',async()=>{
+test('all 171 teaching steps mark only the authored focus and avoid dots next to numerals',async()=>{
  const {published}=await import('../visual-lessons/catalog.mjs');
  const {cleanNumberStops,focusCopy}=await import('../visual-lessons/player.mjs');
  let count=0;
@@ -93,7 +93,7 @@ test('all 169 teaching steps mark only the authored focus and avoid dots next to
    for(const text of step)assert.doesNotMatch(cleanNumberStops(text),/[٠-٩۰-۹0-9]\.(?=\s|$)/u);
   });
  }
- assert.equal(count,169);
+ assert.equal(count,171);
  assert.equal(cleanNumberStops('الصورة القياسية: ٤٠٧٢٦٣.'),'الصورة القياسية: ٤٠٧٢٦٣');
  assert.equal(cleanNumberStops('٣.٥ و 3.5 و ٣٫٥.'),'٣.٥ و 3.5 و ٣٫٥');
  assert.equal(cleanNumberStops('الناتج ٣. نتحقق منه.'),'الناتج ٣؛ نتحقق منه.');
@@ -118,21 +118,26 @@ test('every published lesson has one explicit goal, one actionable cue and valid
   }
  }
 });
-test('guide moves to actual focus in a free lane and remains inside the stage',async()=>{
+test('guide stays within a separate clipped lane for tall and short scenes, at every screen width',async()=>{
  const {guidePosition}=await import('../visual-lessons/player.mjs');
- const desktop={x:105,y:8,width:575,height:330},bottom={x:8,y:8,width:320,height:185};
- const left=guidePosition(688,448,desktop,{x:130,y:30,width:70,height:35},96);
- const right=guidePosition(688,448,desktop,{x:500,y:250,width:90,height:40},96);
- assert.equal(left.lane,'side');assert.equal(right.lane,'bottom');
- assert.notEqual(left.x,right.x);assert.notEqual(left.y,right.y);
- for(const target of [{x:12,y:12,width:20,height:20},{x:275,y:50,width:40,height:30},{x:100,y:150,width:90,height:30}]){
-   const p=guidePosition(336,282,bottom,target,80);
-   assert.equal(p.lane,'bottom');assert.ok(p.x>=0&&p.x+80<=336);assert.ok(p.y>=bottom.y+bottom.height&&p.y+80<=282);
-   assert.ok(p.end.x>=target.x-4.1&&p.end.x<=target.x+target.width+4.1);
-   assert.ok(p.end.y>=target.y-4.1&&p.end.y<=target.y+target.height+4.1);
+ const css=fs.readFileSync(path.join(root,'qabas-learn-master.css'),'utf8');
+ const player=fs.readFileSync(path.join(root,'visual-lessons/player.mjs'),'utf8');
+ assert.match(player,/lane.append\(pointer,sprite\);visual.append\(diagram,lane\)/);
+ assert.match(css,/\.qvl-guide-lane\{[^}]*overflow:hidden[^}]*contain:paint/);
+ assert.match(css,/\.qvl-guide-canvas \.qvl-diagram svg\{[^}]*height:auto;max-height:none/);
+ assert.doesNotMatch(css,/\.qvl-diagram\{[^}]*max-height/);
+ for(const width of [220,320,500,688,1050])for(const h of [180,330,520,850]){
+  const size=width<=320?80:96,height=size+32,diagram={x:0,y:-h,width,height:h};
+  for(const target of [{x:0,y:-h,width:20,height:20},{x:width-40,y:-h/2,width:40,height:30},{x:width/2,y:-35,width:90,height:25}]){
+   const p=guidePosition(width,height,diagram,target,size);
+   assert.equal(p.lane,'bottom');
+   assert.ok(p.x>=0&&p.x+size<=width);assert.ok(p.y>=0&&p.y+size<=height);
+   assert.ok(p.end.x>=0&&p.end.x<=width&&p.end.y>=6&&p.end.y<=height);
+   assert.ok(p.start.y>p.end.y);
+  }
  }
 });
-
+ 
 test('Arabic formulas keep each numeral intact, start at the right, and preserve comparison meaning',async()=>{
  const {mathTokens,mathVisualOrder,rtlSign}=await import('../visual-lessons/math-layout.mjs');
  assert.deepEqual(mathTokens('٧ × ١٠٠٠ = ٧٠٠٠'),['٧','×','١٠٠٠','=','٧٠٠٠']);
@@ -235,6 +240,24 @@ test('batch v7 integrates all 22 newly curated lessons with local science media 
  assert.match(plants.visual(1),/qvl-water-flow/);assert.match(plants.visual(3),/fern.webp/);
  assert.match(animals.visual(0),/fish.webp/);assert.match(animals.visual(3),/bat.webp/);
  assert.match(acid.visual(4),/qvl-litmus-dip/);assert.match(acid.visual(4),/qvl-litmus-red/);
- const css=fs.readFileSync(path.join(root,'qabas-learn-master.css'),'utf8');assert.match(css,/@keyframes qvl-water-flow/);assert.match(css,/@keyframes qvl-litmus-red/);
+ const css=fs.readFileSync(path.join(root,'qabas-learn-master.css'),'utf8');assert.match(css,/@keyframes qvl-water-flow/);assert.match(css,/@keyframes qvl-litmus-change/);
  assert.match(css,/prefers-reduced-motion:reduce[^\n]*qvl-water-flow[^\n]*animation:none/);
+});
+
+test('litmus explicitly demonstrates acid, base and neutral with correct colors and an application question',async()=>{
+ const {published}=await import('../visual-lessons/catalog.mjs');
+ const l=published['timss8science|1-2'];
+ assert.equal(l.steps.length,8);
+ assert.match(l.steps[4][1],/الزرقاء إلى الأحمر/);
+ assert.match(l.visual(4),/qvl-litmus-red"[^>]*fill="#c94c4b"/);
+ assert.match(l.steps[5][1],/الحمراء إلى الأزرق/);
+ assert.match(l.visual(5),/qvl-litmus-blue"[^>]*fill="#427cba"/);
+ assert.match(l.steps[6][1],/لا يتغيّر لون ورقتي/);
+ assert.match(l.visual(6),/qvl-litmus-dip/);
+ assert.doesNotMatch(l.visual(6),/qvl-litmus-change/);
+ assert.match(l.visual(6),/لا يتغيّر اللونان/);
+ assert.equal(l.question.choices[l.question.correct],'قاعدي');
+ const css=fs.readFileSync(path.join(root,'qabas-learn-master.css'),'utf8');
+ assert.match(css,/@keyframes qvl-litmus-change\{0%,38%\{opacity:0\}/);
+ assert.match(css,/prefers-reduced-motion:reduce[^\n]*qvl-litmus-change\{animation:none\}/);
 });
