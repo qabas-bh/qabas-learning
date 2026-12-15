@@ -89,11 +89,13 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
  launch.click();assert.equal(dialog.open,true);assert.equal(document.activeElement,exit);
  const [scroller,nav]=holder.children,[focusStage,focusCheck]=scroller.children,[focusProgress,focusControls]=nav.children;
  const [focusPrev,focusNext,focusAuto,focusRestart]=focusControls.children;
- focusNext.click();assert.equal(focusProgress.children[1].attrs['aria-current'],'step');
+ scroller.scrollTop=123;focusNext.click();assert.equal(focusProgress.children[1].attrs['aria-current'],'step');assert.equal(scroller.scrollTop,123);assert.equal(focusProgress.children[1].scrolled,undefined);
  focusAuto.click();assert.ok(todo);exit.click();assert.equal(dialog.open,false);assert.equal(todo,null);assert.equal(document.activeElement,launch);
  launch.click();assert.strictEqual(holder.children[0],scroller);assert.equal(focusProgress.children[1].attrs['aria-current'],'step');
- focusProgress.children[3].click();assert.equal(focusCheck.hidden,false);assert.equal(focusNext.disabled,false);
- assert.equal(focusNext.textContent,'تحقّق من فهمك');focusNext.click();assert.equal(focusCheck.scrolled,true);
+ focusProgress.children[3].click();assert.equal(focusCheck.hidden,true);assert.equal(focusStage.hidden,false);assert.equal(focusNext.disabled,false);assert.equal(scroller.scrollTop,123);assert.equal(focusProgress.children[3].scrolled,undefined);
+ assert.equal(focusNext.textContent,'تحقّق من فهمك');focusNext.click();assert.equal(focusCheck.hidden,false);assert.equal(focusStage.hidden,true);assert.equal(focusCheck.scrolled,undefined);assert.equal(scroller.scrollTop,123);
+ focusPrev.click();assert.equal(focusStage.hidden,false);assert.equal(focusCheck.hidden,true);assert.equal(focusProgress.children[3].attrs['aria-current'],'step');
+ focusNext.click();assert.equal(focusCheck.hidden,false);
  focusCheck.children[2].children[1].click();assert.match(focusCheck.children[3].textContent,/أحسنت/);
  dialog.events.cancel({preventDefault(){}});assert.equal(dialog.open,false);assert.equal(document.activeElement,launch);
  f.open();assert.match(focusCheck.children[3].textContent,/أحسنت/);f.close();
@@ -155,6 +157,16 @@ test('guide stays within a separate clipped lane for tall and short scenes, at e
    assert.ok(p.x>=0&&p.x+size<=width);assert.ok(p.y>=0&&p.y+size<=height);
    assert.ok(p.end.x>=0&&p.end.x<=width&&p.end.y>=6&&p.end.y<=height);
    assert.ok(p.start.y>p.end.y);
+  }
+ }
+ for(const size of [64,88,96])for(const height of [200,350,620]){
+  const width=size+22,diagram={x:-600,y:0,width:600,height};
+  for(const target of [{x:-515,y:0,width:30,height:25},{x:-210,y:height/2,width:40,height:30},{x:-100,y:height-35,width:90,height:25}]){
+   const p=guidePosition(width,height,diagram,target,size,'right');
+   assert.equal(p.lane,'right');assert.equal(p.flip,true);
+   assert.ok(p.x>=0&&p.x+size<=width);assert.ok(p.y>=0&&p.y+size<=height);
+   assert.ok(p.end.x>=5&&p.end.x<=width&&p.end.y>=6&&p.end.y<=height);
+   assert.ok(p.start.x>p.end.x);
   }
  }
 });
@@ -283,7 +295,7 @@ test('litmus explicitly demonstrates acid, base and neutral with correct colors 
  assert.match(css,/prefers-reduced-motion:reduce[^\n]*qvl-litmus-change\{animation:none\}/);
 });
 
-test('visual focus opens with native modal semantics and separates scrollable lessons from fixed controls',()=>{
+test('visual focus fits the actual landscape stage and never scrolls ancestors when changing step',()=>{
  const app=fs.readFileSync(path.join(root,'qabas-learn-master.js'),'utf8'),player=fs.readFileSync(path.join(root,'visual-lessons/player.mjs'),'utf8'),css=fs.readFileSync(path.join(root,'qabas-learn-master.css'),'utf8');
  assert.match(app,/m\.mountVisualFocus\(panel,path,skill,course.title\)/);
  assert.match(player,/dialog.showModal\(\)/);
@@ -294,6 +306,12 @@ test('visual focus opens with native modal semantics and separates scrollable le
  assert.match(css,/\.qvl-focus-scroll\{flex:1;min-height:0;overflow:auto/);
  assert.match(css,/\.qvl-focus-nav\{flex:none/);
  assert.match(css,/\.qvl-focus-dialog \.qvl-diagram svg\{width:100%;height:auto;max-height:none/);
- assert.match(css,/width:clamp\(min\(100%,max\(75%,30rem\)\),calc\(\(100cqh - var\(--qvl-diagram-reserve\)\) \* var\(--qvl-aspect,1\.6\)\),100%\)/);
+ assert.match(css,/grid-template-rows:auto minmax\(0,1fr\);align-items:stretch/);
+ assert.match(css,/container-type:size;container-name:qvl-diagram-fit/);
+ assert.match(css,/width:min\(100%,calc\(max\(0px,100cqh - 2px\) \* var\(--qvl-aspect,1\.6\)\)\)/);
+ assert.match(css,/\.qvl-focus-scroll \.qvl-guide-lane\{grid-column:2;grid-row:1;height:100%/);
+ assert.match(css,/overflow-anchor:none/);
+ assert.doesNotMatch(player,/\.scrollIntoView\s*\(|scrollTop\s*=/);
+ assert.match(player,/progress\.scrollBy\(\{left:delta,top:0,behavior:'instant'\}\)/);
  assert.doesNotMatch(css,/\.qvl-focus-dialog \.qvl-diagram svg\{max-height:(?:clamp|240px)/);
 });
