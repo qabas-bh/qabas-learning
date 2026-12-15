@@ -1,3 +1,4 @@
+import {mathVisualOrder} from './math-layout.mjs';
 const math=[
 ['لنقسم ٩٣٦ على ٣','نريد توزيع ٩٣٦ بالتساوي على ٣ مجموعات. نكتب المقسوم داخل رمز القسمة، والمقسوم عليه خارجه.','في هذا المثال نبدأ بمنزلة المئات؛ لأن ٩ أكبر من ٣.'],
 ['اقسم المئات','٩ مئات ÷ ٣ = ٣ مئات. اكتب ٣ فوق منزلة المئات.','اقسم، ثم اضرب، ثم اطرح، ثم قارن الباقي بالمقسوم عليه، ثم أنزل الرقم التالي.'],
@@ -39,7 +40,7 @@ function mathSvg(s){
  reveal(6,arrow(305,222)+highlight(305,248,48,30)+txt(305,248,'٦','#285e4b',29));
  reveal(7,highlight(305,37)+txt(305,37,'٢','#285e4b'));
  reveal(8,highlight(305,278,48,30)+highlight(305,313,48,30)+txt(305,278,'٦','#9a6a25',28)+txt(265,278,'−','#62736b',22)+line(279,293,325,293)+txt(305,313,'٠','#285e4b',28));
- reveal(9,`<rect x="8" y="257" width="144" height="65" rx="12" fill="#f4dfa9" stroke="#b38a43"/><text x="80" y="278" class="tiny">التحقق</text><text x="80" y="303" class="tiny" style="font-size:17px;font-weight:bold" direction="ltr" unicode-bidi="bidi-override">٣١٢ × ٣ = ٩٣٦</text>`);
+ reveal(9,`<rect x="8" y="257" width="144" height="65" rx="12" fill="#f4dfa9" stroke="#b38a43"/><text x="80" y="278" class="tiny">التحقق</text><text x="80" y="303" class="tiny" style="font-size:17px;font-weight:bold" direction="ltr" unicode-bidi="bidi-override" data-qvl-math="rtl" aria-label="٣١٢ × ٣ = ٩٣٦">${mathVisualOrder('٣١٢ × ٣ = ٩٣٦')}</text>`);
  return a+'</svg>'
 }
 const partNames={mem:'الغشاء الخلوي',cyto:'السيتوبلازم',nuc:'النواة',vac:'الفجوة العصارية',wall:'الجدار الخلوي',chl:'البلاستيدات الخضراء',mito:'الميتوكندريا'};
