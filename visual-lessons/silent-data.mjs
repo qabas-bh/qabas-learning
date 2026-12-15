@@ -47,9 +47,32 @@ function tickets(stage){
  const expr=['','٨ + ٨ + ٨ + ٨ + ٨','٥ × ٨ = ٤٠','٤٠ ÷ ٥ = ٨'][stage];if(expr)g+=focus(true,rect(50,205,500,52,colors.cream,colors.gold)+mathTx(300,231,expr,30,{bold:true}));
  return frame('خمس تذاكر ثمن كل تذكرة ثمانية دنانير',g,270)
 }
-function bars(vals,selected=-1,reverse=false){
- const base=215,max=Math.max(...vals);let g=focus(false,line(45,base,555,base,colors.line,2)+tx(23,base, '٠',18,{dir:'ltr'}));vals.forEach((v,i)=>{let x=82+i*170,h=150*v/max,hot=!reverse&&(selected===-1||i===selected);g+=focus(hot,rect(x,base-h,105,h,hot?'#f4dfa9':'#b3d4c7',hot?colors.gold:colors.green,7)+tx(x+52.5,base-h-17,ar(v),24,{bold:true,dir:'ltr'}))});
- if(reverse)g+=focus(true,rect(22,232,556,55,colors.cream,colors.gold)+mathTx(300,259,'٣٢٨٠٠ > ٣٢٥٠٠ > ٣١٩٠٠',27,{bold:true}));return frame('مقارنة كميات الحصاد',g,300);
+// A true, explicitly labelled section of a number line. The proportional
+// distances are visible; no zero baseline or artificially rescaled bar height.
+function orderingLine(points,low,high,increment,descending=false){
+ const px=n=>50+(n-low)/(high-low)*500,axis=129;
+ let g=focus(false,tx(300,16,'جزء من خط الأعداد — كل تدريجة '+ar(increment),18,{bold:true})+arrow(38,axis,567,axis));
+ for(let n=low;n<=high;n+=increment){
+   const x=px(n);g+=focus(false,line(x,axis-7,x,axis+7,colors.ink,2)+tx(x,axis+25,ar(n),16,{dir:'ltr'}));
+ }
+ points.forEach(n=>{
+   const x=px(n),hot=!descending;
+   g+=focus(hot,line(x,axis,x,91,hot?colors.gold:colors.green,2)+circ(x,axis,6,hot?'#e6b54f':colors.green)+chip(x-48,47,96,44,ar(n),hot));
+ });
+ if(descending){
+   // In this Arabic expression the largest operand is at the right; the
+   // numerical axis itself still increases (as usual) from left to right.
+   const expression=[...points].reverse().map(ar).join(' > ');
+   g+=focus(true,rect(25,190,550,64,colors.cream,colors.gold,9)+mathTx(300,222,expression,29,{bold:true}));
+ }else{
+   // Label both real differences. Their horizontal lengths use the same
+   // scale as the axis rather than a decorative or arbitrary distance.
+   for(let i=1;i<points.length;i++){
+     const a=px(points[i-1]),b=px(points[i]),y=196;
+     g+=focus(false,line(a,y,b,y,colors.green,2)+line(a,y-7,a,y+7,colors.green,2)+line(b,y-7,b,y+7,colors.green,2)+tx((a+b)/2,y+26,'الفرق '+ar(points[i]-points[i-1]),18,{bold:true}));
+   }
+ }
+ return frame('جزء من خط الأعداد من '+ar(low)+' إلى '+ar(high)+'؛ الأعداد '+points.map(ar).join('، '),g,276);
 }
 // Compare the actual place values, not barely distinguishable bar heights.
 function orderingPlaces(stage){
@@ -100,12 +123,12 @@ export const silentLessons=Object.freeze({
  ['النتيجة','٥٢٨٤٠٠ أكبر من ٥٢٦٩٠٠','لا حاجة إلى مقارنة بقية الأرقام.']
  ],i=>i===0?numberline(3500,4500,[3700,4200],1):compareDigits(528400,526900,Math.min(i-1,2),i===4),q('أي العددين أكبر؟',['٥٢٦٩٠٠','٥٢٨٤٠٠','العددان متساويان'],1,'تتساوى مئات وعشرات الألوف، وفي آحاد الألوف ٨ أكبر من ٦')),
  'timss4math|1-5':lesson([
- ['تأمّل الكميات','لدينا ٣٢٥٠٠ و٣٢٨٠٠ و٣١٩٠٠','نريد الأكبر أولًا.'],
+ ['تأمّل الأعداد','لدينا ٣٢٥٠٠ و٣٢٨٠٠ و٣١٩٠٠','لاحظ المسافة بين الأعداد على خط الأعداد.'],
  ['حدد الأصغر','٣١٩٠٠ أصغر؛ فرقم آحاد الألوف ١','قارن الأعداد من أكبر منزلة.'],
  ['حدّد الأكبر','بين ٣٢٥٠٠ و٣٢٨٠٠، رقم المئات ٨ أكبر من ٥','إذن ٣٢٨٠٠ هو الأكبر.'],
  ['رتّب تنازليًا','٣٢٨٠٠، ثم ٣٢٥٠٠، ثم ٣١٩٠٠','تنازليًا يعني من الأكبر إلى الأصغر.'],
  ['رتّب تصاعديًا','ضع ٤٣٠٠ و٤٨٠٠ و٥٠٠٠ بالترتيب من اليسار إلى اليمين.','تصاعديًا يعني من الأصغر إلى الأكبر.']
- ],i=>i===4?numberline(4000,5200,[4300,4800,5000],-1):i===1||i===2?orderingPlaces(i):bars(i===3?[32800,32500,31900]:[32500,32800,31900],-1,i===3),q('أي ترتيب تصاعدي صحيح؟',['٥٠٠٠، ٤٨٠٠، ٤٣٠٠','٤٣٠٠، ٤٨٠٠، ٥٠٠٠','٤٨٠٠، ٤٣٠٠، ٥٠٠٠'],1,'التصاعدي يبدأ بالأصغر ثم الأكبر.')),
+ ],i=>i===4?orderingLine([4300,4800,5000],4200,5100,300):i===1||i===2?orderingPlaces(i):orderingLine([31900,32500,32800],31800,33000,300,i===3),q('أي ترتيب تصاعدي صحيح؟',['٥٠٠٠، ٤٨٠٠، ٤٣٠٠','٤٣٠٠، ٤٨٠٠، ٥٠٠٠','٤٨٠٠، ٤٣٠٠، ٥٠٠٠'],1,'التصاعدي يبدأ بالأصغر ثم الأكبر.')),
  'timss4math|1-6':lesson([
  ['حدّد المطلوب','نقرّب ٤٧٦٢ إلى أقرب ألف.','حدد الألوف ثم المنزلة الواقعة مباشرة إلى يمينها.'],
  ['انظر إلى المئات','رقم المئات ٧؛ وهو ٥ أو أكثر.','نزيد رقم الألوف واحدًا.'],
