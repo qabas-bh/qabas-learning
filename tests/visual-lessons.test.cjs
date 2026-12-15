@@ -29,7 +29,7 @@ test('silent player is independent of audio, and new modules are precached',asyn
  const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8'),player=fs.readFileSync(path.join(root,'visual-lessons/player.mjs'),'utf8'),app=fs.readFileSync(path.join(root,'qabas-learn-master.js'),'utf8');
  assert.doesNotMatch(player,/new Audio|audioSource|prepareAudio|speechSynthesis|\.mp3|fetch\(/);
  assert.match(app,/m\.hasVisualLesson\(path,skill\)/);
- assert.match(sw,/visual-lessons\/\x27\+file/);for(const f of ['player.mjs','catalog.mjs','pilot-data.mjs','silent-data.mjs'])assert.ok(sw.includes("'"+f+"'"));
+ assert.match(sw,/visual-lessons\/\x27\+file/);for(const f of ['player.mjs','catalog.mjs','pilot-data.mjs','silent-data.mjs','math-layout.mjs'])assert.ok(sw.includes("'"+f+"'"));
  assert.doesNotMatch(sw,/v3b\.fal\.media|visual-lessons\/v1\/.*\.mp3/);
  const {stepDuration}=await import('../visual-lessons/player.mjs');
  assert.ok(stepDuration(['اقرأ','العدد',''])>=7500);
@@ -38,9 +38,11 @@ test('silent player is independent of audio, and new modules are precached',asyn
 test('silent player supports manual steps, automatic play, pause, restart, quiz and cleanup',async()=>{
  const saved={};for(const k of ['document','window','MutationObserver','setTimeout','clearTimeout','Audio'])saved[k]=global[k];
  class Elem{
-  constructor(tag){this.tagName=tag;this.children=[];this.events={};this.attrs={};this.className='';this.textContent='';this.hidden=false;this.disabled=false;this.isConnected=true;this.classList={add(){},remove(){}}}
+  constructor(tag){this.tagName=tag;this.children=[];this.events={};this.attrs={};this.className='';this._text='';this.hidden=false;this.disabled=false;this.isConnected=true;this.classList={add(){},remove(){}}}
+  get textContent(){return this._text+this.children.map(x=>typeof x==='string'?x:x.textContent).join('')}
+  set textContent(v){this._text=String(v);this.children=[]}
   append(...children){this.children.push(...children)}
-  replaceChildren(...children){this.children=children}
+  replaceChildren(...children){this._text='';this.children=children}
   addEventListener(k,cb){this.events[k]=cb}
   removeEventListener(k){delete this.events[k]}
   setAttribute(k,v){this.attrs[k]=v}
@@ -65,6 +67,15 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
  progress.children[3].click();assert.equal(next.disabled,true);assert.equal(check.hidden,false);const [,,answers,feedback]=check.children;answers.children[0].click();assert.match(feedback.textContent,/جرّب/);answers.children[1].click();assert.match(feedback.textContent,/أحسنت/);restart.click();assert.equal(progress.children[0].attrs['aria-current'],'step');
  auto.click();for(let i=0;i<4;i++){assert.ok(todo);fire()}assert.equal(todo,null);assert.equal(auto.attrs['aria-pressed'],'false');assert.equal(progress.children[3].attrs['aria-current'],'step');
  m.dispose();assert.equal(todo,null);assert.equal(documentEvents.visibilitychange,undefined);
+ const second=new Elem('div'),m2=mountVisualLesson(second,'timss4math','1-1');
+ const [stage2,progress2]=second.children,copy2=stage2.children[2],description2=copy2.children[3];
+ progress2.children[1].click();
+ assert.deepEqual(description2.children.filter(e=>e.tagName==='mark').map(e=>e.textContent),['دورة الآحاد','دورة الألوف']);
+ progress2.children[3].click();
+ const formula=description2.children.find(e=>e.tagName==='mark').children[0];
+ assert.equal(formula.className,'qvl-math-expression');assert.equal(formula.dir,'rtl');
+ assert.deepEqual(formula.children.map(e=>e.textContent),['٣','+','٦٠','+','٢٠٠','+','٧٠٠٠','+','٤٠٠٠٠٠']);
+ m2.dispose();
  assert.equal(created,0);
  }finally{Object.assign(global,saved)}
 });
@@ -78,7 +89,7 @@ test('all 70 teaching steps mark only the authored focus and avoid dots next to 
   lesson.steps.forEach((step,i)=>{
    count++;const svg=lesson.visual(i);
    assert.match(svg,/data-qvl-focus="active"/,key+' step '+i);
-   assert.ok(cleanNumberStops(step[1]).includes(focusCopy[key][i]),key+' step '+i);
+   for(const phrase of [].concat(focusCopy[key][i]))assert.ok(cleanNumberStops(step[1]).includes(phrase),key+' step '+i+' '+phrase);
    for(const text of step)assert.doesNotMatch(cleanNumberStops(text),/[٠-٩۰-۹0-9]\.(?=\s|$)/u);
   });
  }
@@ -120,4 +131,30 @@ test('guide moves to actual focus in a free lane and remains inside the stage',a
    assert.ok(p.end.x>=target.x-4.1&&p.end.x<=target.x+target.width+4.1);
    assert.ok(p.end.y>=target.y-4.1&&p.end.y<=target.y+target.height+4.1);
  }
+});
+
+test('Arabic formulas keep each numeral intact, start at the right, and preserve comparison meaning',async()=>{
+ const {mathTokens,mathVisualOrder,rtlSign}=await import('../visual-lessons/math-layout.mjs');
+ assert.deepEqual(mathTokens('٧ × ١٠٠٠ = ٧٠٠٠'),['٧','×','١٠٠٠','=','٧٠٠٠']);
+ assert.equal(mathVisualOrder('٧ × ١٠٠٠ = ٧٠٠٠'),'٧٠٠٠ = ١٠٠٠ × ٧');
+ assert.equal(mathVisualOrder('٤٠ ÷ ٥ = ٨'),'٨ = ٥ ÷ ٤٠');
+ assert.equal(mathVisualOrder('٩ − ٩ = ٠'),'٠ = ٩ − ٩');
+ assert.equal(mathVisualOrder('٥٢٨٤٠٠ > ٥٢٦٩٠٠'),'٥٢٦٩٠٠ < ٥٢٨٤٠٠');
+ assert.equal(rtlSign('≤'),'≥');
+ assert.equal(mathVisualOrder('٣.٥ + ٢٫٥ = ٦'),'٦ = ٢٫٥ + ٣.٥');
+ assert.equal(mathVisualOrder('٤٠٧٢٦٣'),'٤٠٧٢٦٣');
+ const {published}=await import('../visual-lessons/catalog.mjs');
+ const {focusCopy}=await import('../visual-lessons/player.mjs');
+ const p=published['timss4math|1-1'];
+ assert.deepEqual(focusCopy['timss4math|1-1'][1],['دورة الآحاد','دورة الألوف']);
+ assert.match(p.steps[1][1],/دورة الآحاد: ٢٦٣\nدورة الألوف: ٤٠٧/);
+ assert.match(p.visual(2),/data-qvl-math="rtl" aria-label="٧ × ١٠٠٠ = ٧٠٠٠">٧٠٠٠ = ١٠٠٠ × ٧<\/text>/);
+ const expanded=p.visual(3);
+ assert.match(p.steps[3][1],/من الآحاد:\n٣ \+ ٦٠ \+ ٢٠٠ \+ ٧٠٠٠ \+ ٤٠٠٠٠٠/);
+ assert.equal((expanded.match(/data-qvl-math="rtl"/g)||[]).length,1);
+ assert.match(expanded,/aria-label="٣ \+ ٦٠ \+ ٢٠٠ \+ ٧٠٠٠ \+ ٤٠٠٠٠٠">٤٠٠٠٠٠ \+ ٧٠٠٠ \+ ٢٠٠ \+ ٦٠ \+ ٣<\/text>/);
+ assert.match(published['timss4math|1-2'].visual(3),/aria-label="٦ \+ ١٠٠ \+ ٢٠٠٠ \+ ٤٠٠٠٠ \+ ٣٠٠٠٠٠٠">٣٠٠٠٠٠٠ \+ ٤٠٠٠٠ \+ ٢٠٠٠ \+ ١٠٠ \+ ٦<\/text>/);
+ const css=fs.readFileSync(path.join(root,'qabas-learn-master.css'),'utf8');
+ assert.match(css,/text-align:right!important;text-align-last:right!important;word-spacing:normal!important/);
+ assert.match(css,/\.qvl-details \.qvl-math-expression\{display:inline-flex!important;direction:rtl!important/);
 });

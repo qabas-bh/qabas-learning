@@ -1,12 +1,13 @@
 import {published,visualKey,hasVisualLesson} from './catalog.mjs';
+import {mathRuns,mathTokens,rtlSign} from './math-layout.mjs';
 export {hasVisualLesson};
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt)x.textContent=txt;return x};
 // Sentence stops next to numerals look like Arabic zero. Keep decimal separators.
 export const cleanNumberStops=text=>text.replace(/([٠-٩۰-۹0-9])\.(?=\s|$)/gu,(_,digit,offset,whole)=>digit+(whole.slice(offset+2).trim()?'؛':''));
 export const focusCopy=Object.freeze({
- 'timss4math|1-1':['٤٠٧٢٦٣','دورة الآحاد','قيمته ٧٠٠٠','٤٠٠٠٠٠ + ٧٠٠٠ + ٢٠٠ + ٦٠ + ٣','أربعمئة وسبعة آلاف ومئتان وثلاثة وستون','٨ في عشرات الألوف'],
- 'timss4math|1-2':['٣٠٤٢١٠٦','٣ في الملايين، و٠٤٢ في الألوف، و١٠٦ في الآحاد','قيمته ٤٠٠٠٠','٣٠٠٠٠٠٠ + ٤٠٠٠٠ + ٢٠٠٠ + ١٠٠ + ٦','٧٠٠٤٠٢٠'],
+ 'timss4math|1-1':['٤٠٧٢٦٣',['دورة الآحاد','دورة الألوف'],'قيمته ٧٠٠٠','٣ + ٦٠ + ٢٠٠ + ٧٠٠٠ + ٤٠٠٠٠٠','أربعمئة وسبعة آلاف ومئتان وثلاثة وستون','٨ في عشرات الألوف'],
+ 'timss4math|1-2':['٣٠٤٢١٠٦',['دورة الآحاد','دورة الألوف','دورة الملايين'],'قيمته ٤٠٠٠٠','٦ + ١٠٠ + ٢٠٠٠ + ٤٠٠٠٠ + ٣٠٠٠٠٠٠','٧٠٠٤٠٢٠'],
  'timss4math|1-3':['خمس تذاكر، وثمن الواحدة ٨ دنانير','الجمع المتكرر أو الضرب','٥ × ٨ = ٤٠','أقسم ٤٠ على ٥'],
  'timss4math|1-4':['٤٢٠٠ يقع يمين ٣٧٠٠','رقم مئات الألوف متساوٍ','عشرات الألوف ٢','٨ أكبر من ٦','٥٢٨٤٠٠ أكبر من ٥٢٦٩٠٠'],
  'timss4math|1-5':['٣٢٥٠٠ و٣٢٨٠٠ و٣١٩٠٠','٣١٩٠٠ أصغر','رقم المئات ٨ أكبر من ٥','٣٢٨٠٠، ثم ٣٢٥٠٠، ثم ٣١٩٠٠','٤٣٠٠ و٤٨٠٠ و٥٠٠٠'],
@@ -25,7 +26,7 @@ export const lessonGuide=Object.freeze({
  'اقرأ العدد الملوّن، ثم تتبّع أرقامه من اليمين إلى اليسار.',
  'ابدأ بدورة الآحاد، ثم انتقل إلى دورة الألوف وحدّد المنازل في كل دورة.',
  'ابحث عن الرقم ٧ في الجدول، واربط منزلته بقيمته.',
- 'اقرأ القيم المنزلية الملوّنة، واجمعها لتكوين العدد نفسه.',
+ 'ابدأ بالآحاد، ثم العشرات فالمئات، وتابع حتى مئات الألوف.',
  'اقرأ العدد بالكلمات، ثم قارنه بالصورة القياسية.',
  'ابحث عن الرقم ٨ في العدد الجديد، وحدّد منزلته وقيمته.'
  ],targets:[[0],[0,1],[0,1],[0],[0],[0]]},
@@ -33,7 +34,7 @@ export const lessonGuide=Object.freeze({
  'انظر إلى منزلة الملايين في أقصى اليسار، وحدّد الرقم فيها.',
  'تتبّع الدورات الثلاث بدءًا من اليمين، واقرأ كل دورة مع اسمها.',
  'حدّد موقع الرقم ٤، ثم اربط المنزلة بقيمتها.',
- 'تتبّع الحدود في الصورة التحليلية، ولاحظ المنازل الخالية.',
+ 'ابدأ بالآحاد وتابع نحو المنازل الأكبر حتى الملايين، وتجاوز القيم الصفرية.',
  'اقرأ العدد بالكلمات، ثم طابقه مع العدد القياسي الملوّن.'
  ],targets:[[0],[0,1,2],[0,1],[0],[0]]},
  'timss4math|1-3':{goal:'احسب ثمن خمس تذاكر، ثمن الواحدة ٨ دنانير، باستعمال خطوات حل المسألة الأربع',cues:[
@@ -116,15 +117,34 @@ export const lessonGuide=Object.freeze({
  'ابحث عن الجزء الذي لا يذوب، واربطه بمفهوم الذوبانية.'
  ],targets:[[0,2],[0],[0,1],[0,1],[0]]}
 });
+// Flex keeps the logical token order right-to-left. Each numeral/sign is isolated,
+// so individual multi-digit numbers and decimal digits are never reversed.
 function appendBidi(target,text){
- const pattern=/[٠-٩۰-۹0-9]+(?:[.٫٬,][٠-٩۰-۹0-9]+)*(?:\s*[+×÷−=≈<>]\s*[٠-٩۰-۹0-9]+(?:[.٫٬,][٠-٩۰-۹0-9]+)*)*/gu;
- let end=0;for(const match of text.matchAll(pattern)){if(match.index>end)target.append(text.slice(end,match.index));const b=el('bdi','qvl-number',match[0]);b.dir='ltr';target.append(b);end=match.index+match[0].length}if(end<text.length)target.append(text.slice(end))
+ let end=0;
+ for(const match of mathRuns(text)){
+  if(match.index>end)target.append(text.slice(end,match.index));
+  const value=match[0],parts=mathTokens(value);
+  if(parts.length>1){
+   const formula=el('span','qvl-math-expression');formula.dir='rtl';formula.setAttribute('role','math');formula.setAttribute('aria-label',value);
+   parts.forEach((part,i)=>{const token=el('bdi','qvl-math-token'+(i%2?' qvl-math-sign':' qvl-number'),i%2?rtlSign(part):part);token.dir='ltr';formula.append(token)});
+   target.append(formula);
+  }else{const b=el('bdi','qvl-number',value);b.dir='ltr';target.append(b)}
+  end=match.index+value.length
+ }
+ if(end<text.length)target.append(text.slice(end))
 }
 function renderText(target,text,highlight=''){
- text=cleanNumberStops(text);highlight=cleanNumberStops(highlight);target.replaceChildren();
- const at=highlight?text.indexOf(highlight):-1;
- if(at<0){appendBidi(target,text);return}
- appendBidi(target,text.slice(0,at));const mark=el('mark','qvl-emphasis');appendBidi(mark,highlight);target.append(mark);appendBidi(target,text.slice(at+highlight.length));
+ text=cleanNumberStops(text);target.replaceChildren();
+ const phrases=(Array.isArray(highlight)?highlight:[highlight]).filter(Boolean).map(cleanNumberStops);
+ const matches=phrases.map(phrase=>({phrase,at:text.indexOf(phrase)})).filter(x=>x.at>=0).sort((a,b)=>a.at-b.at);
+ let end=0;
+ for(const {phrase,at} of matches){
+  if(at<end)continue;
+  appendBidi(target,text.slice(end,at));
+  const kind=mathTokens(phrase).length>1?' qvl-emphasis-expression':phrase.trim().split(/\s+/u).length<=2?' qvl-emphasis-short':'';
+  const mark=el('mark','qvl-emphasis'+kind);appendBidi(mark,phrase);target.append(mark);end=at+phrase.length
+ }
+ appendBidi(target,text.slice(end));
 }
 // Place the mascot in a reserved lane, never across the diagram's content. The
 // pointer ends at the edge of the actual current focus (not a hard-coded screen pixel).
@@ -250,13 +270,13 @@ export function mountVisualLesson(host,path,skill){
        if(attempted)return;
        answerButtons.forEach(x=>{x.classList.remove('qvl-wrong','qvl-correct');x.removeAttribute('aria-pressed')});
        b.classList.add(i===correct?'qvl-correct':'qvl-wrong');b.setAttribute('aria-pressed','true');
-       if(i===correct){attempted=true;answerButtons.forEach(x=>x.disabled=true);feedback.textContent='أحسنت! '+cleanNumberStops(explanation)}
+       if(i===correct){attempted=true;answerButtons.forEach(x=>x.disabled=true);renderText(feedback,'أحسنت! '+explanation)}
        else feedback.textContent='جرّب مرة أخرى بعد مراجعة الخطوة.';
-     });b.dir=/^[\d٠-٩\s+×÷−=.,]+$/u.test(label)?'ltr':'auto';
+     });b.dir=mathTokens(label).length===1?'ltr':'rtl';renderText(b,label);
      answerButtons.push(b);answers.append(b);
    });
    const retry=makeButton('أعد المحاولة',()=>resetCheck());
-   check.append(el('h4','','تحقّق من فهمك'),el('p','',cleanNumberStops(prompt)),answers,feedback,retry);
+   const questionText=el('p','');renderText(questionText,prompt);check.append(el('h4','','تحقّق من فهمك'),questionText,answers,feedback,retry);
  }
  const dots=pilot.steps.map((_,i)=>{const b=makeButton(ar(i+1),()=>select(i));b.setAttribute('aria-label','الخطوة '+ar(i+1));progress.append(b);return b});
  function resetCheck(){attempted=false;answerButtons.forEach(x=>{x.disabled=false;x.classList.remove('qvl-wrong','qvl-correct');x.removeAttribute('aria-pressed')});if(feedback)feedback.textContent=''}
