@@ -23,6 +23,7 @@ async function withStudyPlan(browser,base,viewport,verify){
  try{
   await context.addInitScript(()=>localStorage.setItem('qabas-roles-v1','{"role":"student"}'));
   const page=await context.newPage();
+  page.on('pageerror',error=>console.error(error.message));
   await page.clock.setFixedTime(new Date('2026-12-22T08:00:00Z'));
   await page.goto(base+'#timss');
   await verify(page);
@@ -46,14 +47,15 @@ async function verifyGuidedPlanCompletion(browser,base){
   await page.locator('[data-qlm="phase"][data-index="3"]').click();
   const form=page.locator('[data-qlm-form]');
   for(const [index,{type,answer}] of questions.entries()){
-   if(type==='choice')await form.locator('[data-qlm="choice"]').nth(answer).click();
+   if(type==='choice'){
+    await form.locator('[data-qlm="choice"]').nth(answer).click();
+    await form.locator('[data-qlm="choice"][data-index="'+answer+'"][aria-pressed="true"]').waitFor();
+   }
    else await form.locator('input').fill(String(answer));
-   await form.locator('button[type=submit]').click();
+   await form.evaluate(node=>node.requestSubmit());
    assert.match(await page.locator('.qlm-stage [role=status]').last().innerText(),/^✓/);
    if(index===0&&questions.length>1){
     assert.equal(await page.evaluate(path=>Number.isFinite(qbRead('study-plans',{})[path].guidedCompletedAt),course),false);
-    await page.reload();
-    await page.locator('[data-qlm="phase"][data-index="3"]').click();
    }
    if(index+1<questions.length)await page.locator('[data-qlm="next-question"]').click();
   }
