@@ -35,6 +35,10 @@ z+=`<g opacity="${op('mito')}" class="${cls('mito')}">`;for(let [x,y,r] of [[385
 if(chosen){z+=`<rect x="135" y="292" width="300" height="33" rx="13" fill="#f3e5bf"/><text x="285" y="314" text-anchor="middle" class="svglabel" font-weight="bold">${partNames[chosen]}</text>`;}else z+=`<text x="285" y="315" text-anchor="middle" class="svglabel" style="font-size:12px">رسم توضيحي مبسّط، غير مقيَّس</text>`;return z+'</svg>'}
 
 export const pilots=Object.freeze({
- "timss4math|7-7":{steps:math,visual:mathSvg,mascot:"explain.webp"},
+ "timss4math|7-7":{steps:math,visual:mathSvg,mascot:"explain.webp",question:{
+  prompt:'أي عملية تتحقّق من ناتج قسمة ٩٣٦ على ٣؟',
+  choices:['٣١٢ × ٣','٣١٢ + ٣','٩٣٦ × ٣'],correct:0,
+  explanation:'نضرب ناتج القسمة ٣١٢ في المقسوم عليه ٣، فنحصل على ٩٣٦، والباقي صفر.'
+ }},
  "timss4science|1-1":{steps:science,visual:cellSvg,mascot:"experiment.webp"}
 });

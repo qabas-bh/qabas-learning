@@ -18,11 +18,110 @@ const server=http.createServer((req,res)=>{
 });
 
 const course='timss4math', lesson='2-2';
+async function withStudyPlan(browser,base,viewport,verify){
+ const context=await browser.newContext({viewport,serviceWorkers:'block'});
+ try{
+  await context.addInitScript(()=>localStorage.setItem('qabas-roles-v1','{"role":"student"}'));
+  const page=await context.newPage();
+  page.on('pageerror',error=>console.error(error.message));
+  await page.clock.setFixedTime(new Date('2026-12-22T08:00:00Z'));
+  await page.goto(base+'#timss');
+  await verify(page);
+ }finally{await context.close();}
+}
+async function verifyGuidedPlanCompletion(browser,base){
+ await withStudyPlan(browser,base,{width:390,height:844},async page=>{
+  await page.evaluate(path=>{
+   const started=Date.now()-qbDay;
+   qbWrite('study-plans',{selected:path,[path]:{path,started,target:'2026-12-26',minutes:10}});
+   QabasRoles.storage.setItem(storageKey,JSON.stringify([{id:path,kind:'skills',mode:'simulation',date:started+1000,
+    score:1,total:3,assessed:[0],missed:[0],skillResults:[]}]));
+  },course);
+  await page.reload();
+  await page.getByRole('button',{name:'ابدأ التدريب الموجّه',exact:true}).click();
+  const skill=new URLSearchParams(page.url().split('~')[1]).get('learn');
+  const questions=await page.evaluate(async ({course,skill})=>{
+   const response=await fetch('./lesson-summaries/'+course+'/'+skill+'.json');
+   return (await response.json()).practice;
+  },{course,skill});
+  await page.locator('[data-qlm="phase"][data-index="3"]').click();
+  const form=page.locator('[data-qlm-form]');
+  for(const [index,{type,answer}] of questions.entries()){
+   if(type==='choice'){
+    await form.locator('[data-qlm="choice"]').nth(answer).click();
+    await form.locator('[data-qlm="choice"][data-index="'+answer+'"][aria-pressed="true"]').waitFor();
+   }
+   else await form.locator('input').fill(String(answer));
+   await form.evaluate(node=>node.requestSubmit());
+   assert.match(await page.locator('.qlm-stage [role=status]').last().innerText(),/^✓/);
+   if(index===0&&questions.length>1){
+    assert.equal(await page.evaluate(path=>Number.isFinite(qbRead('study-plans',{})[path].guidedCompletedAt),course),false);
+   }
+   if(index+1<questions.length)await page.locator('[data-qlm="next-question"]').click();
+  }
+  assert.equal(await page.evaluate(path=>qbMasteryRows(path).length,course),0);
+  await page.goto(base+'#timss');
+  await page.getByText('المراحل القادمة والسجل',{exact:true}).click();
+  assert.match(await page.getByRole('listitem').filter({hasText:'التدريب الموجّه'}).innerText(),/مكتملة/);
+  await page.getByText('تعديل الخطة',{exact:true}).click();
+  await page.locator('.q-study-plan [name=minutes]').selectOption('15');
+  await page.getByRole('button',{name:'حفظ الخطة'}).click();
+  await page.reload();
+  await page.waitForFunction(()=>document.querySelector('[data-plan-completed]')?.textContent.includes('٢ من ٥'));
+ });
+ console.log('Guided practice completion survives reload and plan edits without adding assessment evidence');
+}
+async function verifyEarlierPlanReviewPersists(browser,base){
+ await withStudyPlan(browser,base,{width:1366,height:900},async page=>{
+  await page.evaluate(path=>{
+   const now=Date.now();
+   qbWrite('study-plans',{selected:path,[path]:{path,started:now-6*qbDay,target:'2026-12-26',minutes:10}});
+   const q=qbQuestion(path,'m4-2-2-estimate-review-1');
+   qbRecord(path,q,(q.answer+1)%q.options.length,'skills',now-4*qbDay);
+  },course);
+  const mistakeRoute=base+'#qb-mistakes-'+course+'~skill='+lesson;
+  await page.goto(mistakeRoute);
+  const card=page.locator('[data-review-skill="'+lesson+'"]');
+  await card.locator('[data-source]').click();
+  const marked=await page.evaluate(()=>({choice:qbStudy.q.answer,number:qbStudy.q.answerRule?.[1],id:qbStudy.q.id}));
+  const exercise=page.locator('#qbStudy');
+  if(Number.isInteger(marked.choice))await exercise.locator('.qb-choice-card').nth(marked.choice).click();
+  else await exercise.locator('.math4-answer input').fill(String(marked.number));
+  await exercise.locator('#qbSubmitStudy').click();
+  assert.equal(await page.evaluate(({path,id})=>qbReviewRows(path)[0].correctIds.includes(id),{path:course,id:marked.id}),true);
+  assert.equal(await page.evaluate(path=>qbRead('study-plans',{})[path].reviewCompletedAt===Date.now(),course),true);
+  await page.goto(base+'#timss');
+  const count=page.locator('[data-plan-completed]');
+  assert.match(await count.innerText(),/١ من ٥/);
+  // Simulate a plan saved before the completion date was stored separately.
+  await page.evaluate(path=>{
+   const plans=qbRead('study-plans',{});
+   delete plans[path].reviewCompletedAt;
+   qbWrite('study-plans',plans);
+  },course);
+  await page.clock.setFixedTime(new Date('2026-12-22T09:00:00Z'));
+  await page.goto(mistakeRoute);
+  await card.locator('[data-equivalent]').click();
+  const next=await page.evaluate(()=>({choice:qbStudy.q.answer,count:qbStudy.q.options?.length,number:qbStudy.q.answerRule?.[1]}));
+  if(Number.isInteger(next.choice))await exercise.locator('.qb-choice-card').nth((next.choice+1)%next.count).click();
+  else await exercise.locator('.math4-answer input').fill(String(Number(next.number)+1));
+  await exercise.locator('#qbSubmitStudy').click();
+  assert.deepEqual(await page.evaluate(path=>qbReviewRows(path)[0].correctIds,course),[]);
+  await page.goto(base+'#timss');
+  await page.reload();
+  await page.getByText('المراحل القادمة والسجل',{exact:true}).click();
+  assert.match(await page.getByRole('listitem').filter({hasText:'مراجعة الأخطاء والمهارات السابقة'}).innerText(),/مكتملة/);
+ });
+ console.log('Earlier review remains complete after a new mistake starts a new review cycle');
+}
 async function run(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const base='http://127.0.0.1:'+server.address().port+scope;
  const browser=await chromium.launch({executablePath:process.env.QABAS_CHROME||undefined});
  try{
+ await verifyGuidedPlanCompletion(browser,base);
+ await verifyEarlierPlanReviewPersists(browser,base);
+ if(process.env.QABAS_PLAN_REGRESSIONS_ONLY)return;
  for(const [width,height,theme] of [[390,844,'light'],[768,1024,'dark'],[1366,900,'light']]){
   const context=await browser.newContext({viewport:{width,height},colorScheme:theme,serviceWorkers:'block',
     hasTouch:width<1000,reducedMotion:width===768?'reduce':'no-preference'});
@@ -124,10 +223,13 @@ async function run(){
     const original=challengeState.questions[0];
     submitElectronicExam(challengeState,[wrong,undefined]);
     const saved=qbStoredEvidence(course);
-    return {items:saved.map(q=>q.item),source:original.id,wrong:saved[0]?.correct===false,attempts:readAttempts().length};
+    const answered=saved.filter(q=>!q.empty);
+    return {items:answered.map(q=>q.item),source:original.id,wrong:answered[0]?.correct===false,
+      omissions:saved.filter(q=>q.empty).length,attempts:readAttempts().length};
   },{course,wrong:prepared});
   assert.deepEqual(history.items,[history.source]);
   assert(history.wrong&&history.attempts===1);
+  assert.equal(history.omissions,1);
   await page.getByRole('heading',{name:'خطوتي القادمة'}).waitFor();
   assert.match(await page.locator('[data-next-activity]').innerText(),/تقدير المجموع والفرق/);
   if(shots)await page.locator('[data-next-activity]').screenshot({path:path.join(shots,'next-'+width+'.png')});
@@ -180,6 +282,12 @@ async function run(){
   await lab.locator('[data-verify] input').nth(1).check();
   await lab.locator('[data-verify] button').click();
   await lab.locator('[data-panel="4"]').waitFor();
+  await lab.locator('[data-retry-start]').click();
+  await lab.locator('[data-retry] input').first().check();
+  await lab.locator('[data-retry] button').click();
+  assert.match(await lab.locator('[data-lab-next] button').getAttribute('data-role-route'),/learn=1-1&phase=practice/);
+  await lab.locator('[data-lab-next] button').click();
+  await page.waitForURL(/learn=1-1&phase=practice/);
   await page.goto(base+'#qb-mistakes-timss4math');
   const labMistake=page.locator('[data-review-skill="1-1"]');
   await labMistake.waitFor();

@@ -246,6 +246,7 @@ function showExperiment(container,lab,adapter) {
       <section data-panel="4" class="q-lab-learn" hidden>
         <h4 class="q-lab-section-title">${labGlyph('light')} ماذا تعلّمت؟</h4>
         <div class="qv3-feedback"><span data-lab-result-art></span><p data-learning-result role="status"></p></div>
+        <div data-lab-next hidden>${adapter.nextActivity?.(lab)||''}</div>
         <div class="q-lab-explanation">
           <p><strong>ماذا لاحظنا؟</strong> ${observed}</p>
           <p><strong>لماذا؟</strong> ${reason}</p>
@@ -666,6 +667,7 @@ function showExperiment(container,lab,adapter) {
       durationMs:Math.round(performance.now()-started),comparisons:observations.size,checks,correct,firstCorrect,
       report:reportData()});
     QabasActionDialog.notify(find('[data-save]'),saved?'حُفظ إنجاز المختبر على هذا الجهاز.':'تعذّر حفظ إنجاز المختبر على هذا الجهاز.',saved?'positive':'danger');
+    find('[data-lab-next]').hidden=!(correct||checks>1)||!find('[data-lab-next]').children.length;
     refreshReport();
   }
 
@@ -805,6 +807,7 @@ function showExperiment(container,lab,adapter) {
     workedExample?.removeAttribute('open');
     find('.q-lab-explanation').hidden=false;
     retryStart.hidden=true;
+    find('[data-lab-next]').hidden=true;
     for(const control of container.querySelectorAll('[data-verify] input,[data-verify] button,[data-retry] input,[data-retry] button')) control.disabled=false;
     for(const selector of ['[data-log]','[data-learning-result]','[data-save]']) find(selector).textContent='';
     find('#lab-conclusion').value='';

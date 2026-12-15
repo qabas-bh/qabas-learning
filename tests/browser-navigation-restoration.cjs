@@ -151,12 +151,29 @@ async function keepNewFocus(page,base){
   await page.goto(base+'#learning-hub');
   const routes=page.locator('#detailView .qabas-route-cards');
   await routes.locator('a[href="#training"]').press('Enter');
-  await page.waitForURL('**/#training');
-  await page.evaluate(()=>Object.defineProperty(document.fonts,'ready',{configurable:true,value:new Promise(()=>{})}));
-  await page.goBack();
-  await page.waitForFunction(()=>QabasNavigation.restoring);
+  // The URL changes before the app registers the new entry.
+  await page.waitForFunction(()=>history.state?.qabasNavigation?.route==='#training'&&!QabasNavigation.restoring);
+  const focusedDuringRestore=await page.evaluate(()=>new Promise(resolve=>{
+    Object.defineProperty(document.fonts,'ready',{configurable:true,value:new Promise(()=>{})});
+    const deadline=performance.now()+3000;
+    const focusWhenRestoring=()=>{
+      if(location.hash==='#learning-hub'&&QabasNavigation.restoring){
+        const next=document.querySelector('#detailView .qabas-route-cards a[href="#simulation"]');
+        if(next){
+          next.focus();
+          resolve(document.activeElement===next);
+          return;
+        }
+      }
+      if(performance.now()>=deadline){resolve(false);return;}
+      requestAnimationFrame(focusWhenRestoring);
+    };
+    // Start the observation before going back, so a fast restore cannot finish before the test focuses.
+    requestAnimationFrame(focusWhenRestoring);
+    history.back();
+  }));
+  assert.equal(focusedDuringRestore,true,'focus must move while the previous page is still restoring');
   const next=routes.locator('a[href="#simulation"]');
-  await next.focus();
   await page.waitForFunction(()=>!QabasNavigation.restoring);
   assert(await next.evaluate(node=>node===document.activeElement));
   await page.evaluate(()=>{delete document.fonts.ready;});
@@ -197,18 +214,22 @@ async function main(){
     await page.evaluate(()=>navigator.serviceWorker.ready);
     if(!await page.evaluate(()=>Boolean(navigator.serviceWorker.controller))) await page.reload();
     await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    // Close the origin so loading the app cannot silently fall back to the network.
+    const stopped=new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
+    server.closeAllConnections();
+    await stopped;
     await context.setOffline(true);
     // Fetch the current shell through the service worker so this test cannot pass on a retained DOM alone.
-    await page.goto(base+'?source=app#timss4math');
+    const shell=await page.goto(base+'?source=app#timss4math');
+    assert.ok(shell?.ok()&&shell.fromServiceWorker(),'the offline shell must load from the service worker');
     await expectScroll(page,0);
-    assert.ok(await page.evaluate(()=>('QabasNavigation' in window)&&!navigator.onLine));
     await routeCards(page,base,'student');
     await labs(page,base);
     await context.close();
     console.log('offline app shell 760x450 passed');
   }finally{
     await browser.close();
-    server.close();
+    if(server.listening)server.close();
   }
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

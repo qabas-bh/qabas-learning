@@ -35,6 +35,9 @@ async function main(){
       const shell=page.locator('#qbClassReports');
       if(!(await shell.locator('[data-panel=interventions]').evaluate(el=>el.getAttribute('aria-pressed')==='true')))
         await shell.locator('[data-panel=interventions]').click();
+      const priorities=shell.locator('details[open]').filter({has:page.locator('summary').getByText('أولويات التدخل والأدلة',{exact:true})});
+      await priorities.waitFor();
+      assert.match(await priorities.innerText(),/مهارات|أدلة|مراجعة/);
       await shell.getByText('خطّط لتدخّل تعليمي',{exact:true}).click();
       const form=shell.locator('[data-cr-plan]');
       await form.locator('[name=skills]').selectOption(skills);
@@ -44,7 +47,7 @@ async function main(){
       await form.locator('[name=follow]').fill('2026-09-29');
       await form.locator('[name=activity]').fill('تدريب موجّه تجريبي');
       await form.getByRole('button',{name:'حفظ خطة التدخّل'}).click();
-      await shell.getByText('حُفظت خطة التدخّل.',{exact:true}).waitFor();
+      await page.waitForFunction(()=>document.querySelector('#qbClassReports [data-cr-message]')?.textContent==='حُفظت خطة التدخّل.');
       await shell.getByText('تدريب موجّه تجريبي',{exact:true}).first().click();
       await shell.getByText('تفاصيل القياسات ونتائج المتابعة',{exact:true}).click();
       const report=shell.getByRole('table').filter({hasText:'المتابعة المؤجّلة'});

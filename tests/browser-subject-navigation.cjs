@@ -88,6 +88,9 @@ async function main(){
                 const link=landing.locator('a[href="#'+href+'"],[data-role-route="'+href+'"]');
                 if(!(await link.isVisible())) await landing.locator('.qpath-board details summary').click();
                 await link.click();
+                if(href.startsWith('progress~subject-')){
+                  await page.locator('#detailView').getByRole('tab',{name:'تقاريري',exact:true}).click();
+                }
                 await page.locator('#detailView '+marker).first().waitFor();
                 await page.goBack();
                 await landing.waitFor();

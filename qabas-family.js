@@ -75,7 +75,7 @@
       const matched=(byDate.get(row.date)||[]).filter(entry=>entry.origin===kind||entry.origin===row.mode||
         row.mode==='simulation'&&entry.origin==='short');
       matched.forEach(entry=>consumed.add(entry));
-      const results=scoreRows(matched.map(fromEvidence));
+      const results=scoreRows(matched.filter(entry=>!entry.empty).map(fromEvidence));
       for (const skill of row.skillResults||[]) {
         if (!results.some(item=>item.key===skill.key)&&skill.max>0) {
           results.push({key:skill.key,label:skill.label,identity:skill.key,score:skill.points,total:skill.max,date:row.date});

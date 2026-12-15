@@ -158,4 +158,10 @@
   .qv4-review-next { display:flex; justify-content:flex-end; }
   [data-review-session-done]:empty { display:none; }
   [data-review-position] { color:var(--q-ui-muted); }
+  .q-mastery-steps .q-lab-card[aria-current="step"] {
+    border-color: var(--q-ui-focus, currentColor);
+  }
+  .q-mastery-map.qb-older .q-mastery-label small:first-of-type {
+    display: none;
+  }
 }
