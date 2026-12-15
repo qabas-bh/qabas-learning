@@ -1,5 +1,6 @@
 // Science pilot: original explanatory schematics based on the platform's
-// approved student-book summaries, not literal microscope views or textbook art.
+// approved student-book summaries. Kingdom cards use licensed genuine photos;
+// particle and cell diagrams remain labelled explanatory models.
 const C={ink:'#153f45',gold:'#b38a43',cream:'#fff8e7',line:'#a5b5ae',water:'#b9e3ee',blue:'#6cacc3',positive:'#d69c45',negative:'#9a79be',green:'#79af85',purple:'#a487c0',orange:'#df9d70'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f=(on,body,cls='')=>`<g data-qvl-focus="${on?'active':'context'}"${cls?' class="'+cls+'"':''}>${body}</g>`;
@@ -66,34 +67,32 @@ const cells=[
  step('مستويات التنظيم','خلايا متشابهة تتعاون لتكوّن نسيجًا، وأنسجة تكوّن عضوًا، وأعضاء تعمل معًا في جهاز.','مثال: خلية عضلية، نسيج عضلي، قلب، جهاز الدوران.','تتبّع المثال من اليمين إلى اليسار، بدءًا بالخلية وانتهاءً بالجهاز.',['نسيجًا','عضوًا','جهاز'],[0,1,2,3],organization)
 ];
 
-// KINGDOMS — distinct example forms and the feature used for classification.
+// KINGDOMS — genuine, independently licensed photographs and micrographs.
 const kingdomNames=['البكتيريا','البكتيريا البدائية','الطلائعيات','الفطريات','النباتات','الحيوانات'];
-function kingdomIcon(i,x,y){
- if(i<2)return `<g transform="translate(${x} ${y}) rotate(${i===0?-16:18})">${rect(-35,-15,70,30,i===0?'#b9d6c3':'#d7c0e3','#6a8175',15,2)}${path('M-20 0Q-10 -10 0 0T20 0','#56736c','none',2)}${i===1?path('M-32 -12L-43 -25M30 12L42 23','#8c6fa1','none',2):''}</g>`;
- if(i===2)return ell(x,y,33,24,'#cde4ed','#4d8ca0')+circle(x+6,y-1,10,C.purple,'#6b4f93')+path(`M${x-30} ${y+4}q-18 9 -25 -4`,'#4d8ca0','none',2);
- if(i===3)return path(`M${x-35} ${y+2}Q${x} ${y-50} ${x+35} ${y+2}Z`,'#99634c','#c78a6d',2)+rect(x-8,y+1,16,31,'#f3e0b3','#b38a43',4);
- if(i===4)return path(`M${x} ${y+32}V${y-27}M${x} ${y+2}Q${x-30} ${y-32} ${x-41} ${y-12}Q${x-23} ${y+18} ${x} ${y+2}M${x} ${y-6}Q${x+31} ${y-39} ${x+39} ${y-17}Q${x+24} ${y+12} ${x} ${y-6}`,'#397b4e','#83b46f',3);
- return ell(x,y+7,30,17,'#e5ad73','#a66d3b')+circle(x+25,y-10,12,'#e5ad73','#a66d3b')+circle(x+29,y-12,2,C.ink)+path(`M${x-12} ${y+20}v13M${x+12} ${y+20}v13M${x-28} ${y+2}q-19 -12 -16 -19`,'#a66d3b','none',3);
-}
+const kingdomExamples=['الإشريكية القولونية','مولِّدة للميثان','الأميبا','عيش الغراب','دوّار الشمس','الأرنب'];
+const kingdomPhotos=['bacteria','archaea','protist','fungi','plant','animal'];
+const photoCredits=new URL('./science-photo-credits.html',import.meta.url).href;
 function kingdomScene(stage){
  const active=[[0,1,2,3,4,5],[4,5],[3],[0,1,2],[]][stage];
- const traits=stage===1?{4:['كثير منها يصنع غذاءه','باستعمال الضوء'],5:['يحصل على غذائه من غيره']}:stage===2?{3:['غذاؤه من مواد في بيئته']}:stage===3?{0:['بلا نواة','محاطة بغشاء'],1:['بلا نواة','محاطة بغشاء'],2:['نواة محاطة بغشاء']}:null;
- let g='';const h=stage===0?120:131;
+ const traits=stage===1?{4:'يصنع غذاءه بالضوء',5:'غذاؤه من مخلوقات أخرى'}:stage===2?{3:'غذاؤه من مواد في بيئته'}:stage===3?{0:'بلا نواة محاطة بغشاء',1:'بلا نواة محاطة بغشاء',2:'نواة محاطة بغشاء'}:{};
+ let g='';const h=156;
  kingdomNames.forEach((name,i)=>{
-  const x=11+(2-i%3)*195,y=12+Math.floor(i/3)*(h+8),hot=active.includes(i),trait=traits?.[i]||[];
-  const box=rect(x,y,188,h,hot&&stage!==0?C.cream:'#f6f8f5',hot?C.gold:C.line,9);
-  const icon=kingdomIcon(i,x+94,y+(trait.length?37:48));
-  g+=f(hot,box+icon+text(x+94,y+(trait.length?81:97),name,i===1?17:19,true)+trait.map((v,j)=>text(x+94,y+103+j*16,v,13,true)).join(''));
+  const x=11+(2-i%3)*195,y=8+Math.floor(i/3)*164,hot=active.includes(i),trait=traits[i]||'';
+  const box=rect(x,y,188,h,hot?C.cream:'#f6f8f5',hot?C.gold:C.line,9);
+  const url=new URL('./science-photos/'+kingdomPhotos[i]+'.webp',import.meta.url).href;
+  const photo=`<image class="qvl-kingdom-photo" data-kingdom-photo="${kingdomPhotos[i]}" x="${x+8}" y="${y+7}" width="172" height="99" preserveAspectRatio="xMidYMid meet" href="${esc(url)}"><title>${esc(kingdomExamples[i])}</title></image>`;
+  g+=f(hot,box+photo+text(x+94,y+117,name,i===1?17:20,true)+text(x+94,y+135,kingdomExamples[i],14,false)+text(x+94,y+149,trait,12.5,true));
  });
- if(stage===4)g+=f(true,banner('عدد الخلايا • النواة • طريقة التغذّي',294));
- if(stage===0)g+=f(false,text(300,282,'ست ممالك وفق تصنيف الكتاب',19,true));
- return svg('ممالك المخلوقات الحية — أمثلة تخطيطية وصفات للتصنيف',g+(stage===4?note('نماذج للأمثلة وليست صورًا مجهرية',337):note('نماذج للأمثلة وليست صورًا مجهرية',stage===0?307:301)),stage===4?350:stage===0?320:312);
+ if(stage===4)g+=f(true,banner('عدد الخلايا • النواة • طريقة التغذّي',332));
+ else g+=f(false,text(300,348,'صور حقيقية — ليست على مقياس واحد',15,true));
+ g+=`<a href="${esc(photoCredits)}" target="_blank" rel="noopener noreferrer" aria-label="مصادر الصور وتراخيصها"><text x="300" y="380" text-anchor="middle" font-size="13" fill="#23776e" text-decoration="underline">مصادر الصور وتراخيصها</text></a>`;
+ return svg('ممالك المخلوقات الحية — صور حقيقية وأمثلة وصفات للتصنيف',g,392);
 }
 const kingdoms=[
- step('ست ممالك','يصنّف الكتاب المخلوقات الحية في ست ممالك بحسب صفاتها.','المملكة مجموعة كبيرة من المخلوقات تشترك في صفات أساسية.','اقرأ أسماء الممالك الست، ثم فكّر في الصفات التي نستخدمها للتصنيف.','ست ممالك',[0,1,2,3,4,5],()=>kingdomScene(0)),
+ step('ست ممالك','يصنّف الكتاب المخلوقات الحية في ست ممالك بحسب صفاتها.','المملكة مجموعة كبيرة من المخلوقات تشترك في صفات أساسية.','لاحظ الصور الحقيقية، واقرأ اسم كل مملكة والمثال عليها.','ست ممالك',[0,1,2,3,4,5],()=>kingdomScene(0)),
  step('النباتات والحيوانات','يصنع كثير من النباتات غذاءه باستعمال الضوء. أمّا الحيوانات فتحصل على غذائها من مخلوقات أخرى.','طريقة الحصول على الغذاء إحدى صفات التصنيف.','قارن طريقة الحصول على الغذاء في البطاقتين الملوّنتين.',['باستعمال الضوء','غذائها من مخلوقات أخرى'],[0,1],()=>kingdomScene(1)),
  step('الفطريات','المشروم فطر، ويحصل على غذائه من مواد في بيئته.','لا يصنع المشروم غذاءه كما يفعل النبات الأخضر.','لاحظ المشروم وحدّد الصفة التي تميّزه عن النبات الأخضر.','يحصل على غذائه من مواد في بيئته',[0],()=>kingdomScene(2)),
- step('مخلوقات مجهرية','البكتيريا والبكتيريا البدائية بلا نواة محاطة بغشاء، بخلاف الطلائعيات.','قد تكون المخلوقات في ممالك مختلفة وحيدة الخلية.','قارن النماذج الثلاثة، ولاحظ وجود نواة محاطة بغشاء في نموذج الطلائعيات.',['بلا نواة محاطة بغشاء','الطلائعيات'],[0,1,2],()=>kingdomScene(3)),
+ step('مخلوقات مجهرية','البكتيريا والبكتيريا البدائية بلا نواة محاطة بغشاء، بخلاف الطلائعيات.','قد تكون المخلوقات في ممالك مختلفة وحيدة الخلية، ولا يكفي شكل الصورة وحده للتصنيف.','قارن الصور المجهرية الثلاث وصفاتها المكتوبة؛ في الأميبا نواة محاطة بغشاء.',['بلا نواة محاطة بغشاء','الطلائعيات'],[0,1,2],()=>kingdomScene(3)),
  step('نقارن عدة صفات','لا تكفي صفة واحدة لتصنيف جميع المخلوقات.','قد يشترك مخلوقان في عدد الخلايا ويختلفان في صفات أخرى.','حدّد ثلاث صفات يمكن أن تساعدك في التصنيف.','لا تكفي صفة واحدة',[0],()=>kingdomScene(4))
 ];
 
@@ -146,13 +145,27 @@ function saturation(){
   +f(false,text(447,313,'لا توجد كمية زائدة',15))+note('نموذج جسيمي مبسّط',347),360);
 }
 function stirring(){
- const model=(x,stir)=>{const cu=cup(x,58,200,180)+waterDots(x+14,96,172,116)+Array.from({length:8},(_,i)=>circle(x+27+i%4*46,118+Math.floor(i/4)*61,5,'#d7a85a','#b48f50')).join('');
- return cu+(stir?path(`M${x+150} 43L${x+98} 166`,'#9b876c','none',6)+path(`M${x+65} 163q33 15 67 -3`,'#a17c37','none',2.5):'')};
- return svg('التحريك ومعدل الذوبان: المقدار النهائي نفسه، الزمن مختلف',
+ // A qualitative time comparison, not a measured experiment. Equal particles,
+ // temperatures and volumes; stirring changes distribution rate, not final amount.
+ const model=(x,stir)=>{
+  const time=stir?2400:5600;
+  const sugars=Array.from({length:8},(_,i)=>{
+   const fx=x+27+i%4*46,fy=118+Math.floor(i/4)*61;
+   const startX=x+67+i%4*21,startY=217+Math.floor(i/4)*10;
+   const fill=circle(fx,fy,5,'#d7a85a','#b48f50');
+   return `<g class="qvl-stir-sugar" data-cup="${stir?'stirred':'still'}" style="--from-x:${startX-fx}px;--from-y:${startY-fy}px;--duration:${time}ms;--delay:${i*65}ms">${fill}</g>`;
+  }).join('');
+  const waves=stir?`<g class="qvl-stir-flow">${path(`M${x+27} 112q24 -16 49 -2t52 0t45 -2`,'#62aabf','none',2.4)}${path(`M${x+34} 168q56 27 122 -4`,'#62aabf','none',2.4)}${arrow(x+148,168,x+163,163)}</g>`:'';
+  const spoon=stir?`<g transform="translate(${x+100} 165)"><g class="qvl-stir-spoon">${path('M34 -109L2 -11','#7e8e91','none',6)}${path('M34 -109L2 -11','#c7d0d1','none',2)}${ell(0,0,9,15,'#a7b5b8','#74888e',1.7)}</g></g>`:'';
+  const done=`<g class="qvl-stir-done" style="--finish:${time+500}ms">${text(x+100,253,'اكتمل الذوبان',14,true,'#23776e')}${path(`M${x+39} 253l4 4 8 -9`,'#23776e','none',2.6)}</g>`;
+  return cup(x,58,200,180)+waterDots(x+14,96,172,116)+sugars+waves+spoon+done;
+ };
+ return svg('التحريك ومعدل الذوبان: تنتشر جسيمات السكر بسرعة أكبر مع التحريك، ويذوب في النهاية المقدار نفسه في الكوبين',
   f(false,text(300,21,'مقدار السكر والماء ودرجة الحرارة متماثلة',18,true))
   +card(315,39,270,256,true,'مع التحريك: زمن أقل',model(350,true))
   +card(15,39,270,256,true,'دون تحريك: زمن أطول',model(50,false))
-  +f(false,text(300,320,'ذاب المقدار نفسه في الكوبين',18,true))+note('الرسوم تمثيل مبسّط، ولا تعبّر عن قياس فعلي',345),360);
+  +f(false,`<g class="qvl-stir-done" style="--finish:6100ms">${text(300,320,'ذاب المقدار نفسه في الكوبين',18,true)}</g>`)
+  +note('محاكاة توضيحية للسرعة النسبية، لا قياس زمني فعلي',345),360);
 }
 const mixtures=[
  step('نوعا المخاليط','تتوزّع مكوّنات المخلوط المتجانس بانتظام، بخلاف المخلوط غير المتجانس.','ماء الملح الذائب متجانس، بينما الماء والرمل المستقر غير متجانس.','قارن ما تراه في الكوبين، وحدّد أين تتوزّع المكوّنات بانتظام.',['المخلوط المتجانس','المخلوط غير المتجانس'],[0,1],mixtureTypes),
@@ -161,7 +174,7 @@ const mixtures=[
  step('كيف يذوب الملح؟','تجذب أطراف جزيئات الماء القطبية أيونات الملح، فتنفصل الأيونات وتنتشر في الماء.','المذاب لم يختفِ؛ بل انتشرت أيوناته في المذيب.','راقب حركة الأيونات عند انفصالها من البلورة وانتشارها.','فتنفصل الأيونات وتنتشر في الماء',[0,1],()=>dissolution(1)),
  step('محلول متجانس','توزّع الأيونات بانتظام يفسّر تجانس المحلول.','لا يلزم أن نرى المذاب بالعين حتى يكون موجودًا في المخلوط.','قارن مواضع الأيونات الآن بمواضعها قبل الذوبان.','توزّع الأيونات بانتظام',['0:0','0:7',1],()=>dissolution(2)),
  step('الذوبانية والتشبّع','الذوبانية أقصى كمية من المذاب تذوب في مقدار معيّن من المذيب عند درجة حرارة محددة.','إذا بلغ المحلول حد الذوبانية فهو مشبع؛ وقد يبقى المذاب الزائد دون ذوبان.','قارن الكوبين عند المقدار نفسه من الماء والحرارة، ولاحظ الملح الزائد في القاع.','أقصى كمية من المذاب تذوب',[0],saturation),
- step('التحريك ومعدل الذوبان','التحريك قد يزيد معدل الذوبان، لكنه لا يزيد الذوبانية بالضرورة.','لقِياس الذوبانية نختبر أقصى كمية تذوب عند درجة حرارة معينة، لا الزمن فقط.','قارن الزمن اللازم لذوبان المقدار نفسه من السكر في الكوبين.',['معدل الذوبان','الذوبانية'],[0,1],stirring)
+ step('التحريك ومعدل الذوبان','التحريك قد يزيد معدل الذوبان، لكنه لا يزيد الذوبانية بالضرورة.','لقِياس الذوبانية نختبر أقصى كمية تذوب عند درجة حرارة معينة، لا الزمن فقط.','راقب الملعقة وحركة الجسيمات؛ أيّ الكوبين يكتمل فيه الذوبان أولًا؟',['معدل الذوبان','الذوبانية'],[0,1],stirring)
 ];
 
 const science={
