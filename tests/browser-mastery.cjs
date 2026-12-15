@@ -339,8 +339,8 @@ async function verifyEstimationJourney(open,go) {
     await plan.getByText('المراحل القادمة والسجل',{exact:true}).click();
     assert.match(await plan.locator('ol').innerText(),/التشخيص وتحديد الاحتياجات · مكتملة/);
     await go(page,'qb-lessons-timss4math~learn=7-7');
-    await page.locator('.qvl-details summary').click();
-    const pilot=page.locator('.qvl-details');
+    await page.getByRole('button',{name:'شاهد وتعلّم',exact:true}).click();
+    const pilot=page.locator('.qvl-focus-dialog[open]');
     await pilot.getByRole('button',{name:'الخطوة ١٠',exact:true}).click();
     await pilot.getByRole('button',{name:'٣١٢ × ٣',exact:true}).click();
     assert.match(await pilot.getByText(/صحيح\. نضرب/).innerText(),/٩٣٦/);

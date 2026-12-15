@@ -1,4 +1,4 @@
-const version='2026-12-15-visual-focus-v10-readable';
+const version='2026-12-15-silent-lesson-cleanup';
 const cleanQuestionCrops=[
   './assets/assessment-questions/timss4math-source-ch1-19-graph.webp',
   './assets/assessment-questions/timss4math-source-memo2-measure-8-graph.webp',
@@ -236,6 +236,7 @@ self.addEventListener('activate',event=>{
       }
       await caches.delete(key);
     }
+    await caches.delete('qabas-visual-audio-v1');
     await self.clients.claim();
   })());
 });
