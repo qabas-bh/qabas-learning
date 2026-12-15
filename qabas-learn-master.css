@@ -393,47 +393,60 @@ html:has(.qvl-focus-dialog[open]),body:has(.qvl-focus-dialog[open]){overflow:hid
 .qvl-focus-header .qvl-focus-exit{flex:none;min-height:44px;max-width:44%;white-space:normal;font-size:.88rem;padding:.4rem .65rem}
 .qvl-focus-exit::before{content:"×";font:700 1.35em/1 system-ui,sans-serif;margin-inline-end:.35em}
 .qvl-focus-holder{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow:hidden}
-.qvl-focus-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(.5rem,1.1vw,1rem);scroll-padding:.6rem;container-type:size;container-name:qvl-focus-space}
-.qvl-focus-scroll>.qvl-stage,.qvl-focus-scroll>.qvl-check{max-width:110rem;margin:0 auto}
-.qvl-focus-scroll>.qvl-check:not([hidden]){margin-block-start:1rem;margin-block-end:.7rem}
-.qvl-focus-scroll>.qvl-stage{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:clamp(.6rem,1.2vw,1.1rem)}
-.qvl-focus-dialog .qvl-goal{padding:.45rem .7rem}
-/* The control itself displays the playback state; omit its duplicate caption. */
+/* Keep the viewport stable: the stage and the end-of-lesson question occupy
+   the same space, and only the step strip may scroll horizontally. */
+.qvl-focus-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;padding:clamp(.4rem,.85vw,.85rem)}
+.qvl-focus-scroll>.qvl-stage,.qvl-focus-scroll>.qvl-check{max-width:110rem;margin:0 auto;min-width:0}
+.qvl-focus-scroll>.qvl-check:not([hidden]){width:min(100%,56rem);margin-block:auto}
+.qvl-focus-scroll>.qvl-stage{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(.45rem,1vw,.9rem)}
+.qvl-focus-dialog .qvl-goal{padding:.35rem .65rem;gap:.25rem .65rem;align-items:center}
 .qvl-focus-dialog .qvl-goal .qvl-status{display:none}
-.qvl-focus-dialog .qvl-copy{gap:.65rem;font-size:clamp(1rem,1.55vw,1.25rem)}
-.qvl-focus-dialog .qvl-copy h4{font-size:clamp(1.1rem,1.8vw,1.45rem)}
-
-.qvl-focus-dialog .qvl-guide-canvas{--qvl-guide-size:clamp(66px,9vh,96px);--qvl-diagram-reserve:165px}
- /* Scale against the actual SVG aspect ratio, never a height clamp on a full-width
-    SVG (which letterboxes its contents). Preserve a readable width even on short
-    or zoomed windows; the teaching stage then scrolls while controls stay fixed. */
+.qvl-focus-dialog .qvl-copy{gap:.55rem;font-size:clamp(1rem,1.45vw,1.2rem)}
+.qvl-focus-dialog .qvl-copy h4{font-size:clamp(1.1rem,1.65vw,1.45rem)}
+.qvl-focus-dialog .qvl-copy p,.qvl-focus-dialog .qvl-goal p{line-height:1.55}
+.qvl-focus-dialog .qvl-cue,.qvl-focus-dialog .qvl-tip{padding:.4rem .55rem}
+.qvl-focus-dialog .qvl-guide-canvas{--qvl-guide-size:clamp(68px,8vh,88px)}
 .qvl-focus-dialog .qvl-diagram svg{width:100%;height:auto;max-height:none;margin-inline:auto;max-width:100%}
-@supports(width:1cqh){
- .qvl-focus-dialog .qvl-diagram svg{width:clamp(min(100%,max(75%,30rem)),calc((100cqh - var(--qvl-diagram-reserve)) * var(--qvl-aspect,1.6)),100%)}
-}
-@media(max-height:760px) and (min-width:801px){
- .qvl-focus-dialog .qvl-guide-canvas{--qvl-guide-size:64px;--qvl-diagram-reserve:132px}
- .qvl-focus-dialog .qvl-guide-lane{height:calc(var(--qvl-guide-size) + 22px)}
-}
-.qvl-focus-nav{flex:none;min-width:0;padding:.35rem max(1rem,env(safe-area-inset-right)) max(.5rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));border-top:1px solid var(--q-ui-line);background:var(--q-ui-paper,#faf9ef)}
-.qvl-focus-nav>.qvl-progress,.qvl-focus-nav>.qvl-controls{max-width:110rem;margin:0 auto}
-.qvl-focus-nav>.qvl-progress{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:.3rem;gap:.4rem}
+.qvl-focus-nav{flex:none;min-width:0;padding:.3rem max(.75rem,env(safe-area-inset-right)) max(.4rem,env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left));border-top:1px solid var(--q-ui-line);background:var(--q-ui-paper,#faf9ef)}
+.qvl-focus-nav>.qvl-progress,.qvl-focus-nav>.qvl-controls{max-width:110rem;margin:0 auto;min-width:0;width:100%}
+.qvl-focus-nav>.qvl-progress{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;padding:.25rem;gap:.35rem;scrollbar-width:thin}
 .qvl-focus-nav>.qvl-progress button{flex:none;min-width:44px;min-height:44px}
 .qvl-focus-nav>.qvl-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
-.qvl-focus-nav>.qvl-controls>.btn{min-width:0;min-height:44px;padding:.4rem .35rem;white-space:normal;font-size:.94rem}
+.qvl-focus-nav>.qvl-controls>.btn{min-width:0;min-height:44px;padding:.35rem .3rem;white-space:normal;font-size:.94rem;line-height:1.35}
+
+/* Landscape presentation: exact available height, no estimated reserve or
+   minimum scale. Move Qabas to its own side lane to keep the full illustration
+   and captions on screen. Compact the navigation into a single row. */
+@media(min-width:801px) and (min-height:480px){
+ .qvl-focus-scroll{display:grid;grid-template-rows:minmax(0,1fr);align-items:stretch}
+ .qvl-focus-scroll>.qvl-stage{width:100%;height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+ .qvl-focus-scroll .qvl-copy{align-self:start;min-height:0;min-width:0}
+ .qvl-focus-scroll .qvl-guide-canvas{min-height:0;height:100%;grid-template-columns:minmax(0,1fr) calc(var(--qvl-guide-size) + 22px);grid-template-rows:minmax(0,1fr);padding:.35rem;align-items:stretch}
+ .qvl-focus-scroll .qvl-diagram{height:100%;min-height:0;display:grid;place-items:center;container-type:size;container-name:qvl-diagram-fit}
+ .qvl-focus-dialog .qvl-diagram svg{width:min(100%,calc(max(0px,100cqh - 2px) * var(--qvl-aspect,1.6)));height:auto;max-height:none;max-width:100%;margin:0}
+ .qvl-focus-scroll .qvl-guide-lane{grid-column:2;grid-row:1;height:100%;min-height:0}
+ .qvl-focus-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:center;gap:.65rem}
+ .qvl-focus-nav>.qvl-progress{justify-self:stretch}
+ .qvl-focus-nav>.qvl-controls{justify-self:stretch}
+}
+@media(min-width:801px) and (min-height:480px) and (max-height:760px){
+ .qvl-focus-header{padding-block:.25rem}
+ .qvl-focus-header .qvl-focus-heading{font-size:clamp(1rem,2.2vh,1.35rem)}
+ .qvl-focus-header .qvl-focus-exit{padding-block:.25rem}
+ .qvl-focus-dialog .qvl-guide-canvas{--qvl-guide-size:64px}
+ .qvl-focus-dialog .qvl-copy{gap:.4rem;font-size:clamp(.9rem,2.45vh,1.12rem)}
+ .qvl-focus-dialog .qvl-copy h4{font-size:clamp(1rem,2.8vh,1.3rem)}
+ .qvl-focus-dialog .qvl-goal{font-size:.94rem}
+}
+/* Narrow portrait / extremely short or highly zoomed windows retain accessible
+   natural flow rather than clipping content. Changing step never resets it. */
 @media(max-width:800px){
  .qvl-focus-scroll>.qvl-stage{grid-template-columns:minmax(0,1fr)}
  .qvl-focus-scroll .qvl-goal{grid-template-columns:1fr}
- .qvl-focus-scroll .qvl-goal .qvl-status{grid-column:1}
  .qvl-focus-scroll .qvl-copy{order:1}
  .qvl-focus-scroll .qvl-guide-canvas{order:2;--qvl-guide-size:74px}
  .qvl-focus-dialog .qvl-diagram svg{width:100%;max-height:none}
  .qvl-focus-nav>.qvl-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
  .qvl-focus-nav{padding-inline:.65rem}
  .qvl-focus-scroll{padding:.65rem}
-}
-@media(max-height:480px) and (min-width:801px){
- .qvl-focus-scroll>.qvl-stage{gap:.6rem}
- .qvl-focus-dialog .qvl-guide-canvas{--qvl-guide-size:58px;--qvl-diagram-reserve:110px}
- .qvl-focus-nav>.qvl-progress button{min-height:44px}
 }
