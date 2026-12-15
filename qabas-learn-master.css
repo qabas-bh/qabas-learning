@@ -335,3 +335,9 @@
 .qvl-details .qvl-copy>*{min-inline-size:0}
 .qvl-details .qvl-copy p,.qvl-details .qvl-goal p,.qvl-details .qvl-check p,
 .qvl-details .qvl-emphasis,.qvl-details .qvl-math-expression,.qvl-details .qvl-math-token,.qvl-details .qvl-number{text-indent:0!important}
+
+/* Science process animation: each ion moves from its crystal position into water. */
+.qvl-guide-canvas .qvl-science-particle{animation:qvl-ion-dispersal 1.4s cubic-bezier(.3,.15,.25,1) var(--delay,0ms) both;transform-box:view-box;transform-origin:0 0}
+@keyframes qvl-ion-dispersal{from{transform:translate(var(--from-x,0px),var(--from-y,0px))}to{transform:translate(0,0)}}
+.qvl-visual .qvl-science-legend[data-qvl-focus="context"]{filter:saturate(.7);opacity:.85}
+@media(prefers-reduced-motion:reduce){.qvl-guide-canvas .qvl-science-particle{animation:none}}
