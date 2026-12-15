@@ -125,8 +125,15 @@ function renderText(target,text,highlight=''){
 // The guide has its own clipped, in-flow lane below the diagram. Positions
 // and animation paths are local to that lane, even for very tall SVGs.
 const clamp=(n,min,max)=>Math.max(min,Math.min(Math.max(min,max),n));
-export function guidePosition(width,height,diagram,target,size){
+export function guidePosition(width,height,diagram,target,size,orientation='bottom'){
  const cx=target.x+target.width/2,cy=target.y+target.height/2;
+ if(orientation==='right'){
+   const x=Math.max(0,width-size-3),y=clamp(cy-size*.42,0,height-size);
+   const start={x:x+size*.22,y:y+size*.27};
+   const dx=cx-start.x,dy=cy-start.y;
+   const scale=dx<0?clamp((6-start.x)/dx,0,1):0;
+   return {x,y,flip:true,start,end:{x:start.x+dx*scale,y:clamp(start.y+dy*scale,6,height-6)},lane:'right'};
+ }
  const x=clamp(cx-size*.72,0,width-size),y=Math.max(0,height-size-3);
  const flip=cx<x+size*.42;
  const start={x:x+size*(flip ? .22 : .78),y:y+size*.27};
@@ -155,7 +162,8 @@ function makeGuide(lane,diagram,sprite,pointer){
    const part=path.length===1&&selected.classList.contains('cellpart')?selected.firstElementChild:null;
    const box=(part||selected).getBoundingClientRect();
    if(box.width<1||box.height<1){sprite.hidden=true;pointer.hidden=true;return false}
-   const next=guidePosition(c.width,c.height,relative(d,c),relative(box,c),size);
+   const orientation=c.left>=d.right-1?'right':'bottom';
+   const next=guidePosition(c.width,c.height,relative(d,c),relative(box,c),size,orientation);
    pointed?.removeAttribute('data-qvl-pointing');pointed=part||selected;pointed.setAttribute('data-qvl-pointing','true');
    const old=current?{x:clamp(current.x,0,c.width-size),y:clamp(current.y,0,c.height-size)}:{x:next.x,y:Math.min(c.height-size,next.y+3)};
    flight?.cancel();appear?.cancel();
@@ -215,8 +223,8 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
  progress.setAttribute('aria-label','خطوات الشرح');
  stepLabel.setAttribute('aria-live','polite');
  const makeButton=(label,handler,primary=false)=>{const b=el('button','btn '+(primary?'primary':'secondary'),label);b.type='button';b.addEventListener('click',handler);return b};
- let index=0,running=false,timer=null,disposed=false,attempted=false;
- const prev=makeButton('السابق',()=>select(index-1)),next=makeButton('التالي',()=>{if(focusMode&&index===pilot.steps.length-1&&pilot.question){stop();check.querySelector('h4')?.focus({preventScroll:true});check.scrollIntoView({block:'start',behavior:'instant'})}else select(index+1)},true),auto=makeButton('تشغيل تلقائي',()=>running?stop():start()),restart=makeButton('من البداية',()=>{resetCheck();select(0)});
+ let index=0,running=false,timer=null,disposed=false,attempted=false,checking=false;
+ const prev=makeButton('السابق',()=>checking?select(index):select(index-1)),next=makeButton('التالي',()=>{if(focusMode&&index===pilot.steps.length-1&&pilot.question)showCheck();else select(index+1)},true),auto=makeButton('تشغيل تلقائي',()=>running?stop():start()),restart=makeButton('من البداية',()=>{resetCheck();select(0)});
  auto.setAttribute('aria-pressed','false');controls.append(prev,next,auto,restart);
  const check=el('section','learning-box qvl-check');
  const scrollArea=focusMode?el('div','qvl-focus-scroll'):null,nav=focusMode?el('div','qvl-focus-nav'):null;
@@ -240,7 +248,20 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
  }
  const dots=pilot.steps.map((_,i)=>{const b=makeButton(ar(i+1),()=>select(i));b.setAttribute('aria-label','الخطوة '+ar(i+1));progress.append(b);return b});
  function resetCheck(){attempted=false;answerButtons.forEach(x=>{x.disabled=false;x.classList.remove('qvl-wrong','qvl-correct');x.removeAttribute('aria-pressed')});if(feedback)feedback.textContent=''}
+ function showCheck(){
+   stop();checking=true;stage.hidden=true;check.hidden=false;next.disabled=true;prev.disabled=false;
+   check.querySelector('h4')?.focus({preventScroll:true});
+ }
+ // Bring only the active pill into view on an overflowing horizontal strip.
+ // Never call scrollIntoView on the step: it also scrolls the page ancestors.
+ function revealDot(){
+   if(!progress.getBoundingClientRect||!dots[index].getBoundingClientRect||!progress.scrollBy)return;
+   const strip=progress.getBoundingClientRect(),dot=dots[index].getBoundingClientRect();
+   const delta=dot.left<strip.left?dot.left-strip.left:dot.right>strip.right?dot.right-strip.right:0;
+   if(delta)progress.scrollBy({left:delta,top:0,behavior:'instant'});
+ }
  function render(){
+   checking=false;stage.hidden=false;
    const d=pilot.steps[index];stepLabel.textContent='الخطوة '+ar(index+1)+' من '+ar(pilot.steps.length);
    title.textContent=cleanNumberStops(d[0]);renderText(cueText,guideData.cues[index]);renderText(description,d[1],focusCopy[visualKey(path,skill)]?.[index]);renderText(tip,d[2]);tip.hidden=!d[2];
    diagram.innerHTML=pilot.visual(index);diagram.firstElementChild?.classList.add('qvl-reveal');
@@ -249,10 +270,10 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
      if(box?.length===4&&box[2]>0&&box[3]>0)diagram.style?.setProperty('--qvl-aspect',String(box[2]/box[3]));
    }
    guide.show(guideData.targets[index]);
-   const last=index===pilot.steps.length-1;prev.disabled=index===0;next.disabled=last&&(!focusMode||!pilot.question);check.hidden=!pilot.question||!last;
+   const last=index===pilot.steps.length-1;prev.disabled=index===0;next.disabled=last&&(!focusMode||!pilot.question);check.hidden=focusMode||!pilot.question||!last;
    next.textContent=focusMode&&last&&pilot.question?'تحقّق من فهمك':'التالي';
    dots.forEach((b,i)=>b.setAttribute('aria-current',i===index?'step':'false'));
-   if(focusMode){scrollArea.scrollTop=0;dots[index].scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'})}
+   if(focusMode)revealDot();
  }
  function stop(){
    if(timer!==null)clearTimeout(timer);timer=null;running=false;guide.pause();
@@ -284,7 +305,7 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
  if(focusMode){scrollArea.append(stage,check);nav.append(progress,controls);host.replaceChildren(scrollArea,nav)}
  else host.replaceChildren(stage,progress,controls,check);
  render();
- return {stop,dispose,refresh(){if(!disposed)guide.show(guideData.targets[index])}};
+ return {stop,dispose,refresh(){if(!disposed&&!checking)guide.show(guideData.targets[index])}};
 }
 
 // Native modal presentation: the whole viewport belongs to the lesson. No
