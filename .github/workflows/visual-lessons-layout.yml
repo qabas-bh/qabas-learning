@@ -1,0 +1,27 @@
+name: Visual lesson viewport regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'qabas-learn-master.css'
+      - 'visual-lessons/**'
+      - 'tests/browser-visual-focus.cjs'
+      - '.github/workflows/visual-lessons-layout.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: visual-layout-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  focus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save --package-lock=false playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser-visual-focus.cjs
