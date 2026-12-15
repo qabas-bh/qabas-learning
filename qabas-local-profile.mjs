@@ -325,6 +325,7 @@ function mount() {
   if (heading && !scoped) heading.textContent = parent ? 'رحلة ابني التعليمية' : 'ملفي الشخصي';
 
   const existing = [...page.children];
+  const empty = parent ? existing.find(child => child.classList.contains('family-empty')) : null;
   const banner = node('section', 'qprofile-banner learning-box qb-no-print');
   const intro = node('div');
   const introTitle = parent ? (identity.name || 'رحلة ابني التعليمية') : (identity.name || 'رحلتي التعليمية');
@@ -381,7 +382,7 @@ function mount() {
     select(next, {focus: true, save: true});
   });
   for (const child of existing) {
-    if (child.matches('.family-record-help')) continue;
+    if (child === empty || child.matches('.family-record-help')) continue;
     const report = child.matches('.qprogress-history,[data-family-section="reports"],[data-family-section="log"]');
     panels[report ? 3 : 1].append(child);
   }
@@ -397,6 +398,7 @@ function mount() {
   grade.value = currentGrade;
   gradeLabel.append(grade);
   page.prepend(banner, list, gradeLabel, ...panels);
+  if (empty) list.after(empty);
   page.classList.add('qprofile');
   function refresh() {
     updateAvatar(portrait, avatarId(grade.value, {source}));

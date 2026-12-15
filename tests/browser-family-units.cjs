@@ -76,7 +76,12 @@ async function main(){
       await page.getByRole('link',{name:'ابدأ التدريب مع ابنك'}).click();
       await page.locator('#detailView h3').getByText('اختر الصف والمادة').waitFor();
       await page.goto(base+'index.html#progress');
-      await page.locator('.family-empty').waitFor();
+      const family=page.locator('.family-progress.qprofile');
+      const overview=family.getByRole('tab',{name:'نظرة عامة',exact:true});
+      await family.locator('.family-empty').waitFor();
+      assert.equal(await overview.getAttribute('aria-selected'),'true');
+      assert.match(await family.locator('.family-empty h3').innerText(),/لا توجد نتائج محفوظة/);
+      await family.locator('.family-empty').getByText('استيراد تقدّم ابني',{exact:true}).waitFor();
       assert.equal(await page.locator('.family-panels').count(),0);
       await page.evaluate(subjects=>{
         QabasRoles.activate('student');
@@ -91,9 +96,11 @@ async function main(){
         await page.goto(base+'index.html#progress~family-'+subject);
         const board=page.locator('[data-performance]');
         await board.waitFor();
-        const dashboard=page.locator('.family-progress');
-        assert.deepEqual(await dashboard.locator('[data-family-section],[data-performance]').evaluateAll(nodes=>
-          nodes.map(node=>node.dataset.familySection||'cognition')),['scope','summary','priorities','cognition','reports','log','certificate']);
+        const dashboard=page.locator('.family-progress.qprofile');
+        const sections=(selector)=>dashboard.locator(selector+' :is([data-family-section],[data-performance])').evaluateAll(nodes=>
+          nodes.map(node=>node.dataset.familySection||'cognition'));
+        assert.deepEqual(await sections('#qprofile-panel-1'),['scope','summary','priorities','cognition','certificate']);
+        assert.deepEqual(await sections('#qprofile-panel-3'),['reports','log']);
         const summary=dashboard.locator('[data-family-section=summary]');
         const priorities=dashboard.locator('[data-family-section=priorities]');
         assert.equal(await summary.evaluate(node=>node.nextElementSibling?.dataset.familySection),'priorities');
