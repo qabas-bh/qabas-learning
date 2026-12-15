@@ -592,17 +592,9 @@
     if(QabasRoles.role==='student'){
       import(new URL('./visual-lessons/player.mjs',location.href).href).then(m=>{
         if(!root.isConnected||!m.hasVisualLesson(path,skill))return;
-        const panel=document.createElement('details');panel.className='learning-box qvl-details';
-        const summary=document.createElement('summary');summary.textContent='شاهد وتعلّم';
-        const holder=document.createElement('div');holder.setAttribute('aria-label','الشرح المرئي');
-        panel.append(summary,holder);root.querySelector('.qlm-summary-panel')?.before(panel);
-        let mounted=null;
-        panel.addEventListener('toggle',()=>{
-          if(!panel.open){mounted?.stop();return}
-          if(mounted)return;
-          try{mounted=m.mountVisualLesson(holder,path,skill)}
-          catch{holder.textContent='تعذّر فتح الشرح المرئي. أغلق البطاقة وافتحها مجددًا.'}
-        });
+        const panel=document.createElement('section');panel.className='learning-box qvl-entry';
+        root.querySelector('.qlm-summary-panel')?.before(panel);
+        m.mountVisualFocus(panel,path,skill,course.title);
       }).catch(()=>{/* The existing lesson remains fully usable. */});
     }
     const stage=root.querySelector('[data-qlm-stage]');
