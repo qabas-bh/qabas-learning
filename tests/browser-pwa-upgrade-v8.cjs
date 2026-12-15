@@ -59,6 +59,7 @@ async function run(){
       const old=(await caches.keys()).find(key=>key.includes('qabas-field-v9'));
       await (await caches.open(old)).put(legacy,new Response('stale'));
       await (await caches.open('unrelated-fixture')).put('./offline.html',new Response('unrelated'));
+      await (await caches.open('qabas-visual-audio-v1')).put('./retired-lesson.mp3',new Response('audio fixture'));
     },{progressKey,saved,lesson,pdf,legacy});
     assert.equal(await release(),'V9');
     const update=async()=>{
@@ -82,15 +83,18 @@ async function run(){
     assert.equal(result.pdf,200);
     assert.equal(result.legacy,null);
     assert(result.caches.includes('unrelated-fixture'));
+    assert(!result.caches.includes('qabas-visual-audio-v1'));
     assert(!result.caches.some(key=>key.includes('qabas-field-v9')));
     await context.setOffline(true);
     await page.goto(base+'?source=app#progress');
     assert.equal(await release(),'V10');
     const offline=await page.evaluate(async([lesson,pdf])=>{
       const first=await fetch(lesson),second=await fetch(pdf);
-      return [first.ok,await second.blob().then(blob=>blob.slice(0,5).text())];
+      const {published}=await import('./visual-lessons/catalog.mjs');
+      const photo=await fetch('./visual-lessons/science-photos/fungi.webp');
+      return [first.ok,await second.blob().then(blob=>blob.slice(0,5).text()),Object.keys(published).length>0,photo.ok];
     },[lesson,pdf]);
-    assert.deepEqual(offline,[true,'%PDF-']);
+    assert.deepEqual(offline,[true,'%PDF-',true,true]);
     await page.goto(base+'games/bahrain-knowledge-drive.html?science=timss8science&term=2');
     assert.equal(await release(),'V10');
     await context.setOffline(false);
