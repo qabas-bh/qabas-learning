@@ -56,27 +56,6 @@ function table(heads,rows,active=-1,label='جدول',headerFocus=false){
  rows.forEach((row,j)=>row.forEach((v,i)=>{let x=30+(heads.length-1-i)*width,hot=j===active;g+=focus(hot,rect(x+2,72+j*h,width-4,h-3,hot?'#f4dfa9':'#fff',hot?colors.gold:colors.line,5)+tx(x+width/2,72+j*h+(h-3)/2,v,25,{dir:'ltr',bold:hot}))}));
  return frame(label,g,Math.max(170,82+rows.length*h));
 }
-function kingdomIcon(i,x,y){
- if(i===0||i===1){return `<g transform="translate(${x} ${y}) rotate(-20)"><rect x="-32" y="-14" width="64" height="28" rx="14" fill="${i===0?'#b7d7c5':'#d5c0e3'}" stroke="#23776e" stroke-width="2"/><path d="M-18 0q10 -12 20 1t12 0" fill="none" stroke="#53786f" stroke-width="2"/></g>`}
- if(i===2)return `<ellipse cx="${x}" cy="${y}" rx="28" ry="22" fill="#cee4ed" stroke="#43849b" stroke-width="2"/>`+circ(x+3,y,8,colors.purple);
- if(i===3)return `<path d="M${x-28} ${y}q28 -45 56 0Z" fill="#c78a6d" stroke="#9d624b" stroke-width="2"/>`+rect(x-6,y,12,29,'#f4e4b9','#b38a43',4);
- if(i===4)return `<path d="M${x} ${y+27}v-42M${x} ${y+2}q-28 -33 -36 -10q13 25 36 10M${x} ${y-5}q28 -33 36 -10q-13 25 -36 10" fill="#88b26c" stroke="#397b4e" stroke-width="3"/>`;
- return `<ellipse cx="${x}" cy="${y+5}" rx="30" ry="18" fill="#e5ad73" stroke="#a66d3b" stroke-width="2"/>`+circ(x+28,y-11,13,'#e5ad73')+circ(x+32,y-13,2,'#153f45')+line(x-12,y+20,x-12,y+32)+line(x+12,y+20,x+12,y+32);
-}
-function kingdoms(selected=[],stage=0){
- const names=['البكتيريا','البكتيريا البدائية','الطلائعيات','الفطريات','النباتات','الحيوانات'];let g='';
- names.forEach((name,i)=>{const col=2-i%3,x=15+col*193,y=16+Math.floor(i/3)*132,on=selected.includes(i);g+=focus(on,rect(x,y,184,120,on?'#f4dfa9':'#f5f9f5',on?colors.gold:colors.line)+kingdomIcon(i,x+92,y+44)+tx(x+92,y+101,name,i===1?17:22,{bold:on}))});
- if(stage===0||stage===4)g+=focus(true,rect(35,280,530,42,colors.cream,colors.gold)+tx(300,302,stage===0?'ست ممالك':'عدد الخلايا • النواة • طريقة التغذّي',20,{bold:true}));return frame('ست ممالك للمخلوقات الحية – رسومات تخطيطية',g,stage===0||stage===4?335:285)
-}
-function mixture(stage){
- const water=Array.from({length:20},(_,i)=>[19+(i%5)*46,13+Math.floor(i/5)*34,'#4c9fc0']);
- const grains=Array.from({length:8},(_,i)=>[42+(i%4)*44,109+Math.floor(i/4)*12,i%2?'#e1a75a':'#7774b8']);
- const mixed=Array.from({length:8},(_,i)=>[31+(i%4)*55,29+Math.floor(i/4)*58,i%2?'#e1a75a':'#7774b8']);
- const cup=(x,label,salt,hot,labelHot)=>{let g=focus(false,rect(x,55,238,197,'#eef8fb','#6faebc',12)+`<path d="M${x+8} 109H${x+230}V239Q${x+230} 245 ${x+220} 245H${x+18}Q${x+8} 245 ${x+8} 239Z" fill="#b6dfeb"/>`+water.map(([a,b,c])=>circ(x+a,110+b,5,c,c)).join(''));g+=focus(hot,salt.map(([a,b,c])=>circ(x+a,110+b,6,c,c)).join(''));return g+focus(labelHot,rect(x,260,238,36,labelHot?colors.cream:'#f5f9f5',labelHot?colors.gold:colors.line,8)+tx(x+119,278,label,20,{bold:labelHot}))};
- let g=cup(342,stage===0?'الماء: المذيب':'قبل الذوبان',stage===0?[]:grains,stage===1,stage===0||stage===1)+cup(20,stage===0?'الملح: المذاب':'محلول ملحي',stage===0?grains:mixed,stage===0||stage===2||stage===3,stage===0||stage===3)+focus(stage===2,arrow(332,160,268,160));
- if(stage===3)g+=focus(true,tx(300,317,'مكوّنات المحلول موزّعة بانتظام',18,{bold:true}));
- return frame('نموذج تقريبي لجسيمات الماء والملح قبل الذوبان وبعده',g,337)
-}
 function lesson(steps,visual,question,mascot='explain.webp'){return {steps,visual,question,mascot}}
 const q=(prompt,choices,correct,explanation)=>({prompt,choices,correct,explanation});
 export const silentLessons=Object.freeze({
@@ -129,13 +108,6 @@ export const silentLessons=Object.freeze({
  ['أحل وأتحقق','بعد أربعة أسابيع تبلغ ٢٤ دينارًا.','٤ × ٦ = ٢٤'],
  ['أختار خطة أخرى','عدد من رقمين أكبر من ٥٠ وأصغر من ٦٠ وآحاده ٢','أجرّب ٥٢ وأتحقق من الشروط.']
  ],i=>i===4?numberline(50,60,[52],0):table(['الأسابيع','الدنانير'],[['١','٦'],['٢','١٢'],['٣','١٨'],['٤','٢٤']].slice(0,[1,2,3,4][i]),Math.max(0,i),'جدول الادخار'),q('إذا ادّخرت سارة ٦ دنانير كل أسبوع، فبعد كم أسبوع تبلغ ٢٤؟',['٣','٤','٥'],1,'٤ × ٦ = ٢٤ دينارًا.')),
- 'timss4science|1-2':lesson([
- ['ست ممالك','يصنّف الكتاب المخلوقات الحية في ست ممالك بحسب صفاتها.','نقارن عدد الخلايا ووجود النواة وطريقة التغذي.'],
- ['النباتات والحيوانات','يصنع كثير من النباتات غذاءه باستعمال الضوء، وتحصل الحيوانات على غذائها من مخلوقات أخرى.','طريقة الحصول على الغذاء تساعدنا على التصنيف.'],
- ['الفطريات','المشروم فطر، ولا يصنع غذاءه كالنبات الأخضر.','يحصل على الغذاء من مواد في بيئته.'],
- ['مخلوقات مجهرية','تتميّز البكتيريا والبكتيريا البدائية بعدم وجود نواة محاطة بغشاء، بخلاف الطلائعيات.','قد يكون المخلوق وحيد الخلية في أكثر من مملكة.'],
- ['نقارن عدة صفات','لا تكفي صفة واحدة لتصنيف جميع المخلوقات.','قارن الصفة الخلوية وطريقة التغذّي معًا.']
- ],i=>kingdoms([[],[4,5],[3],[0,1,2],[]][i],i),q('إلى أي مملكة ينتمي المشروم؟',['النباتات','الحيوانات','الفطريات','البكتيريا'],2,'المشروم فطر يحصل على غذائه من مواد في بيئته.'),'experiment.webp'),
  'timss8math|1-1':lesson([
  ['أفهم المعطيات','الخيار الأول ٤ دنانير ثابتة وديناران لكل زيارة، والثاني ٨ دنانير ثابتة ودينار لكل زيارة.','نبحث متى تتساوى التكلفتان وأيهما أوفر بعد ذلك.'],
  ['أخطّط','أنظّم عدد الزيارات وتكلفة كل خيار في جدول.','التكلفة = المبلغ الثابت + تكلفة الزيارات.'],
@@ -143,11 +115,4 @@ export const silentLessons=Object.freeze({
  ['أحل: أربع زيارات','كلا الخيارين يكلف ١٢ دينارًا.','تتساوى التكلفتان عند أربع زيارات.'],
  ['أتحقق','عند خمس زيارات، الأول ١٤ والثاني ١٣ دينارًا.','لا نعمّم نتيجة حالة واحدة على كل الحالات.']
  ],i=>i===0?frame('مقارنة معطيات خياري الزيارة',focus(true,rect(28,37,544,90,colors.cream,colors.gold)+tx(300,59,'الخيار الأول',21,{bold:true})+tx(300,98,'٤ دنانير ثابتة + ديناران لكل زيارة',23,{bold:true}))+focus(true,rect(28,143,544,90,colors.cream,colors.gold)+tx(300,165,'الخيار الثاني',21,{bold:true})+tx(300,204,'٨ دنانير ثابتة + دينار لكل زيارة',23,{bold:true})),260):table(['الزيارات','الأول','الثاني'],i<2?[['٣','؟','؟'],['٤','؟','؟'],['٥','؟','؟']]:[['٣','١٠','١١'],['٤','١٢','١٢'],['٥','١٤','١٣']].map((r,j)=>j>i-2?[r[0],'؟','؟']:r),i<2?-1:i-2,'مقارنة تكلفة خيارين',i<2),q('عند كم زيارة تتساوى التكلفتان؟',['٣ زيارات','٤ زيارات','٥ زيارات'],1,'عند ٤ زيارات: ٤ + ٢ × ٤ = ١٢، و٨ + ٤ = ١٢')),
- 'timss8science|1-1':lesson([
- ['المذيب والمذاب','في محلول الماء والملح، الماء مذيب والملح مذاب.','المخلوط يضم مادتين أو أكثر.'],
- ['قبل الذوبان','لاحظ جسيمات الملح المتجمعة في الماء قبل الذوبان.','الرسم نموذج مبسّط للجسيمات.'],
- ['الذوبان','تجذب جزيئات الماء القطبية أيونات الملح، فتنفصل وتنتشر في الماء.','المذاب لم يختفِ، بل انتشر.'],
- ['محلول متجانس','توزّع الأيونات بانتظام يفسّر تجانس المحلول.','المذاب موجود حتى إن لم نره بالعين.'],
- ['الذوبانية','هي أقصى كمية من المذاب تذوب في مقدار معين من المذيب عند درجة حرارة محددة.','التحريك قد يسرّع الذوبان، لكنه ليس بالضرورة زيادة في الذوبانية.']
- ],i=>i<4?mixture(i):frame('المحلول المشبع يحتوي مقدارًا أقصى من المذاب في ظروف محددة',focus(false,rect(135,34,330,240,'#e1f2f5','#6faebc')+Array.from({length:27},(_,j)=>circ(161+(j%9)*34,83+Math.floor(j/9)*53,7,j%2?'#7774b8':'#e1a75a')).join(''))+focus(true,Array.from({length:8},(_,j)=>circ(163+j*38,252,7,'#bd9153')).join('')+tx(300,299,'مذاب زائد غير ذائب',22,{bold:true})),324),q('ما المصطلح الذي يصف المادة التي تذوب في المذيب؟',['المذيب','المخلوط غير المتجانس','المذاب','الذوبانية'],2,'المذاب هو المادة التي تذوب في المذيب.'),'experiment.webp')
 });
