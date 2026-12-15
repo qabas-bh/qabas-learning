@@ -48,7 +48,7 @@ async function run(){
    await context.addInitScript(()=>localStorage.setItem('qabas-roles-v1','{"role":"student"}'));
    try{
     const page=await context.newPage();
-    for(const [course,lesson] of [['timss4science','2-2'],['timss4science','1-2'],['timss4math','7-7'],['timss8science','1-1']]){
+    for(const [course,lesson] of [['timss4science','2-2'],['timss4science','1-2'],['timss4math','7-7'],['timss8science','1-1'],['timss4math','4-4'],['timss4math','5-6'],['timss4math','6-4'],['timss4math','7-8']]){
      await openLesson(page,base,course,lesson);
      const dots=page.locator('.qvl-focus-nav .qvl-progress button');
      const count=await dots.count();
