@@ -68,3 +68,28 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
  assert.equal(created,0);
  }finally{Object.assign(global,saved)}
 });
+
+test('all 70 teaching steps mark only the authored focus and avoid dots next to numerals',async()=>{
+ const {published}=await import('../visual-lessons/catalog.mjs');
+ const {cleanNumberStops,focusCopy}=await import('../visual-lessons/player.mjs');
+ let count=0;
+ for(const [key,lesson] of Object.entries(published)){
+  assert.equal(focusCopy[key].length,lesson.steps.length,key);
+  lesson.steps.forEach((step,i)=>{
+   count++;const svg=lesson.visual(i);
+   assert.match(svg,/data-qvl-focus="active"/,key+' step '+i);
+   assert.ok(cleanNumberStops(step[1]).includes(focusCopy[key][i]),key+' step '+i);
+   for(const text of step)assert.doesNotMatch(cleanNumberStops(text),/[٠-٩۰-۹0-9]\.(?=\s|$)/u);
+  });
+ }
+ assert.equal(count,70);
+ assert.equal(cleanNumberStops('الصورة القياسية: ٤٠٧٢٦٣.'),'الصورة القياسية: ٤٠٧٢٦٣');
+ assert.equal(cleanNumberStops('٣.٥ و 3.5 و ٣٫٥.'),'٣.٥ و 3.5 و ٣٫٥');
+ assert.equal(cleanNumberStops('الناتج ٣. نتحقق منه.'),'الناتج ٣؛ نتحقق منه.');
+ const {visual}=published['timss4math|1-1'];
+ const verbal=visual(4);
+ assert.equal((verbal.match(/data-qvl-focus="active"/g)||[]).length,1);
+ assert.match(verbal,/data-qvl-focus="active"[^]*أربعمئة وسبعة آلاف/);
+ assert.equal((verbal.match(/data-qvl-focus="context"/g)||[]).length,8);
+ assert.notEqual(published['timss8science|1-1'].visual(0),published['timss8science|1-1'].visual(1));
+});
