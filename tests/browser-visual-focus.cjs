@@ -78,7 +78,20 @@ async function run(){
       const d=await layout(page);fits(d,viewport.width+'x'+viewport.height+' '+course+' '+lesson+' step '+(i+1));
       assert.equal(d.top,initial.top);assert.equal(d.outer,initial.outer);
       const focus=await pointing(page,course+' '+lesson+' step '+(i+1));
-      if(course==='timss4math'&&lesson==='1-5'&&i===2)assert.equal(focus.target.trim(),'٥');
+      if(course==='timss4math'&&lesson==='1-5'){
+       if(i===2)assert.equal(focus.target.trim(),'٥');
+       if(i===0||i===4){
+        assert.equal(focus.target.trim(),i===0?'٣١٩٠٠':'٤٣٠٠');
+        const line=await page.evaluate(()=>{
+         const svg=document.querySelector('.qvl-diagram svg');
+         const markers=[...svg.querySelectorAll('g[data-qvl-focus="active"] text')].map(t=>t.getBoundingClientRect());
+         const circles=[...svg.querySelectorAll('circle')].map(c=>c.getBoundingClientRect().left+c.getBoundingClientRect().width/2);
+         return {ratio:(circles[1]-circles[0])/(circles[2]-circles[1]),separated:markers.every((r,j)=>!j||markers[j-1].right<r.left)};
+        });
+        assert.ok(line.separated,'number-line labels overlap');
+        assert.ok(Math.abs(line.ratio-(i===0?2:2.5))<.02,'number-line distances not proportional');
+       }
+      }
       assert.equal(await dots.nth(i).getAttribute('aria-current'),'step');
      }
      await page.locator('.qvl-focus-nav .qvl-controls button').nth(1).click();
