@@ -294,3 +294,27 @@
 .qvl-copy .qvl-tip{background:transparent;color:var(--q-ui-muted)}
 .qvl-number{unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
 .qvl-mascot{filter:saturate(.48);opacity:.83}
+
+/* Guided visual lesson: a stable teaching stage plus a reserved animated mascot lane. */
+.qvl-stage{align-items:start}
+.qvl-goal{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:.35rem .7rem;padding:.72rem .9rem;border:1px solid var(--q-ui-line);border-radius:var(--q-ui-control-radius);background:var(--q-ui-ivory);color:var(--q-ui-ink)}
+.qvl-goal strong{color:var(--q-ui-ink);font-family:var(--q-ui-heading)}
+.qvl-goal p{margin:0;line-height:1.65}
+.qvl-goal .qvl-status{grid-column:2;font-size:.82rem}
+.qvl-cue{display:grid;gap:.25rem;border-inline-start:3px solid var(--q-ui-accent);border-radius:.45rem;padding:.55rem .7rem;background:var(--q-ui-ivory);color:var(--q-ui-ink)}
+.qvl-cue strong{font-size:.83rem;color:var(--q-ui-muted)}
+.qvl-cue p{color:var(--q-ui-ink);font-weight:600;line-height:1.65}
+.qvl-guide-canvas{--qvl-guide-size:clamp(76px,7.2vw,100px);position:relative;direction:ltr;display:grid;grid-template-columns:calc(var(--qvl-guide-size) + 5px) minmax(0,1fr);grid-template-rows:auto calc(var(--qvl-guide-size) + 22px);padding:.5rem;overflow:hidden;isolation:isolate}
+.qvl-diagram{grid-column:2;grid-row:1;position:relative;z-index:2;min-inline-size:0;height:clamp(12.5rem,25vw,21rem);display:grid;place-items:center}
+.qvl-guide-canvas .qvl-diagram svg{width:100%;height:100%;max-height:none;overflow:visible}
+.qvl-guide-canvas .qvl-reveal{animation:none}
+.qvl-guide-canvas .qvl-reveal [data-qvl-focus="active"]{animation:qvl-focus-enter .38s ease-out}
+@keyframes qvl-focus-enter{from{opacity:.52}to{opacity:1}}
+.qvl-guide-sprite{position:absolute;left:0;top:0;width:var(--qvl-guide-size);height:var(--qvl-guide-size);z-index:3;pointer-events:none;transform-origin:50% 90%;will-change:transform}
+.qvl-guide-sprite .qvl-mascot{display:block;width:100%;height:100%;filter:none;opacity:1;object-fit:contain}
+.qvl-guide-sprite[data-direction="left"] .qvl-mascot{transform:scaleX(-1)}
+.qvl-guide-pointer{position:absolute;left:0;top:0;height:0;border-top:2px dashed #9b722b;transform-origin:0 0;pointer-events:none;z-index:1;opacity:.9}
+.qvl-guide-pointer::after{content:"";position:absolute;right:0;top:-5px;width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:8px solid #9b722b}
+@media(max-width:56rem){.qvl-guide-canvas{grid-template-columns:minmax(0,1fr);--qvl-guide-size:80px}.qvl-diagram{grid-column:1;height:clamp(11rem,44vw,17rem)}}
+@media(max-width:40rem){.qvl-stage{grid-template-columns:1fr}.qvl-goal{order:0;grid-template-columns:1fr;gap:.2rem}.qvl-goal .qvl-status{grid-column:1}.qvl-copy{order:1}.qvl-guide-canvas{order:2}.qvl-diagram{height:clamp(10rem,48vw,16rem)}}
+@media(prefers-reduced-motion:reduce){.qvl-guide-canvas .qvl-reveal [data-qvl-focus="active"]{animation:none}}
