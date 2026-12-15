@@ -47,6 +47,35 @@ async function pointing(page,label){
  assert.ok(state.gap===null||state.gap<=12,label+' arrow does not reach target '+JSON.stringify(state));
  return state;
 }
+async function semanticColors(page,theme='light'){
+ const css=loc=>loc.evaluate(e=>{const s=getComputedStyle(e);return {bg:s.backgroundColor,color:s.color,opacity:s.opacity,filter:s.filter}});
+ const controls=page.locator('.qvl-focus-nav .qvl-controls'),dots=page.locator('.qvl-focus-nav .qvl-progress button');
+ const check=page.locator('.qvl-focus-scroll>.qvl-check'),answers=check.locator('.qvl-answers button');
+ const colors=theme==='dark'?{correct:'rgb(33, 106, 69)',wrong:'rgb(81, 44, 42)',current:'rgb(40, 111, 99)'}:{correct:'rgb(23, 107, 66)',wrong:'rgb(253, 229, 226)',current:'rgb(23, 100, 91)'};
+ assert.equal((await css(dots.last())).bg,colors.current,'current step not visibly filled');
+ const actions=await Promise.all([0,2,3].map(i=>css(controls.locator('button').nth(i))));
+ assert.equal(new Set(actions.map(x=>x.bg)).size,3,'navigation uses undifferentiated backgrounds');
+ // Wrong answer stays enabled for retry and explicitly communicates the outcome.
+ await answers.nth(0).click();await settle(page);
+ assert.equal(await answers.nth(0).getAttribute('data-qvl-answer'),'wrong');
+ assert.equal((await css(answers.nth(0))).bg,colors.wrong,'wrong answer is not red');
+ assert.equal(await answers.nth(0).locator('.qvl-answer-mark').textContent(),'×');
+ assert.equal(await check.locator('.qvl-feedback').getAttribute('data-qvl-result'),'wrong');
+ // Correct answer remains visibly green even though all choices are locked.
+ await answers.nth(1).click();await settle(page);
+ assert.equal(await answers.nth(1).isDisabled(),true);
+ assert.equal((await css(answers.nth(1))).bg,colors.correct,'correct answer has lost green when disabled');
+ assert.equal((await css(answers.nth(1))).opacity,'1');
+ assert.equal((await css(answers.nth(1))).filter,'none');
+ assert.equal(await answers.nth(1).locator('.qvl-answer-mark').textContent(),'✓');
+ assert.equal(await check.locator('.qvl-feedback').getAttribute('data-qvl-result'),'correct');
+ assert.equal((await css(controls.locator('[data-qvl-action="next"]'))).bg,colors.correct);
+ await check.locator('[data-qvl-action="retry"]').click();await settle(page);
+ assert.equal(await answers.nth(1).getAttribute('data-qvl-answer'),null);
+ assert.equal(await answers.nth(1).isDisabled(),false);
+ assert.equal(await check.locator('.qvl-feedback').getAttribute('data-qvl-result'),null);
+ console.log('Correct/wrong answers, disabled success, retry and semantic navigation colors verified in '+theme+' mode');
+}
 async function openLesson(page,base,course,lesson){
  const url=base+'#qb-lessons-'+course+'~learn='+lesson;
  await page.goto(url);
@@ -97,6 +126,7 @@ async function run(){
      await page.locator('.qvl-focus-nav .qvl-controls button').nth(1).click();
      assert.equal(await page.locator('.qvl-focus-scroll>.qvl-stage').isVisible(),false);
      assert.equal(await page.locator('.qvl-focus-scroll>.qvl-check').isVisible(),true);
+     if(course==='timss4math'&&lesson==='1-5')await semanticColors(page);
      await dots.nth(1).click();await settle(page);fits(await layout(page),'return from question');
      await page.locator('.qvl-focus-exit').click();
     }
@@ -122,6 +152,10 @@ async function run(){
    await page.waitForFunction(()=>document.querySelector('.qvl-guide-canvas')?.getAttribute('data-guide-target')==='1');
    await settle(page);
    assert.equal((await pointing(page,'second hundreds digit')).target.trim(),'٨');
+   await page.evaluate(()=>document.documentElement.setAttribute('data-theme','dark'));
+   await page.locator('.qvl-focus-nav .qvl-progress button').last().click();
+   await page.locator('.qvl-focus-nav .qvl-controls button').nth(1).click();
+   await settle(page);await semanticColors(page,'dark');
   }finally{await mobile.close()}
  }finally{await browser.close();await new Promise(r=>server.close(r))}
 }
