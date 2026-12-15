@@ -29,7 +29,7 @@ test('silent player is independent of audio, and new modules are precached',asyn
  const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8'),player=fs.readFileSync(path.join(root,'visual-lessons/player.mjs'),'utf8'),app=fs.readFileSync(path.join(root,'qabas-learn-master.js'),'utf8');
  assert.doesNotMatch(player,/new Audio|audioSource|prepareAudio|speechSynthesis|\.mp3|fetch\(/);
  assert.match(app,/m\.hasVisualLesson\(path,skill\)/);
- assert.match(sw,/visual-lessons\/\x27\+file/);for(const f of ['player.mjs','catalog.mjs','pilot-data.mjs','silent-data.mjs','math-layout.mjs'])assert.ok(sw.includes("'"+f+"'"));
+ assert.match(sw,/visual-lessons\/\x27\+file/);for(const f of ['player.mjs','catalog.mjs','pilot-data.mjs','silent-data.mjs','science-data.mjs','math-layout.mjs'])assert.ok(sw.includes("'"+f+"'"));
  assert.doesNotMatch(sw,/v3b\.fal\.media|visual-lessons\/v1\/.*\.mp3/);
  const {stepDuration}=await import('../visual-lessons/player.mjs');
  assert.ok(stepDuration(['اقرأ','العدد',''])>=7500);
@@ -80,7 +80,7 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
  }finally{Object.assign(global,saved)}
 });
 
-test('all 70 teaching steps mark only the authored focus and avoid dots next to numerals',async()=>{
+test('all 73 teaching steps mark only the authored focus and avoid dots next to numerals',async()=>{
  const {published}=await import('../visual-lessons/catalog.mjs');
  const {cleanNumberStops,focusCopy}=await import('../visual-lessons/player.mjs');
  let count=0;
@@ -93,7 +93,7 @@ test('all 70 teaching steps mark only the authored focus and avoid dots next to 
    for(const text of step)assert.doesNotMatch(cleanNumberStops(text),/[٠-٩۰-۹0-9]\.(?=\s|$)/u);
   });
  }
- assert.equal(count,70);
+ assert.equal(count,73);
  assert.equal(cleanNumberStops('الصورة القياسية: ٤٠٧٢٦٣.'),'الصورة القياسية: ٤٠٧٢٦٣');
  assert.equal(cleanNumberStops('٣.٥ و 3.5 و ٣٫٥.'),'٣.٥ و 3.5 و ٣٫٥');
  assert.equal(cleanNumberStops('الناتج ٣. نتحقق منه.'),'الناتج ٣؛ نتحقق منه.');
@@ -157,4 +157,25 @@ test('Arabic formulas keep each numeral intact, start at the right, and preserve
  const css=fs.readFileSync(path.join(root,'qabas-learn-master.css'),'utf8');
  assert.match(css,/text-align:right!important;text-align-last:right!important;word-spacing:normal!important/);
  assert.match(css,/\.qvl-details \.qvl-math-expression\{display:inline-flex!important;direction:rtl!important/);
+});
+
+test('science pilot: cell comparison, six kingdoms and particle animation teach distinct concepts',async()=>{
+ const {published}=await import('../visual-lessons/catalog.mjs');
+ const {lessonGuide}=await import('../visual-lessons/player.mjs');
+ const cells=published['timss4science|1-1'],kingdoms=published['timss4science|1-2'],mix=published['timss8science|1-1'];
+ assert.deepEqual([cells.steps.length,kingdoms.steps.length,mix.steps.length],[11,5,7]);
+ assert.equal(cells.steps[8][0],'أوجه الشبه');assert.equal(cells.steps[9][0],'أوجه الاختلاف');
+ assert.match(cells.visual(5),/data-qvl-focus="active" class="cellpart"><rect x="337"/);
+ assert.match(cells.visual(10),/خلية عضلية[^]*نسيج عضلي[^]*عضو: القلب[^]*جهاز الدوران/);
+ assert.equal((kingdoms.visual(0).match(/data-qvl-focus="active"/g)||[]).length,6);
+ assert.match(kingdoms.visual(3),/نواة محاطة بغشاء/);
+ assert.equal((mix.visual(3).match(/class="qvl-science-particle"/g)||[]).length,8);
+ for(const i of [0,1,2,4,5,6])assert.doesNotMatch(mix.visual(i),/qvl-science-particle/);
+ for(const sign of ['+','−'])assert.equal(mix.visual(3).split('</g>').filter(x=>x.includes('class="qvl-science-particle"')&&x.includes('>'+sign+'</text>')).length,4);
+ assert.match(mix.visual(5),/ملح زائد غير ذائب/);
+ assert.match(mix.question.explanation,/لم تختبر التجربة أقصى كمية/);
+ assert.equal(lessonGuide['timss8science|1-1'].targets[4][0],'0:0');
+ const css=fs.readFileSync(path.join(root,'qabas-learn-master.css'),'utf8');
+ assert.match(css,/@keyframes qvl-ion-dispersal/);
+ assert.match(css,/prefers-reduced-motion:reduce[^\n]*qvl-science-particle\{animation:none\}/);
 });
