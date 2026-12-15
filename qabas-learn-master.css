@@ -453,3 +453,63 @@ html:has(.qvl-focus-dialog[open]),body:has(.qvl-focus-dialog[open]){overflow:hid
  .qvl-focus-nav{padding-inline:.65rem}
  .qvl-focus-scroll{padding:.65rem}
 }
+
+/* Semantic visual-lesson controls. Scoped to the lesson because global button
+   and disabled styles otherwise wash out selected answers inside the modal. */
+.qvl-details{
+ --qvl-positive:#176b42;--qvl-positive-text:#fff;--qvl-positive-border:#12603a;
+ --qvl-negative:#fde5e2;--qvl-negative-text:#852b24;--qvl-negative-border:#b94035;
+ --qvl-nav-main:#17645b;--qvl-nav-main-text:#fff;--qvl-nav-main-border:#14574f;
+ --qvl-nav-prev:#e2f2eb;--qvl-nav-prev-text:#135348;--qvl-nav-prev-border:#79a99a;
+ --qvl-nav-auto:#fbe9b5;--qvl-nav-auto-text:#654710;--qvl-nav-auto-border:#bb9446;
+ --qvl-nav-restart:#e5effa;--qvl-nav-restart-text:#24567c;--qvl-nav-restart-border:#86aac9;
+ --qvl-inactive:#eef0ef;--qvl-inactive-text:#64716e;--qvl-inactive-border:#b7c0bc;
+ --qvl-choice:#fffdf6;--qvl-choice-text:#153f45;--qvl-choice-border:#9cb1a5;
+}
+:root[data-theme="dark"] .qvl-details{
+ --qvl-positive:#216a45;--qvl-positive-text:#f4fff5;--qvl-positive-border:#6cb28b;
+ --qvl-negative:#512c2a;--qvl-negative-text:#ffd5cf;--qvl-negative-border:#e18e82;
+ --qvl-nav-main:#286f63;--qvl-nav-main-text:#fff;--qvl-nav-main-border:#81b3a4;
+ --qvl-nav-prev:#29483e;--qvl-nav-prev-text:#d8f0e3;--qvl-nav-prev-border:#729f8e;
+ --qvl-nav-auto:#57451f;--qvl-nav-auto-text:#ffedbd;--qvl-nav-auto-border:#c8aa6b;
+ --qvl-nav-restart:#294159;--qvl-nav-restart-text:#d8eaff;--qvl-nav-restart-border:#7ea6c7;
+ --qvl-inactive:#303a39;--qvl-inactive-text:#aebcb8;--qvl-inactive-border:#626d69;
+ --qvl-choice:#223733;--qvl-choice-text:#ecf6ef;--qvl-choice-border:#759489;
+}
+.qvl-details .qvl-answers button.btn,.qvl-details .qvl-controls button.btn,.qvl-details .qvl-progress button.btn,.qvl-details .qvl-check button[data-qvl-action="retry"]{
+ background:var(--qvl-b-bg,var(--qvl-choice))!important;
+ border-color:var(--qvl-b-border,var(--qvl-choice-border))!important;
+ color:var(--qvl-b-text,var(--qvl-choice-text))!important;
+ box-shadow:none!important;filter:none!important;opacity:1!important;
+ /* Feedback must be immediate, not interpolated through misleading colors. */
+ transition:none!important;
+}
+.qvl-details .qvl-answers button.btn{border-width:2px!important;display:inline-flex!important;align-items:center;justify-content:center;gap:.45rem;flex-wrap:wrap}
+.qvl-details .qvl-answers button.btn :is(span,bdi){color:inherit!important}
+.qvl-details .qvl-answers button.btn:not(:disabled):not([data-qvl-answer]):hover{--qvl-b-bg:var(--qvl-nav-prev);--qvl-b-border:var(--qvl-nav-prev-border)}
+.qvl-details .qvl-answers button.btn:disabled:not([data-qvl-answer]),.qvl-details .qvl-controls button.btn:disabled:not([data-qvl-result]){
+ --qvl-b-bg:var(--qvl-inactive);--qvl-b-text:var(--qvl-inactive-text);--qvl-b-border:var(--qvl-inactive-border);cursor:default;
+}
+.qvl-details .qvl-answers button.btn[data-qvl-answer="correct"],.qvl-details .qvl-controls button.btn[data-qvl-result="correct"]{
+ --qvl-b-bg:var(--qvl-positive);--qvl-b-text:var(--qvl-positive-text);--qvl-b-border:var(--qvl-positive-border);
+}
+.qvl-details .qvl-answers button.btn[data-qvl-answer="wrong"]{
+ --qvl-b-bg:var(--qvl-negative);--qvl-b-text:var(--qvl-negative-text);--qvl-b-border:var(--qvl-negative-border);
+}
+.qvl-details .qvl-answer-label{min-width:0;max-width:100%;white-space:normal}
+.qvl-details .qvl-answer-mark{display:inline-grid;place-items:center;flex:none;width:1.45em;height:1.45em;border:1.5px solid currentColor;border-radius:50%;font:700 1em/1 system-ui,sans-serif;direction:ltr}
+.qvl-details .qvl-answer-mark[hidden]{display:none!important}
+.qvl-details .qvl-feedback[data-qvl-result]{border:1.5px solid var(--qvl-result-border);border-inline-start-width:5px;border-radius:.65rem;padding:.7rem .9rem;background:var(--qvl-result-bg)!important;color:var(--qvl-result-text)!important;font-weight:600}
+.qvl-details .qvl-feedback[data-qvl-result] :is(span,bdi){color:inherit!important}
+.qvl-details .qvl-feedback[data-qvl-result="correct"]{--qvl-result-bg:var(--qvl-nav-prev);--qvl-result-text:var(--qvl-nav-prev-text);--qvl-result-border:var(--qvl-positive-border)}
+.qvl-details .qvl-feedback[data-qvl-result="wrong"]{--qvl-result-bg:var(--qvl-negative);--qvl-result-text:var(--qvl-negative-text);--qvl-result-border:var(--qvl-negative-border)}
+.qvl-details .qvl-controls button.btn[data-qvl-action="next"],.qvl-details .qvl-progress button.btn[data-qvl-step="current"]{--qvl-b-bg:var(--qvl-nav-main);--qvl-b-text:var(--qvl-nav-main-text);--qvl-b-border:var(--qvl-nav-main-border)}
+.qvl-details .qvl-controls button.btn[data-qvl-action="previous"],.qvl-details .qvl-progress button.btn[data-qvl-step="visited"]{--qvl-b-bg:var(--qvl-nav-prev);--qvl-b-text:var(--qvl-nav-prev-text);--qvl-b-border:var(--qvl-nav-prev-border)}
+.qvl-details .qvl-controls button.btn[data-qvl-action="auto"]{--qvl-b-bg:var(--qvl-nav-auto);--qvl-b-text:var(--qvl-nav-auto-text);--qvl-b-border:var(--qvl-nav-auto-border)}
+.qvl-details .qvl-controls button.btn[data-qvl-action="auto"][aria-pressed="true"]{outline:2px solid var(--qvl-nav-auto-text)!important;outline-offset:-4px}
+.qvl-details .qvl-controls button.btn[data-qvl-action="restart"],.qvl-details .qvl-check button[data-qvl-action="retry"]{--qvl-b-bg:var(--qvl-nav-restart);--qvl-b-text:var(--qvl-nav-restart-text);--qvl-b-border:var(--qvl-nav-restart-border)}
+.qvl-details .qvl-progress button.btn[data-qvl-step="upcoming"]{--qvl-b-bg:var(--qvl-choice);--qvl-b-text:var(--qvl-choice-text);--qvl-b-border:var(--qvl-choice-border)}
+.qvl-details .qvl-progress button.btn[data-qvl-step="current"]{outline:2px solid var(--qvl-nav-main-border)!important;outline-offset:1px}
+ /* State takes priority over action color, including a locked correct result. */
+.qvl-details .qvl-controls button.btn:disabled:not([data-qvl-result]){--qvl-b-bg:var(--qvl-inactive);--qvl-b-text:var(--qvl-inactive-text);--qvl-b-border:var(--qvl-inactive-border)}
+.qvl-details .qvl-controls button.btn[data-qvl-result="correct"]{--qvl-b-bg:var(--qvl-positive);--qvl-b-text:var(--qvl-positive-text);--qvl-b-border:var(--qvl-positive-border)}

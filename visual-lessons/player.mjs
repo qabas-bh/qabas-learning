@@ -192,11 +192,11 @@ function makeGuide(lane,diagram,overlay,sprite,pointer,halo){
  const usable=()=>typeof diagram.querySelectorAll==='function'&&typeof overlay.getBoundingClientRect==='function';
  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
  const relative=(r,c)=>({x:r.left-c.left,y:r.top-c.top,width:r.width,height:r.height});
- const hide=()=>{sprite.hidden=true;pointer.hidden=true;halo.hidden=true};
+ const hide=()=>{sprite.hidden=true;pointer.hidden=true;halo.hidden=true;lastSize=''};
  function layout(animate=false){
    if(!usable()||!stops.length)return false;
    const c=overlay.getBoundingClientRect(),d=diagram.getBoundingClientRect(),l=lane.getBoundingClientRect();
-   if(c.width<10||c.height<10||d.height<1)return false;
+   if(c.width<10||c.height<10||d.height<1){hide();return false}
    sprite.hidden=false;const size=sprite.offsetWidth;
    if(!size||c.width<size||c.height<size){hide();return false}
    const focus=[...diagram.querySelectorAll('[data-qvl-focus="active"]')];
@@ -245,10 +245,10 @@ function makeGuide(lane,diagram,overlay,sprite,pointer,halo){
    if(stopped||!layout(true))return;
    if(position+1<stops.length&&!reduced())timer=window.setTimeout(()=>{timer=null;position++;visit()},1850);
  }
- function show(targets){pause();stops=targets||[0];position=0;stopped=false;visit()}
+ function show(targets){pause();stops=targets||[0];position=0;stopped=false;lastSize='';visit();refresh()}
  const observer=typeof ResizeObserver==='function'?new ResizeObserver(()=>{
    if(!usable())return;const c=overlay.getBoundingClientRect(),d=diagram.getBoundingClientRect(),key=`${Math.round(c.width)}:${Math.round(c.height)}:${Math.round(d.width)}:${Math.round(d.height)}`;
-   if(key!==lastSize){const wasHidden=!current;if(wasHidden&&!stopped)visit();else layout(false)}
+   if(key!==lastSize||sprite.hidden){if(sprite.hidden&&!stopped&&timer===null)visit();else layout(false)}
  }):null;
  observer?.observe(overlay);observer?.observe(diagram);observer?.observe(lane);
  // Fonts and animated laboratory shapes can settle after initial geometry.
@@ -256,7 +256,7 @@ function makeGuide(lane,diagram,overlay,sprite,pointer,halo){
  function refresh(){
    if(disposed||!usable())return;
    if(typeof window.requestAnimationFrame==='function'){
-     if(refreshFrame)return;refreshFrame=window.requestAnimationFrame(()=>{refreshFrame=0;if(!disposed)layout(false)});
+     if(refreshFrame)return;refreshFrame=window.requestAnimationFrame(()=>{refreshFrame=0;if(!disposed){if(sprite.hidden&&!stopped&&timer===null)visit();else layout(false)}});
    }else layout(false);
  }
  diagram.addEventListener('animationend',refresh);
@@ -287,32 +287,51 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
  stepLabel.setAttribute('aria-live','polite');
  const makeButton=(label,handler,primary=false)=>{const b=el('button','btn '+(primary?'primary':'secondary'),label);b.type='button';b.addEventListener('click',handler);return b};
  let index=0,running=false,timer=null,disposed=false,attempted=false,checking=false;
- const prev=makeButton('السابق',()=>checking?select(index):select(index-1)),next=makeButton('التالي',()=>{if(focusMode&&index===pilot.steps.length-1&&pilot.question)showCheck();else select(index+1)},true),auto=makeButton('تشغيل تلقائي',()=>running?stop():start()),restart=makeButton('من البداية',()=>{resetCheck();select(0)});
+ const visited=new Set();
+ const prev=makeButton('السابق',()=>checking?select(index):select(index-1)),next=makeButton('التالي',()=>{if(focusMode&&index===pilot.steps.length-1&&pilot.question)showCheck();else select(index+1)},true),auto=makeButton('تشغيل تلقائي',()=>running?stop():start()),restart=makeButton('من البداية',()=>{visited.clear();resetCheck();select(0)});
+ [[prev,'previous'],[next,'next'],[auto,'auto'],[restart,'restart']].forEach(([button,action])=>button.setAttribute('data-qvl-action',action));
  auto.setAttribute('aria-pressed','false');controls.append(prev,next,auto,restart);
  const check=el('section','learning-box qvl-check');
  const scrollArea=focusMode?el('div','qvl-focus-scroll'):null,nav=focusMode?el('div','qvl-focus-nav'):null;
- let feedback=null,answerButtons=[];
+ let feedback=null,answerButtons=[],answerMarks=[];
  if(pilot.question){
    const {prompt,choices,correct,explanation}=pilot.question;
    feedback=el('p','qvl-feedback');feedback.setAttribute('role','status');
    const answers=el('div','q-workspace-actions qvl-answers');
    choices.forEach((label,i)=>{
+     const mark=el('span','qvl-answer-mark');mark.setAttribute('aria-hidden','true');mark.hidden=true;
      const b=makeButton(cleanNumberStops(label),()=>{
        if(attempted)return;
-       answerButtons.forEach(x=>{x.classList.remove('qvl-wrong','qvl-correct');x.removeAttribute('aria-pressed')});
-       b.classList.add(i===correct?'qvl-correct':'qvl-wrong');b.setAttribute('aria-pressed','true');
-       if(i===correct){attempted=true;answerButtons.forEach(x=>x.disabled=true);renderText(feedback,'أحسنت! '+explanation)}
-       else feedback.textContent='جرّب مرة أخرى بعد مراجعة الخطوة.';
-     });b.dir=mathTokens(label).length===1?'ltr':'rtl';renderText(b,label);
-     answerButtons.push(b);answers.append(b);
+       clearAnswerStates();
+       const correctChoice=i===correct,result=correctChoice?'correct':'wrong';
+       b.classList.add(correctChoice?'qvl-correct':'qvl-wrong');
+       b.setAttribute('aria-pressed','true');b.setAttribute('data-qvl-answer',result);
+       b.setAttribute('aria-label',cleanNumberStops(label)+' — '+(correctChoice?'إجابة صحيحة':'إجابة غير صحيحة'));
+       mark.textContent=correctChoice?'✓':'×';mark.hidden=false;
+       feedback.setAttribute('data-qvl-result',result);
+       if(correctChoice){
+         attempted=true;answerButtons.forEach(x=>x.disabled=true);
+         renderText(feedback,'إجابة صحيحة! أحسنت! '+explanation);
+         if(checking){next.setAttribute('data-qvl-result','correct');next.textContent='تمّ التحقّق ✓'}
+       }else renderText(feedback,'إجابة غير صحيحة. جرّب مرة أخرى بعد مراجعة الخطوة.');
+     });b.dir=mathTokens(label).length===1?'ltr':'rtl';const answerLabel=el('span','qvl-answer-label');renderText(answerLabel,label);b.append(answerLabel,mark);
+     answerMarks.push(mark);answerButtons.push(b);answers.append(b);
    });
-   const retry=makeButton('أعد المحاولة',()=>resetCheck());
+   const retry=makeButton('أعد المحاولة',()=>resetCheck());retry.setAttribute('data-qvl-action','retry');
    const questionText=el('p',''),checkHeading=el('h4','','تحقّق من فهمك');checkHeading.tabIndex=-1;renderText(questionText,prompt);check.append(checkHeading,questionText,answers,feedback,retry);
  }
  const dots=pilot.steps.map((_,i)=>{const b=makeButton(ar(i+1),()=>select(i));b.setAttribute('aria-label','الخطوة '+ar(i+1));progress.append(b);return b});
- function resetCheck(){attempted=false;answerButtons.forEach(x=>{x.disabled=false;x.classList.remove('qvl-wrong','qvl-correct');x.removeAttribute('aria-pressed')});if(feedback)feedback.textContent=''}
+ function clearAnswerStates(){
+   answerButtons.forEach((x,i)=>{x.classList.remove('qvl-wrong','qvl-correct');x.removeAttribute('aria-pressed');x.removeAttribute('aria-label');x.removeAttribute('data-qvl-answer');answerMarks[i].hidden=true;answerMarks[i].textContent=''});
+ }
+ function resetCheck(){
+   attempted=false;clearAnswerStates();answerButtons.forEach(x=>x.disabled=false);
+   if(feedback){feedback.textContent='';feedback.removeAttribute('data-qvl-result')}
+   next.removeAttribute('data-qvl-result');if(checking)next.textContent='تحقّق من فهمك';
+ }
  function showCheck(){
    stop();checking=true;stage.hidden=true;check.hidden=false;next.disabled=true;prev.disabled=false;
+   if(attempted){next.setAttribute('data-qvl-result','correct');next.textContent='تمّ التحقّق ✓'}
    check.querySelector('h4')?.focus({preventScroll:true});
  }
  // Bring only the active pill into view on an overflowing horizontal strip.
@@ -324,7 +343,10 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
    if(delta)progress.scrollBy({left:delta,top:0,behavior:'instant'});
  }
  function render(){
-   checking=false;stage.hidden=false;
+   checking=false;const last=index===pilot.steps.length-1;
+   // Hide the quiz before measuring the revealed stage; otherwise both grid
+   // children briefly share the viewport and Qabas can be measured as hidden.
+   check.hidden=focusMode||!pilot.question||!last;stage.hidden=false;next.removeAttribute('data-qvl-result');visited.add(index);
    const d=pilot.steps[index];stepLabel.textContent='الخطوة '+ar(index+1)+' من '+ar(pilot.steps.length);
    title.textContent=cleanNumberStops(d[0]);renderText(cueText,guideData.cues[index]);renderText(description,d[1],focusCopy[visualKey(path,skill)]?.[index]);renderText(tip,d[2]);tip.hidden=!d[2];
    diagram.innerHTML=pilot.visual(index);diagram.firstElementChild?.classList.add('qvl-reveal');
@@ -333,9 +355,9 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
      if(box?.length===4&&box[2]>0&&box[3]>0)diagram.style?.setProperty('--qvl-aspect',String(box[2]/box[3]));
    }
    guide.show(guideData.targets[index]);
-   const last=index===pilot.steps.length-1;prev.disabled=index===0;next.disabled=last&&(!focusMode||!pilot.question);check.hidden=focusMode||!pilot.question||!last;
+   prev.disabled=index===0;next.disabled=last&&(!focusMode||!pilot.question);
    next.textContent=focusMode&&last&&pilot.question?'تحقّق من فهمك':'التالي';
-   dots.forEach((b,i)=>b.setAttribute('aria-current',i===index?'step':'false'));
+   dots.forEach((b,i)=>{b.setAttribute('aria-current',i===index?'step':'false');b.setAttribute('data-qvl-step',i===index?'current':visited.has(i)?'visited':'upcoming')});
    if(focusMode)revealDot();
  }
  function stop(){
@@ -354,7 +376,7 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
  }
  function start(){
    if(disposed)return;stop();
-   if(index===pilot.steps.length-1){index=0;resetCheck();render()}
+   if(index===pilot.steps.length-1){index=0;visited.clear();resetCheck();render()}
    running=true;auto.textContent='إيقاف مؤقت';auto.setAttribute('aria-pressed','true');status.textContent='التشغيل التلقائي';guide.show(guideData.targets[index]);schedule();
  }
  function dispose(){

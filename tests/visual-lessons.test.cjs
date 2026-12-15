@@ -66,10 +66,10 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
  const {mountVisualLesson,mountVisualFocus}=await import('../visual-lessons/player.mjs');
  const host=new Elem('div'),m=mountVisualLesson(host,'timss4math','1-3');
  const [stage,progress,controls,check]=host.children,[prev,next,auto,restart]=controls.children;
- assert.equal(created,0);assert.equal(prev.disabled,true);assert.equal(check.hidden,true);assert.equal(progress.children[0].attrs['aria-current'],'step');
- next.click();assert.equal(progress.children[1].attrs['aria-current'],'step');prev.click();assert.equal(progress.children[0].attrs['aria-current'],'step');
+ assert.equal(created,0);assert.equal(prev.disabled,true);assert.equal(check.hidden,true);assert.equal(progress.children[0].attrs['aria-current'],'step');assert.equal(progress.children[0].attrs['data-qvl-step'],'current');assert.equal(progress.children[1].attrs['data-qvl-step'],'upcoming');
+ next.click();assert.equal(progress.children[1].attrs['aria-current'],'step');assert.equal(progress.children[0].attrs['data-qvl-step'],'visited');prev.click();assert.equal(progress.children[0].attrs['aria-current'],'step');
  auto.click();assert.equal(auto.attrs['aria-pressed'],'true');fire();assert.equal(progress.children[1].attrs['aria-current'],'step');auto.click();assert.equal(todo,null);
- progress.children[3].click();assert.equal(next.disabled,true);assert.equal(check.hidden,false);const [,,answers,feedback]=check.children;answers.children[0].click();assert.match(feedback.textContent,/جرّب/);answers.children[1].click();assert.match(feedback.textContent,/أحسنت/);restart.click();assert.equal(progress.children[0].attrs['aria-current'],'step');
+ progress.children[3].click();assert.equal(next.disabled,true);assert.equal(check.hidden,false);const [,,answers,feedback]=check.children;answers.children[0].click();assert.match(feedback.textContent,/جرّب/);assert.equal(answers.children[0].attrs['data-qvl-answer'],'wrong');assert.equal(answers.children[0].children[1].textContent,'×');assert.equal(feedback.attrs['data-qvl-result'],'wrong');answers.children[1].click();assert.match(feedback.textContent,/أحسنت/);assert.equal(answers.children[1].attrs['data-qvl-answer'],'correct');assert.equal(answers.children[1].children[1].textContent,'✓');assert.equal(answers.children[1].disabled,true);assert.equal(answers.children[0].attrs['data-qvl-answer'],undefined);restart.click();assert.equal(feedback.attrs['data-qvl-result'],undefined);assert.equal(progress.children[1].attrs['data-qvl-step'],'upcoming');assert.equal(progress.children[0].attrs['aria-current'],'step');
  auto.click();for(let i=0;i<4;i++){assert.ok(todo);fire()}assert.equal(todo,null);assert.equal(auto.attrs['aria-pressed'],'false');assert.equal(progress.children[3].attrs['aria-current'],'step');
  m.dispose();assert.equal(todo,null);assert.equal(documentEvents.visibilitychange,undefined);
  const second=new Elem('div'),m2=mountVisualLesson(second,'timss4math','1-1');
@@ -96,7 +96,7 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
  assert.equal(focusNext.textContent,'تحقّق من فهمك');focusNext.click();assert.equal(focusCheck.hidden,false);assert.equal(focusStage.hidden,true);assert.equal(focusCheck.scrolled,undefined);assert.equal(scroller.scrollTop,123);
  focusPrev.click();assert.equal(focusStage.hidden,false);assert.equal(focusCheck.hidden,true);assert.equal(focusProgress.children[3].attrs['aria-current'],'step');
  focusNext.click();assert.equal(focusCheck.hidden,false);
- focusCheck.children[2].children[1].click();assert.match(focusCheck.children[3].textContent,/أحسنت/);
+ focusCheck.children[2].children[1].click();assert.match(focusCheck.children[3].textContent,/أحسنت/);assert.equal(focusNext.attrs['data-qvl-result'],'correct');assert.equal(focusNext.disabled,true);assert.match(focusNext.textContent,/تمّ التحقّق/);
  dialog.events.cancel({preventDefault(){}});assert.equal(dialog.open,false);assert.equal(document.activeElement,launch);
  f.open();assert.match(focusCheck.children[3].textContent,/أحسنت/);f.close();
  assert.equal(created,0);
