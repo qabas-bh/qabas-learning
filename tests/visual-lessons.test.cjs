@@ -171,6 +171,22 @@ test('guide is close to the exact teaching point without obscuring any drawing o
  assert.match(scene,/data-qvl-focus="active"[^]*?>٨<\/text>/);
  assert.deepEqual(lessonGuide['timss4math|1-5'].targets[2],[0,1]);
 });
+test('ordering uses a labelled linear number line with clearly proportional distances, not similar bars',async()=>{
+ const {published}=await import('../visual-lessons/catalog.mjs'),{lessonGuide}=await import('../visual-lessons/player.mjs');
+ const p=published['timss4math|1-5'];
+ for(const [step,points,low,high] of [[0,[31900,32500,32800],31800,33000],[3,[31900,32500,32800],31800,33000],[4,[4300,4800,5000],4200,5100]]){
+  const svg=p.visual(step);
+  assert.match(svg,/جزء من خط الأعداد/);assert.match(svg,/كل تدريجة ٣٠٠/);
+  const x=[...svg.matchAll(/<circle cx="([^"]+)" cy="129"/g)].map(m=>Number(m[1]));
+  assert.equal(x.length,3);
+  for(let i=0;i<3;i++)assert.ok(Math.abs(x[i]-(50+(points[i]-low)/(high-low)*500))<1e-8);
+  assert.ok(Math.abs((x[1]-x[0])/(x[2]-x[1])-(points[1]-points[0])/(points[2]-points[1]))<1e-8);
+  assert.ok(x[1]-x[0]>96&&x[2]-x[1]>96,'number labels must not overlap');
+ }
+ assert.match(p.visual(0),/الفرق ٦٠٠/);assert.match(p.visual(0),/الفرق ٣٠٠/);
+ assert.match(p.visual(3),/aria-label="٣٢٨٠٠ &gt; ٣٢٥٠٠ &gt; ٣١٩٠٠"/);
+ assert.deepEqual(lessonGuide['timss4math|1-5'].targets[0],['0:3','1:3','2:3']);
+});
 test('Arabic formulas keep each numeral intact, start at the right, and preserve comparison meaning',async()=>{
  const {mathTokens,mathVisualOrder,rtlSign}=await import('../visual-lessons/math-layout.mjs');
  assert.deepEqual(mathTokens('٧ × ١٠٠٠ = ٧٠٠٠'),['٧','×','١٠٠٠','=','٧٠٠٠']);
