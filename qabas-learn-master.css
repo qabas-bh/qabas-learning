@@ -380,18 +380,22 @@ html:has(.qvl-focus-dialog[open]),body:has(.qvl-focus-dialog[open]){overflow:hid
 .qvl-focus-header .qvl-focus-exit{flex:none;min-height:44px;max-width:44%;white-space:normal;font-size:.88rem;padding:.4rem .65rem}
 .qvl-focus-exit::before{content:"×";font:700 1.35em/1 system-ui,sans-serif;margin-inline-end:.35em}
 .qvl-focus-holder{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow:hidden}
-.qvl-focus-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(.65rem,1.7vw,1.4rem);scroll-padding:.6rem}
-.qvl-focus-scroll>.qvl-stage,.qvl-focus-scroll>.qvl-check{max-width:82rem;margin:0 auto 1rem}
+.qvl-focus-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(.65rem,1.7vw,1.4rem);scroll-padding:.6rem;container-type:size;container-name:qvl-focus-space}
+.qvl-focus-scroll>.qvl-stage,.qvl-focus-scroll>.qvl-check{max-width:82rem;margin:0 auto}
+.qvl-focus-scroll>.qvl-check:not([hidden]){margin-block-start:1rem;margin-block-end:.7rem}
 .qvl-focus-scroll>.qvl-stage{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(.7rem,1.7vw,1.4rem)}
 .qvl-focus-dialog .qvl-goal{padding:.65rem .85rem}
+/* The control itself displays the playback state; omit its duplicate caption. */
+.qvl-focus-dialog .qvl-goal .qvl-status{display:none}
 .qvl-focus-dialog .qvl-copy{gap:.7rem;font-size:clamp(1rem,1.55vw,1.22rem)}
 .qvl-focus-dialog .qvl-copy h4{font-size:clamp(1.1rem,1.8vw,1.45rem)}
 .qvl-focus-dialog .qvl-guide-canvas{--qvl-guide-size:clamp(66px,9vh,96px)}
-.qvl-focus-dialog .qvl-diagram svg{max-height:clamp(200px,calc(100dvh - 325px),680px)}
+/* Reserve room for the goal, spacing and Qabas lane within the actual scroll area. */
+.qvl-focus-dialog .qvl-diagram svg{max-height:clamp(190px,calc(100dvh - 470px),680px);max-height:clamp(190px,calc(100cqh - 235px),680px)}
 .qvl-focus-nav{flex:none;min-width:0;padding:.35rem max(1rem,env(safe-area-inset-right)) max(.5rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));border-top:1px solid var(--q-ui-line);background:var(--q-ui-paper,#faf9ef)}
 .qvl-focus-nav>.qvl-progress,.qvl-focus-nav>.qvl-controls{max-width:82rem;margin:0 auto}
 .qvl-focus-nav>.qvl-progress{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:.3rem;gap:.4rem}
-.qvl-focus-nav>.qvl-progress button{flex:none;min-width:40px;min-height:40px}
+.qvl-focus-nav>.qvl-progress button{flex:none;min-width:44px;min-height:44px}
 .qvl-focus-nav>.qvl-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
 .qvl-focus-nav>.qvl-controls>.btn{min-width:0;min-height:44px;padding:.4rem .35rem;white-space:normal;font-size:.94rem}
 @media(max-width:700px){
