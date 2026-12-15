@@ -284,3 +284,13 @@
 .qvl-feedback:empty{display:none}
 .qvl-details [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.qvl-visual .qvl-reveal{animation:none}}
+
+/* Visual lessons: current information only carries the accent; prior context stays readable. */
+.qvl-visual [data-qvl-focus="context"]{filter:grayscale(1);opacity:.74}
+.qvl-visual .cellpart[data-qvl-focus="context"]{opacity:.40}
+.qvl-visual [data-qvl-focus="active"]{opacity:1}
+.qvl-copy>p:not(.qvl-step){color:var(--q-ui-muted)}
+.qvl-emphasis{background:#f4dfa9;color:#153f45;font-weight:700;border-radius:.23em;padding:.08em .17em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.qvl-copy .qvl-tip{background:transparent;color:var(--q-ui-muted)}
+.qvl-number{unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
+.qvl-mascot{filter:saturate(.48);opacity:.83}
