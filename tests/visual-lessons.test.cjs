@@ -6,11 +6,11 @@ test('full inventory matches the existing 222-summary library',()=>{
  assert.equal(new Set(inv.map(x=>x.path+'|'+x.skill)).size,222);
  for(const e of inv)assert.ok(fs.existsSync(path.join(root,'lesson-summaries',e.path,e.skill+'.json')),e.path+' '+e.skill);
 });
-test('published catalogue matches inventory: 12 curated lessons, planned lessons stay hidden',async()=>{
+test('published catalogue matches inventory: 34 curated lessons, planned lessons stay hidden',async()=>{
  const {published,hasVisualLesson}=await import('../visual-lessons/catalog.mjs');
- assert.equal(Object.keys(published).length,12);
+ assert.equal(Object.keys(published).length,34);
  for(const e of inv)assert.equal(hasVisualLesson(e.path,e.skill),e.status==='published');
- assert.equal(hasVisualLesson('timss4math','2-1'),false);
+ assert.equal(hasVisualLesson('timss4math','4-1'),false);
 });
 test('each published lesson uses the approved curriculum summary, visual steps and a correct-index question',async()=>{
  const {published}=await import('../visual-lessons/catalog.mjs');
@@ -80,7 +80,7 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
  }finally{Object.assign(global,saved)}
 });
 
-test('all 73 teaching steps mark only the authored focus and avoid dots next to numerals',async()=>{
+test('all 169 teaching steps mark only the authored focus and avoid dots next to numerals',async()=>{
  const {published}=await import('../visual-lessons/catalog.mjs');
  const {cleanNumberStops,focusCopy}=await import('../visual-lessons/player.mjs');
  let count=0;
@@ -93,7 +93,7 @@ test('all 73 teaching steps mark only the authored focus and avoid dots next to 
    for(const text of step)assert.doesNotMatch(cleanNumberStops(text),/[٠-٩۰-۹0-9]\.(?=\s|$)/u);
   });
  }
- assert.equal(count,73);
+ assert.equal(count,169);
  assert.equal(cleanNumberStops('الصورة القياسية: ٤٠٧٢٦٣.'),'الصورة القياسية: ٤٠٧٢٦٣');
  assert.equal(cleanNumberStops('٣.٥ و 3.5 و ٣٫٥.'),'٣.٥ و 3.5 و ٣٫٥');
  assert.equal(cleanNumberStops('الناتج ٣. نتحقق منه.'),'الناتج ٣؛ نتحقق منه.');
@@ -108,7 +108,7 @@ test('all 73 teaching steps mark only the authored focus and avoid dots next to 
 test('every published lesson has one explicit goal, one actionable cue and valid ordered focus targets per step',async()=>{
  const {published}=await import('../visual-lessons/catalog.mjs');
  const {lessonGuide}=await import('../visual-lessons/player.mjs');
- assert.equal(Object.keys(lessonGuide).length,12);
+ assert.equal(Object.keys(lessonGuide).length,34);
  for(const [key,p] of Object.entries(published)){
   const g=lessonGuide[key];assert.ok(g.goal.length>25,key);assert.equal(g.cues.length,p.steps.length,key);assert.equal(g.targets.length,p.steps.length,key);
   for(let i=0;i<p.steps.length;i++){
@@ -217,4 +217,24 @@ test('stirring comparison animates only the stirred spoon and shows equal solute
  const css=fs.readFileSync(path.join(root,'qabas-learn-master.css'),'utf8');
  assert.match(css,/@keyframes qvl-stir-spoon/);
  assert.match(css,/prefers-reduced-motion:reduce[^\n]*qvl-stir-done\{animation:none\}/);
+});
+
+test('batch v7 integrates all 22 newly curated lessons with local science media and motion',async()=>{
+ const {published}=await import('../visual-lessons/catalog.mjs');
+ const {batchMath}=await import('../visual-lessons/batch-math.mjs');
+ const {batchScience}=await import('../visual-lessons/batch-science.mjs');
+ assert.equal(Object.keys(batchMath).length,19);assert.equal(Object.keys(batchScience).length,3);
+ for(const k of [...Object.keys(batchMath),...Object.keys(batchScience)])assert.equal(inv.find(e=>e.path+'|'+e.skill===k).status,'published');
+ for(const name of ['roots','seedling','fern','moss','fish','jellyfish','sparrow','bat']){
+  const b=fs.readFileSync(path.join(root,'visual-lessons/science-photos/'+name+'.webp'));
+  assert.equal(b.subarray(8,12).toString(),'WEBP');assert.ok(b.length>1000);
+  assert.ok(fs.readFileSync(path.join(root,'visual-lessons/science-photo-credits.html'),'utf8').includes('science-photos/'+name+'.webp'));
+  assert.ok(fs.readFileSync(path.join(root,'service-worker.js'),'utf8').includes("'"+name+"'"));
+ }
+ const plants=published['timss4science|2-1'],animals=published['timss4science|2-2'],acid=published['timss8science|1-2'];
+ assert.match(plants.visual(1),/qvl-water-flow/);assert.match(plants.visual(3),/fern.webp/);
+ assert.match(animals.visual(0),/fish.webp/);assert.match(animals.visual(3),/bat.webp/);
+ assert.match(acid.visual(4),/qvl-litmus-dip/);assert.match(acid.visual(4),/qvl-litmus-red/);
+ const css=fs.readFileSync(path.join(root,'qabas-learn-master.css'),'utf8');assert.match(css,/@keyframes qvl-water-flow/);assert.match(css,/@keyframes qvl-litmus-red/);
+ assert.match(css,/prefers-reduced-motion:reduce[^\n]*qvl-water-flow[^\n]*animation:none/);
 });

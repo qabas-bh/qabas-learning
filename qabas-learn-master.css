@@ -354,3 +354,12 @@
 .qvl-guide-canvas .qvl-stir-done{animation:qvl-stir-finish .3s ease-out var(--finish) both}
 @keyframes qvl-stir-finish{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.qvl-guide-canvas .qvl-stir-sugar,.qvl-guide-canvas .qvl-stir-spoon,.qvl-guide-canvas .qvl-stir-flow,.qvl-guide-canvas .qvl-stir-done{animation:none}}
+
+/* Water transport and indicator demonstrations, with a static reduced-motion state. */
+.qvl-guide-canvas .qvl-water-flow{animation:qvl-water-flow 1.5s linear 4 both}
+@keyframes qvl-water-flow{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+.qvl-guide-canvas .qvl-litmus-dip{animation:qvl-litmus-dip 2.2s ease-in-out both;transform-box:view-box}
+.qvl-guide-canvas .qvl-litmus-red{animation:qvl-litmus-red 2.2s linear both}
+@keyframes qvl-litmus-dip{0%{transform:translateY(-48px)}35%,70%{transform:translateY(15px)}100%{transform:translateY(0)}}
+@keyframes qvl-litmus-red{0%,38%{opacity:0}70%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.qvl-guide-canvas .qvl-water-flow,.qvl-guide-canvas .qvl-litmus-dip,.qvl-guide-canvas .qvl-litmus-red{animation:none}}
