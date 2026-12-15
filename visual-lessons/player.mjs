@@ -300,7 +300,7 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
    const answers=el('div','q-workspace-actions qvl-answers');
    choices.forEach((label,i)=>{
      const mark=el('span','qvl-answer-mark');mark.setAttribute('aria-hidden','true');mark.hidden=true;
-     const b=makeButton(cleanNumberStops(label),()=>{
+     const b=makeButton('',()=>{
        if(attempted)return;
        clearAnswerStates();
        const correctChoice=i===correct,result=correctChoice?'correct':'wrong';
@@ -314,7 +314,7 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
          renderText(feedback,'إجابة صحيحة! أحسنت! '+explanation);
          if(checking){next.setAttribute('data-qvl-result','correct');next.textContent='تمّ التحقّق ✓'}
        }else renderText(feedback,'إجابة غير صحيحة. جرّب مرة أخرى بعد مراجعة الخطوة.');
-     });b.dir=mathTokens(label).length===1?'ltr':'rtl';const answerLabel=el('span','qvl-answer-label');renderText(answerLabel,label);b.append(answerLabel,mark);
+     });b.dir=mathTokens(label).length===1?'ltr':'rtl';const answerLabel=el('span','qvl-answer-label');renderText(answerLabel,label);b.replaceChildren(answerLabel,mark);
      answerMarks.push(mark);answerButtons.push(b);answers.append(b);
    });
    const retry=makeButton('أعد المحاولة',()=>resetCheck());retry.setAttribute('data-qvl-action','retry');
