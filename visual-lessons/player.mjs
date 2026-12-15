@@ -243,7 +243,12 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
  function render(){
    const d=pilot.steps[index];stepLabel.textContent='الخطوة '+ar(index+1)+' من '+ar(pilot.steps.length);
    title.textContent=cleanNumberStops(d[0]);renderText(cueText,guideData.cues[index]);renderText(description,d[1],focusCopy[visualKey(path,skill)]?.[index]);renderText(tip,d[2]);tip.hidden=!d[2];
-   diagram.innerHTML=pilot.visual(index);diagram.firstElementChild?.classList.add('qvl-reveal');guide.show(guideData.targets[index]);
+   diagram.innerHTML=pilot.visual(index);diagram.firstElementChild?.classList.add('qvl-reveal');
+   if(focusMode){
+     const box=diagram.firstElementChild?.getAttribute?.('viewBox')?.trim().split(/\s+/).map(Number);
+     if(box?.length===4&&box[2]>0&&box[3]>0)diagram.style?.setProperty('--qvl-aspect',String(box[2]/box[3]));
+   }
+   guide.show(guideData.targets[index]);
    const last=index===pilot.steps.length-1;prev.disabled=index===0;next.disabled=last&&(!focusMode||!pilot.question);check.hidden=!pilot.question||!last;
    next.textContent=focusMode&&last&&pilot.question?'تحقّق من فهمك':'التالي';
    dots.forEach((b,i)=>b.setAttribute('aria-current',i===index?'step':'false'));
@@ -286,9 +291,13 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
 // browser chrome takeover is required, so the same flow works on touch devices.
 export function mountVisualFocus(entry,path,skill,lessonTitle){
  const id='qvl-focus-'+path+'-'+skill;
- const trigger=el('button','btn secondary qvl-focus-launch','شاهد وتعلّم');trigger.type='button';
- trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls',id);trigger.setAttribute('aria-expanded','false');
- const expand=el('span','qvl-focus-expand','⛶');expand.setAttribute('aria-hidden','true');trigger.append(expand);
+ const trigger=el('button','qvl-focus-launch');trigger.type='button';
+ trigger.setAttribute('aria-label','شاهد وتعلّم');trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls',id);trigger.setAttribute('aria-expanded','false');
+ const portrait=el('img','qvl-launch-mascot');portrait.src=new URL('../assets/visual-v2/mascot/explain.webp',import.meta.url);portrait.alt='';portrait.decoding='async';
+ const launchCopy=el('span','qvl-launch-copy'),launchTitle=el('strong','qvl-launch-title','شاهد وتعلّم'),launchHint=el('span','qvl-launch-hint','شرح مرئي تفاعلي خطوة بخطوة');
+ launchCopy.append(launchTitle,launchHint);
+ const play=el('span','qvl-launch-play');play.setAttribute('aria-hidden','true');
+ trigger.append(portrait,launchCopy,play);
  const dialog=el('dialog','qvl-details qvl-focus-dialog');dialog.id=id;dialog.setAttribute('aria-labelledby',id+'-title');dialog.setAttribute('aria-modal','true');
  const header=el('header','qvl-focus-header'),heading=el('h2','qvl-focus-heading',lessonTitle);heading.id=id+'-title';
  const exit=el('button','btn secondary qvl-focus-exit','الخروج من الشرح');exit.type='button';

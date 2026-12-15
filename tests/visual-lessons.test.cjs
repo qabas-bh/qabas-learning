@@ -84,6 +84,8 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
  const entry=new Elem('section'),f=mountVisualFocus(entry,'timss4math','1-3','عنوان الدرس');
  const [launch,dialog]=entry.children,[header,holder]=dialog.children,[heading,exit]=header.children;
  assert.equal(dialog.open,undefined);assert.equal(launch.attrs['aria-haspopup'],'dialog');
+ assert.equal(launch.attrs['aria-label'],'شاهد وتعلّم');assert.match(launch.textContent,/شرح مرئي تفاعلي خطوة بخطوة/);
+ assert.equal(launch.children[0].tagName,'img');assert.equal(launch.children[2].className,'qvl-launch-play');
  launch.click();assert.equal(dialog.open,true);assert.equal(document.activeElement,exit);
  const [scroller,nav]=holder.children,[focusStage,focusCheck]=scroller.children,[focusProgress,focusControls]=nav.children;
  const [focusPrev,focusNext,focusAuto,focusRestart]=focusControls.children;
@@ -291,4 +293,7 @@ test('visual focus opens with native modal semantics and separates scrollable le
  assert.match(css,/\.qvl-focus-dialog\{[^}]*height:100dvh/);
  assert.match(css,/\.qvl-focus-scroll\{flex:1;min-height:0;overflow:auto/);
  assert.match(css,/\.qvl-focus-nav\{flex:none/);
+ assert.match(css,/\.qvl-focus-dialog \.qvl-diagram svg\{width:100%;height:auto;max-height:none/);
+ assert.match(css,/width:clamp\(min\(100%,max\(75%,30rem\)\),calc\(\(100cqh - var\(--qvl-diagram-reserve\)\) \* var\(--qvl-aspect,1\.6\)\),100%\)/);
+ assert.doesNotMatch(css,/\.qvl-focus-dialog \.qvl-diagram svg\{max-height:(?:clamp|240px)/);
 });

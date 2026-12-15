@@ -368,9 +368,22 @@
 
 /* Immersive visual lessons: a full-viewport modal, with controls always outside
    the scrolling teaching stage. Native dialog keeps the rest of the page inert. */
-.qvl-entry{margin-block:.8rem}
-.qvl-focus-launch{width:100%;min-height:48px;display:flex!important;justify-content:space-between;align-items:center;gap:.6rem;text-align:start;font-family:var(--q-ui-heading);font-weight:700;color:var(--q-ui-ink)}
-.qvl-focus-expand{font-family:system-ui,sans-serif;font-size:1.4em;line-height:1}
+/* A recognisable visual-lesson card, not a generic fullscreen control. */
+.qvl-entry.learning-box{margin-block:.8rem;padding:0!important;border:0;background:transparent;box-shadow:none}
+.qvl-entry>.qvl-focus-launch{appearance:none;box-sizing:border-box;width:100%;min-height:112px;display:grid!important;grid-template-columns:clamp(68px,9vw,116px) minmax(0,1fr) auto;align-items:center;gap:clamp(.65rem,2vw,1.2rem);padding:.65rem 1rem;text-align:right;direction:rtl;border:1.5px solid #8eb7a8;border-radius:var(--q-ui-panel-radius,1rem);background:#e9f3ec;color:#153f45;cursor:pointer;box-shadow:0 3px 0 #d4e4d9;transition:background .18s,border-color .18s}
+.qvl-entry>.qvl-focus-launch:hover{background:#dceee3;border-color:#23776e}
+.qvl-entry>.qvl-focus-launch:focus-visible{outline:3px solid #23776e;outline-offset:3px}
+.qvl-launch-mascot{display:block;width:100%;height:clamp(68px,8vw,104px);object-fit:contain;justify-self:center}
+.qvl-launch-copy{display:grid;gap:.25rem;min-width:0}
+.qvl-launch-title{font:700 clamp(1.2rem,2.5vw,1.65rem)/1.45 var(--q-ui-heading,Tahoma,sans-serif);color:#153f45}
+.qvl-launch-hint{font:500 clamp(.83rem,1.6vw,1rem)/1.5 var(--q-ui-body,Tahoma,sans-serif);color:#41675c}
+.qvl-launch-play{display:grid;place-items:center;width:clamp(46px,5vw,64px);height:clamp(46px,5vw,64px);flex:none;border-radius:50%;background:#17645b;color:#fff;box-shadow:0 2px 0 #105148}
+:root[data-theme="dark"] .qvl-entry>.qvl-focus-launch{background:#213c38;border-color:#557e72;box-shadow:0 3px 0 #142c29;color:#e6f2eb}
+:root[data-theme="dark"] .qvl-entry>.qvl-focus-launch:hover{background:#2a4b44}
+:root[data-theme="dark"] .qvl-launch-title{color:#edf6f0}
+:root[data-theme="dark"] .qvl-launch-hint{color:#b0d0c1}
+.qvl-launch-play::after{content:"";display:block;width:0;height:0;border-block:10px solid transparent;border-left:16px solid currentColor;margin-left:3px}
+@media(max-width:420px){.qvl-entry>.qvl-focus-launch{grid-template-columns:64px minmax(0,1fr) 46px;gap:.55rem;padding:.55rem .65rem;min-height:88px}.qvl-launch-mascot{height:68px}}
 html:has(.qvl-focus-dialog[open]),body:has(.qvl-focus-dialog[open]){overflow:hidden!important;overscroll-behavior:none}
 .qvl-focus-dialog{display:none;position:fixed;inset:0;margin:0!important;width:100%;height:100vh;height:100dvh;max-width:none!important;max-height:none!important;min-width:0;min-height:0;box-sizing:border-box;border:0;border-radius:0;padding:0;background:var(--q-ui-paper,#faf9ef);color:var(--q-ui-ink);direction:rtl;overflow:hidden;z-index:2147483000}
 .qvl-focus-dialog[open]{display:flex;flex-direction:column}
@@ -380,37 +393,47 @@ html:has(.qvl-focus-dialog[open]),body:has(.qvl-focus-dialog[open]){overflow:hid
 .qvl-focus-header .qvl-focus-exit{flex:none;min-height:44px;max-width:44%;white-space:normal;font-size:.88rem;padding:.4rem .65rem}
 .qvl-focus-exit::before{content:"×";font:700 1.35em/1 system-ui,sans-serif;margin-inline-end:.35em}
 .qvl-focus-holder{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow:hidden}
-.qvl-focus-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(.65rem,1.7vw,1.4rem);scroll-padding:.6rem;container-type:size;container-name:qvl-focus-space}
-.qvl-focus-scroll>.qvl-stage,.qvl-focus-scroll>.qvl-check{max-width:82rem;margin:0 auto}
+.qvl-focus-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(.5rem,1.1vw,1rem);scroll-padding:.6rem;container-type:size;container-name:qvl-focus-space}
+.qvl-focus-scroll>.qvl-stage,.qvl-focus-scroll>.qvl-check{max-width:110rem;margin:0 auto}
 .qvl-focus-scroll>.qvl-check:not([hidden]){margin-block-start:1rem;margin-block-end:.7rem}
-.qvl-focus-scroll>.qvl-stage{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(.7rem,1.7vw,1.4rem)}
-.qvl-focus-dialog .qvl-goal{padding:.65rem .85rem}
+.qvl-focus-scroll>.qvl-stage{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:clamp(.6rem,1.2vw,1.1rem)}
+.qvl-focus-dialog .qvl-goal{padding:.45rem .7rem}
 /* The control itself displays the playback state; omit its duplicate caption. */
 .qvl-focus-dialog .qvl-goal .qvl-status{display:none}
-.qvl-focus-dialog .qvl-copy{gap:.7rem;font-size:clamp(1rem,1.55vw,1.22rem)}
+.qvl-focus-dialog .qvl-copy{gap:.65rem;font-size:clamp(1rem,1.55vw,1.25rem)}
 .qvl-focus-dialog .qvl-copy h4{font-size:clamp(1.1rem,1.8vw,1.45rem)}
-.qvl-focus-dialog .qvl-guide-canvas{--qvl-guide-size:clamp(66px,9vh,96px)}
-/* Reserve room for the goal, spacing and Qabas lane within the actual scroll area. */
-.qvl-focus-dialog .qvl-diagram svg{max-height:clamp(190px,calc(100dvh - 470px),680px);max-height:clamp(190px,calc(100cqh - 235px),680px)}
+
+.qvl-focus-dialog .qvl-guide-canvas{--qvl-guide-size:clamp(66px,9vh,96px);--qvl-diagram-reserve:165px}
+ /* Scale against the actual SVG aspect ratio, never a height clamp on a full-width
+    SVG (which letterboxes its contents). Preserve a readable width even on short
+    or zoomed windows; the teaching stage then scrolls while controls stay fixed. */
+.qvl-focus-dialog .qvl-diagram svg{width:100%;height:auto;max-height:none;margin-inline:auto;max-width:100%}
+@supports(width:1cqh){
+ .qvl-focus-dialog .qvl-diagram svg{width:clamp(min(100%,max(75%,30rem)),calc((100cqh - var(--qvl-diagram-reserve)) * var(--qvl-aspect,1.6)),100%)}
+}
+@media(max-height:760px) and (min-width:801px){
+ .qvl-focus-dialog .qvl-guide-canvas{--qvl-guide-size:64px;--qvl-diagram-reserve:132px}
+ .qvl-focus-dialog .qvl-guide-lane{height:calc(var(--qvl-guide-size) + 22px)}
+}
 .qvl-focus-nav{flex:none;min-width:0;padding:.35rem max(1rem,env(safe-area-inset-right)) max(.5rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));border-top:1px solid var(--q-ui-line);background:var(--q-ui-paper,#faf9ef)}
-.qvl-focus-nav>.qvl-progress,.qvl-focus-nav>.qvl-controls{max-width:82rem;margin:0 auto}
+.qvl-focus-nav>.qvl-progress,.qvl-focus-nav>.qvl-controls{max-width:110rem;margin:0 auto}
 .qvl-focus-nav>.qvl-progress{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:.3rem;gap:.4rem}
 .qvl-focus-nav>.qvl-progress button{flex:none;min-width:44px;min-height:44px}
 .qvl-focus-nav>.qvl-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
 .qvl-focus-nav>.qvl-controls>.btn{min-width:0;min-height:44px;padding:.4rem .35rem;white-space:normal;font-size:.94rem}
-@media(max-width:700px){
+@media(max-width:800px){
  .qvl-focus-scroll>.qvl-stage{grid-template-columns:minmax(0,1fr)}
  .qvl-focus-scroll .qvl-goal{grid-template-columns:1fr}
  .qvl-focus-scroll .qvl-goal .qvl-status{grid-column:1}
  .qvl-focus-scroll .qvl-copy{order:1}
  .qvl-focus-scroll .qvl-guide-canvas{order:2;--qvl-guide-size:74px}
- .qvl-focus-dialog .qvl-diagram svg{max-height:none}
+ .qvl-focus-dialog .qvl-diagram svg{width:100%;max-height:none}
  .qvl-focus-nav>.qvl-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
  .qvl-focus-nav{padding-inline:.65rem}
  .qvl-focus-scroll{padding:.65rem}
 }
-@media(max-height:480px) and (min-width:701px){
+@media(max-height:480px) and (min-width:801px){
  .qvl-focus-scroll>.qvl-stage{gap:.6rem}
- .qvl-focus-dialog .qvl-diagram svg{max-height:240px}
- .qvl-focus-nav>.qvl-progress button{min-height:36px}
+ .qvl-focus-dialog .qvl-guide-canvas{--qvl-guide-size:58px;--qvl-diagram-reserve:110px}
+ .qvl-focus-nav>.qvl-progress button{min-height:44px}
 }
