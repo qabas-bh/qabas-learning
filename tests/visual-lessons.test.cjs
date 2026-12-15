@@ -50,6 +50,11 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
   set innerHTML(v){this.html=v;this.children=[new Elem('svg')]}
   get firstElementChild(){return this.children[0]}
   click(){if(!this.disabled)this.events.click?.()}
+  focus(){global.document.activeElement=this}
+  showModal(){this.open=true}
+  close(){this.open=false;this.events.close?.()}
+  querySelector(tag){return this.children.find(x=>x.tagName===tag)||null}
+  scrollIntoView(){this.scrolled=true}
  }
  let todo=null,created=0,documentEvents={};const fire=()=>{const cb=todo;todo=null;cb()};
  global.document={body:new Elem('body'),createElement:tag=>new Elem(tag),addEventListener:(k,cb)=>documentEvents[k]=cb,removeEventListener:k=>delete documentEvents[k],hidden:false};
@@ -58,7 +63,7 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
  global.Audio=class{constructor(){created++;throw Error('Silent lessons must never construct Audio')}};
  global.setTimeout=cb=>{todo=cb;return 1};global.clearTimeout=()=>{todo=null};
  try{
- const {mountVisualLesson}=await import('../visual-lessons/player.mjs');
+ const {mountVisualLesson,mountVisualFocus}=await import('../visual-lessons/player.mjs');
  const host=new Elem('div'),m=mountVisualLesson(host,'timss4math','1-3');
  const [stage,progress,controls,check]=host.children,[prev,next,auto,restart]=controls.children;
  assert.equal(created,0);assert.equal(prev.disabled,true);assert.equal(check.hidden,true);assert.equal(progress.children[0].attrs['aria-current'],'step');
@@ -76,6 +81,20 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
  assert.equal(formula.className,'qvl-math-expression');assert.equal(formula.dir,'rtl');
  assert.deepEqual(formula.children.map(e=>e.textContent),['٣','+','٦٠','+','٢٠٠','+','٧٠٠٠','+','٤٠٠٠٠٠']);
  m2.dispose();
+ const entry=new Elem('section'),f=mountVisualFocus(entry,'timss4math','1-3','عنوان الدرس');
+ const [launch,dialog]=entry.children,[header,holder]=dialog.children,[heading,exit]=header.children;
+ assert.equal(dialog.open,undefined);assert.equal(launch.attrs['aria-haspopup'],'dialog');
+ launch.click();assert.equal(dialog.open,true);assert.equal(document.activeElement,exit);
+ const [scroller,nav]=holder.children,[focusStage,focusCheck]=scroller.children,[focusProgress,focusControls]=nav.children;
+ const [focusPrev,focusNext,focusAuto,focusRestart]=focusControls.children;
+ focusNext.click();assert.equal(focusProgress.children[1].attrs['aria-current'],'step');
+ focusAuto.click();assert.ok(todo);exit.click();assert.equal(dialog.open,false);assert.equal(todo,null);assert.equal(document.activeElement,launch);
+ launch.click();assert.strictEqual(holder.children[0],scroller);assert.equal(focusProgress.children[1].attrs['aria-current'],'step');
+ focusProgress.children[3].click();assert.equal(focusCheck.hidden,false);assert.equal(focusNext.disabled,false);
+ assert.equal(focusNext.textContent,'تحقّق من فهمك');focusNext.click();assert.equal(focusCheck.scrolled,true);
+ focusCheck.children[2].children[1].click();assert.match(focusCheck.children[3].textContent,/أحسنت/);
+ dialog.events.cancel({preventDefault(){}});assert.equal(dialog.open,false);assert.equal(document.activeElement,launch);
+ f.open();assert.match(focusCheck.children[3].textContent,/أحسنت/);f.close();
  assert.equal(created,0);
  }finally{Object.assign(global,saved)}
 });
@@ -260,4 +279,16 @@ test('litmus explicitly demonstrates acid, base and neutral with correct colors 
  const css=fs.readFileSync(path.join(root,'qabas-learn-master.css'),'utf8');
  assert.match(css,/@keyframes qvl-litmus-change\{0%,38%\{opacity:0\}/);
  assert.match(css,/prefers-reduced-motion:reduce[^\n]*qvl-litmus-change\{animation:none\}/);
+});
+
+test('visual focus opens with native modal semantics and separates scrollable lessons from fixed controls',()=>{
+ const app=fs.readFileSync(path.join(root,'qabas-learn-master.js'),'utf8'),player=fs.readFileSync(path.join(root,'visual-lessons/player.mjs'),'utf8'),css=fs.readFileSync(path.join(root,'qabas-learn-master.css'),'utf8');
+ assert.match(app,/m\.mountVisualFocus\(panel,path,skill,course.title\)/);
+ assert.match(player,/dialog.showModal\(\)/);
+ assert.match(player,/dialog.addEventListener\('cancel'/);
+ assert.match(player,/scrollArea.append\(stage,check\);nav.append\(progress,controls\)/);
+ assert.match(css,/\.qvl-focus-dialog\[open\]\{display:flex;flex-direction:column\}/);
+ assert.match(css,/\.qvl-focus-dialog\{[^}]*height:100dvh/);
+ assert.match(css,/\.qvl-focus-scroll\{flex:1;min-height:0;overflow:auto/);
+ assert.match(css,/\.qvl-focus-nav\{flex:none/);
 });
