@@ -1,4 +1,4 @@
-const version='2026-12-15-visual-lesson-focus-v2';
+const version='2026-12-15-visual-lesson-guided-v3';
 const cleanQuestionCrops=[
   './assets/assessment-questions/timss4math-source-ch1-19-graph.webp',
   './assets/assessment-questions/timss4math-source-memo2-measure-8-graph.webp',
