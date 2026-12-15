@@ -127,7 +127,7 @@ async function run(){
      assert.equal(await page.locator('.qvl-focus-scroll>.qvl-stage').isVisible(),false);
      assert.equal(await page.locator('.qvl-focus-scroll>.qvl-check').isVisible(),true);
      if(course==='timss4math'&&lesson==='1-5')await semanticColors(page);
-     await dots.nth(1).click();await settle(page);fits(await layout(page),'return from question');
+     await dots.nth(1).click();await settle(page);fits(await layout(page),'return from question '+course+' '+lesson);await pointing(page,'return from question '+course+' '+lesson);
      await page.locator('.qvl-focus-exit').click();
     }
     console.log('Fits landscape '+viewport.width+'x'+viewport.height+'; exact teaching targets, no mascot overlap, stable steps and separate quiz passed');
