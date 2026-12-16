@@ -131,7 +131,7 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
  }finally{Object.assign(global,saved)}
 });
 
-test('all 943 teaching steps mark only the authored focus and avoid dots next to numerals',async()=>{
+test('all teaching steps mark only the authored focus and avoid dots next to numerals',async()=>{
  const {published}=await import('../visual-lessons/catalog.mjs');
  const {cleanNumberStops,focusCopy}=await import('../visual-lessons/player.mjs');
  let count=0;
@@ -144,7 +144,7 @@ test('all 943 teaching steps mark only the authored focus and avoid dots next to
    for(const text of step)assert.doesNotMatch(cleanNumberStops(text),/[٠-٩۰-۹0-9]\.(?=\s|$)/u);
   });
  }
- assert.equal(count,943);
+ assert.equal(count,974);
  assert.equal(cleanNumberStops('الصورة القياسية: ٤٠٧٢٦٣.'),'الصورة القياسية: ٤٠٧٢٦٣');
  assert.equal(cleanNumberStops('٣.٥ و 3.5 و ٣٫٥.'),'٣.٥ و 3.5 و ٣٫٥');
  assert.equal(cleanNumberStops('الناتج ٣. نتحقق منه.'),'الناتج ٣؛ نتحقق منه.');
@@ -395,8 +395,8 @@ test('all 16 remaining grade-four science lessons are complete, photographs loca
  assert.equal(Object.keys(grade4ScienceLessons).length,16);
  assert.equal(Object.keys(published).filter(k=>k.startsWith('timss4science|')).length,20);
  const svgs=Object.values(grade4ScienceLessons).flatMap(lesson=>lesson.steps.map((s,i)=>lesson.visual(i)));
- assert.equal(svgs.length,64);assert.equal(new Set(svgs).size,64);
- for(const n of ['frog','grasshopper','camel','fossil']){
+ assert.equal(svgs.length,65);assert.equal(new Set(svgs).size,65);
+ for(const n of ['frog','grasshopper','camel','fossil','condensation']){
    const photo=path.join(root,'visual-lessons','science-photos',n+'.webp');
    assert.ok(fs.statSync(photo).size>10000,n);
    assert.ok(svgs.some(s=>s.includes('/science-photos/'+n+'.webp')),n);
@@ -406,7 +406,14 @@ test('all 16 remaining grade-four science lessons are complete, photographs loca
  assert.ok(svgs.filter(s=>s.includes('qvl-sc-')).length>=10);
  const css=fs.readFileSync(path.join(root,'qabas-learn-master.css'),'utf8');
  assert.match(css,/prefers-reduced-motion:reduce[^]*qvl-sc-flow[^}]*animation:none/);
- for(const lesson of Object.values(grade4ScienceLessons)){assert.equal(lesson.steps.length,4);assert.equal(new Set(lesson.question.choices).size,3);}
+ for(const [key,lesson] of Object.entries(grade4ScienceLessons)){assert.equal(lesson.steps.length,key==='timss4science|3-2'?5:4);assert.equal(new Set(lesson.question.choices).size,3);}
+ const changes=published['timss4science|3-2'];
+ assert.deepEqual(changes.steps.map(([title])=>title),['الانصهار','التجمّد','التبخّر','التكثّف','تكوّن الصدأ']);
+ const model=changes.visual(3);
+ assert.match(model,/x1="383" y1="109" x2="217" y2="109"/);
+ assert.equal((model.match(/class="qvl-sc-condense"/g)||[]).length,6);
+ assert.match(model,/بخار الماء في الهواء/);
+ assert.match(changes.question.choices[changes.question.correct],/بخار الماء في الهواء.*تكوّن الصدأ/);
 });
 
 test('all 18 remaining grade-eight science lessons use unique models and one valid check',async()=>{

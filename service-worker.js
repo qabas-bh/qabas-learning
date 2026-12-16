@@ -1,4 +1,4 @@
-const version='2026-12-16-visual-focus-v28-lesson-section-cards';
+const version='2026-12-16-visual-focus-v29-curriculum';
 const cleanQuestionCrops=[
   './assets/assessment-questions/timss4math-source-ch1-19-graph.webp',
   './assets/assessment-questions/timss4math-source-memo2-measure-8-graph.webp',
@@ -167,6 +167,7 @@ assets.add(new URL('institution.js?v=institution-v10',self.registration.scope).h
 assets.add(new URL('qabas-science-games.js?v=touch-guide',self.registration.scope).href);
 assets.add(new URL('games/play-runtime.css?v=touch-guide',self.registration.scope).href);
 assets.add(new URL('qabas-learn-master.css?v=rounding-contrast',self.registration.scope).href);
+assets.add(new URL('qabas-learn-master.css?v=visual-curriculum',self.registration.scope).href);
 for(const entry of ['qabas-report.js?v=field-v9','qabas-school-guide.js?v=field-v9',
   'docs/qabas-v9-field-kit.html','docs/QABAS-FIELD-PILOT-V9-AR.md']){
   assets.add(new URL(entry,self.registration.scope).href);
@@ -194,7 +195,7 @@ for(const file of ['qabas-navigation.js','qabas-cards.css','qabas-family.js','qa
 for(const file of ['player.mjs','catalog.mjs','review-refinements.mjs','pilot-data.mjs','silent-data.mjs','science-data.mjs','math-layout.mjs','batch-math.mjs','batch-science.mjs','batch-arithmetic.mjs','batch-geometry.mjs','batch-fractions.mjs','batch-grade4-science.mjs','batch-grade8-science.mjs','batch-grade8-rational.mjs','batch-grade8-roots.mjs','batch-grade8-ratios.mjs','batch-grade8-geometry.mjs','batch-grade8-measurement.mjs','batch-grade8-algebra.mjs','batch-grade8-data-probability.mjs']){
   assets.add(new URL('visual-lessons/'+file,self.registration.scope).href);
 }
-for(const file of ['bacteria','archaea','protist','fungi','plant','animal','roots','seedling','fern','moss','fish','jellyfish','sparrow','bat','frog','fossil','grasshopper','camel']){
+for(const file of ['bacteria','archaea','protist','fungi','plant','animal','roots','seedling','fern','moss','fish','jellyfish','sparrow','bat','frog','fossil','grasshopper','camel','condensation']){
   assets.add(new URL('visual-lessons/science-photos/'+file+'.webp',self.registration.scope).href);
 }
 assets.add(new URL('visual-lessons/science-photo-credits.html',self.registration.scope).href);
