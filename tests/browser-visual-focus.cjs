@@ -116,6 +116,29 @@ async function openLesson(page,base,course,lesson){
  await page.evaluate(()=>document.fonts.ready.then(()=>undefined));
  await settle(page);
 }
+// Measure all authored scenes at their native 600px width before navigation to
+// report every overlapping label in one run, rather than one failure per run.
+async function auditNewLabels(page){
+ const bad=await page.evaluate(async()=>{
+  const base=new URL('./visual-lessons/',location.href);
+  const {geometryLessons}=await import(new URL('batch-geometry.mjs',base)),{fractionLessons}=await import(new URL('batch-fractions.mjs',base));
+  const probe=document.createElement('div');probe.className='qvl-diagram';probe.style.cssText='position:fixed;left:0;top:0;width:600px!important;height:auto!important;visibility:hidden;contain:none!important;';
+  document.querySelector('.qvl-focus-dialog[open]').append(probe);
+  const issues=[];
+  try{for(const [k,p] of Object.entries({...geometryLessons,...fractionLessons}))for(let i=0;i<p.steps.length;i++){
+   probe.innerHTML=p.visual(i);
+   const svg=probe.querySelector('svg');svg.style.cssText='width:600px!important;height:auto!important;max-width:none!important;max-height:none!important;';
+   const labels=[...svg.querySelectorAll('text')].filter(el=>el.textContent.trim()).map(el=>({label:el.textContent,b:el.getBoundingClientRect()}));
+   for(let a=0;a<labels.length;a++)for(let b=a+1;b<labels.length;b++){
+    const x=labels[a].b,y=labels[b].b;
+    if(Math.min(x.right,y.right)-Math.max(x.left,y.left)>3&&Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>3)issues.push([k,i+1,labels[a].label,labels[b].label]);
+   }
+  }}finally{probe.remove()}
+  return issues;
+ });
+ assert.deepEqual(bad,[],'overlapping native SVG text in new visual lessons');
+ console.log('All 180 new scenes have separate text labels at native diagram size');
+}
 async function run(){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base='http://127.0.0.1:'+server.address().port+scope;
@@ -129,6 +152,7 @@ async function run(){
     const newLessons=viewport.width===1277?[[8,6],[9,11],[10,8],[11,9],[12,11]].flatMap(([chapter,count])=>Array.from({length:count},(_,i)=>chapter+'-'+(i+1))):['8-1','9-4','9-10','10-3','10-8','11-4','12-1','12-10','12-11'];
     for(const [course,lesson] of [['timss4math','1-5'],['timss4science','2-2'],['timss4science','1-2'],['timss4math','7-7'],['timss8science','1-1'],['timss4math','4-4'],['timss4math','5-6'],['timss4math','6-4'],['timss4math','7-8'],...newLessons.map(lesson=>['timss4math',lesson])]){
      await openLesson(page,base,course,lesson);
+     if(viewport.width===1363&&lesson==='1-5')await auditNewLabels(page);
      const dots=page.locator('.qvl-focus-nav .qvl-progress button');
      const count=await dots.count();
      assert.ok(count>2);
