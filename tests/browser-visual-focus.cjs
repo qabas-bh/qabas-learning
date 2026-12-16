@@ -122,7 +122,7 @@ async function auditNewLabels(page){
  const bad=await page.evaluate(async()=>{
   const base=new URL('./visual-lessons/',location.href);
   const {geometryLessons}=await import(new URL('batch-geometry.mjs',base)),{fractionLessons}=await import(new URL('batch-fractions.mjs',base));
-  const probe=document.createElement('div');probe.className='qvl-diagram';probe.style.cssText='position:fixed;left:0;top:0;width:600px!important;height:auto!important;visibility:hidden;contain:none!important;';
+  const probe=document.createElement('div');probe.className='qvl-visual qvl-diagram';probe.style.cssText='position:fixed;left:0;top:0;width:600px!important;height:auto!important;visibility:hidden;contain:none!important;';
   document.querySelector('.qvl-focus-dialog[open]').append(probe);
   const issues=[];
   try{for(const [k,p] of Object.entries({...geometryLessons,...fractionLessons}))for(let i=0;i<p.steps.length;i++){
@@ -136,13 +136,13 @@ async function auditNewLabels(page){
   }}finally{probe.remove()}
   return issues;
  });
- assert.deepEqual(bad,[],'overlapping native SVG text in new visual lessons');
- console.log('All 180 new scenes have separate text labels at native diagram size');
+ return bad;
 }
 async function run(){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base='http://127.0.0.1:'+server.address().port+scope;
  const browser=await chromium.launch({executablePath:process.env.QABAS_CHROME||undefined});
+ const labelProblems=[];
  try{
   for(const viewport of [{width:1363,height:936},{width:1277,height:629},{width:1024,height:600}]){
    const context=await browser.newContext({viewport,serviceWorkers:'block',reducedMotion:'reduce'});
@@ -152,7 +152,7 @@ async function run(){
     const newLessons=viewport.width===1277?[[8,6],[9,11],[10,8],[11,9],[12,11]].flatMap(([chapter,count])=>Array.from({length:count},(_,i)=>chapter+'-'+(i+1))):['8-1','9-4','9-10','10-3','10-8','11-4','12-1','12-10','12-11'];
     for(const [course,lesson] of [['timss4math','1-5'],['timss4science','2-2'],['timss4science','1-2'],['timss4math','7-7'],['timss8science','1-1'],['timss4math','4-4'],['timss4math','5-6'],['timss4math','6-4'],['timss4math','7-8'],...newLessons.map(lesson=>['timss4math',lesson])]){
      await openLesson(page,base,course,lesson);
-     if(viewport.width===1363&&lesson==='1-5')await auditNewLabels(page);
+     if(viewport.width===1363&&lesson==='1-5'){const bad=await auditNewLabels(page);labelProblems.push(...bad.map(x=>['native',...x]));console.log('Native scene label audit: '+bad.length+' overlaps');}
      const dots=page.locator('.qvl-focus-nav .qvl-progress button');
      const count=await dots.count();
      assert.ok(count>2);
@@ -168,7 +168,7 @@ async function run(){
         const bad=[];for(let a=0;a<text.length;a++)for(let b=a+1;b<text.length;b++){const x=text[a].rect,y=text[b].rect;const w=Math.min(x.right,y.right)-Math.max(x.left,y.left),h=Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top);if(w>2&&h>2)bad.push([text[a].label,text[b].label]);}
         return bad.slice(0,5);
        });
-       assert.deepEqual(overlaps,[],lesson+' step '+(i+1)+' overlapping SVG labels');
+       if(overlaps.length)labelProblems.push([viewport.width,lesson,i+1,overlaps]);
       }
       if(course==='timss4math'&&lesson==='1-5'){
        if(i===2)assert.equal(focus.target.trim(),'٥');
@@ -197,6 +197,7 @@ async function run(){
     console.log('Fits landscape '+viewport.width+'x'+viewport.height+'; exact teaching targets, no mascot overlap, stable steps and separate quiz passed');
    }finally{await context.close()}
   }
+  assert.deepEqual(labelProblems,[],'Overlapping SVG labels across the new lessons');
   const mobile=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce',hasTouch:true});
   try{
    await mobile.addInitScript(()=>localStorage.setItem('qabas-roles-v1','{"role":"student"}'));
