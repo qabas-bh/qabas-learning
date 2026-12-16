@@ -121,6 +121,7 @@ async function main(){
           assert.equal(await page.locator('#qbJourney').getAttribute('data-skill'),selected);
           await page.locator('.qb-companion-settings summary').click();
           await page.locator('.qb-settings').waitFor();
+          await page.locator('[data-companion-group=practice]').click();
           await page.locator('[data-companion-tool=challenge]').click();
           await page.getByRole('button',{name:'ابدأ التدريب',exact:true}).click();
           await page.locator('#challengeBody .challenge-counter').waitFor();
