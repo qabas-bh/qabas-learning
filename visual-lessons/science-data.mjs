@@ -80,8 +80,8 @@ function kingdomScene(stage){
   const x=11+(2-i%3)*195,y=8+Math.floor(i/3)*164,hot=active.includes(i),trait=traits[i]||'';
   const box=rect(x,y,188,h,hot?C.cream:'#f6f8f5',hot?C.gold:C.line,9);
   const url=new URL('./science-photos/'+kingdomPhotos[i]+'.webp',import.meta.url).href;
-  const photo=`<image class="qvl-kingdom-photo" data-kingdom-photo="${kingdomPhotos[i]}" x="${x+8}" y="${y+7}" width="172" height="99" preserveAspectRatio="xMidYMid meet" href="${esc(url)}"><title>${esc(kingdomExamples[i])}</title></image>`;
-  g+=f(hot,box+photo+text(x+94,y+117,name,i===1?17:20,true)+text(x+94,y+135,kingdomExamples[i],14,false)+text(x+94,y+149,trait,12.5,true));
+  const photo=`<image class="qvl-kingdom-photo" data-kingdom-photo="${kingdomPhotos[i]}" x="${x+8}" y="${y+7}" width="172" height="89" preserveAspectRatio="xMidYMid meet" href="${esc(url)}"><title>${esc(kingdomExamples[i])}</title></image>`;
+  g+=f(hot,box+photo+text(x+94,y+110,name,i===1?16:18,true)+text(x+94,y+132,kingdomExamples[i],13,false)+text(x+94,y+149,trait,12,true));
  });
  if(stage===4)g+=f(true,banner('عدد الخلايا • النواة • طريقة التغذّي',332));
  else g+=f(false,text(300,348,'صور حقيقية — ليست على مقياس واحد',15,true));
@@ -174,7 +174,7 @@ const mixtures=[
  step('كيف يذوب الملح؟','تجذب أطراف جزيئات الماء القطبية أيونات الملح، فتنفصل الأيونات وتنتشر في الماء.','المذاب لم يختفِ؛ بل انتشرت أيوناته في المذيب.','راقب حركة الأيونات عند انفصالها من البلورة وانتشارها.','فتنفصل الأيونات وتنتشر في الماء',[0,1],()=>dissolution(1)),
  step('محلول متجانس','توزّع الأيونات بانتظام يفسّر تجانس المحلول.','لا يلزم أن نرى المذاب بالعين حتى يكون موجودًا في المخلوط.','قارن مواضع الأيونات الآن بمواضعها قبل الذوبان.','توزّع الأيونات بانتظام',['0:0','0:7',1],()=>dissolution(2)),
  step('الذوبانية والتشبّع','الذوبانية أقصى كمية من المذاب تذوب في مقدار معيّن من المذيب عند درجة حرارة محددة.','إذا بلغ المحلول حد الذوبانية فهو مشبع؛ وقد يبقى المذاب الزائد دون ذوبان.','قارن الكوبين عند المقدار نفسه من الماء والحرارة، ولاحظ الملح الزائد في القاع.','أقصى كمية من المذاب تذوب',[0],saturation),
- step('التحريك ومعدل الذوبان','التحريك قد يزيد معدل الذوبان، لكنه لا يزيد الذوبانية بالضرورة.','لقِياس الذوبانية نختبر أقصى كمية تذوب عند درجة حرارة معينة، لا الزمن فقط.','راقب الملعقة وحركة الجسيمات؛ أيّ الكوبين يكتمل فيه الذوبان أولًا؟',['معدل الذوبان','الذوبانية'],[0,1],stirring)
+ step('التحريك ومعدل الذوبان','التحريك يزيد معدل الذوبان عادةً، لكنه لا يغيّر الذوبانية عند ثبات درجة الحرارة.','لقِياس الذوبانية نختبر أقصى كمية تذوب عند درجة حرارة معينة، لا الزمن فقط.','راقب الملعقة وحركة الجسيمات؛ أيّ الكوبين يكتمل فيه الذوبان أولًا؟',['معدل الذوبان','الذوبانية'],[0,1],stirring)
 ];
 
 const science={

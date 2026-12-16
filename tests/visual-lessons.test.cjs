@@ -131,7 +131,7 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
  }finally{Object.assign(global,saved)}
 });
 
-test('all 930 teaching steps mark only the authored focus and avoid dots next to numerals',async()=>{
+test('all 943 teaching steps mark only the authored focus and avoid dots next to numerals',async()=>{
  const {published}=await import('../visual-lessons/catalog.mjs');
  const {cleanNumberStops,focusCopy}=await import('../visual-lessons/player.mjs');
  let count=0;
@@ -144,7 +144,7 @@ test('all 930 teaching steps mark only the authored focus and avoid dots next to
    for(const text of step)assert.doesNotMatch(cleanNumberStops(text),/[٠-٩۰-۹0-9]\.(?=\s|$)/u);
   });
  }
- assert.equal(count,930);
+ assert.equal(count,943);
  assert.equal(cleanNumberStops('الصورة القياسية: ٤٠٧٢٦٣.'),'الصورة القياسية: ٤٠٧٢٦٣');
  assert.equal(cleanNumberStops('٣.٥ و 3.5 و ٣٫٥.'),'٣.٥ و 3.5 و ٣٫٥');
  assert.equal(cleanNumberStops('الناتج ٣. نتحقق منه.'),'الناتج ٣؛ نتحقق منه.');
@@ -483,4 +483,19 @@ test('new algebra comparison symbols are not bidi-mirrored and stem leaves stay 
  assert.match(A['timss8math|8-7'].visual(0),/<text[^>]*direction="ltr"[^>]*>&gt;<\/text>/u);
  assert.match(A['timss8math|8-7'].visual(1),/<text[^>]*direction="ltr"[^>]*>&lt;<\/text>/u);
  assert.match(D['timss8math|10-7'].visual(2),/١، ٤، ٤/u);
+});
+
+test('whole catalogue: student copy has Arabic-Indic numerals, unique choices, and supplemental objective-aligned scenes',async()=>{
+ const {published}=await import('../visual-lessons/catalog.mjs');
+ const {lessonGuide}=await import('../visual-lessons/player.mjs');
+ for(const [k,p] of Object.entries(published)){
+  const q=p.question;
+  for(const v of [...p.steps.flat(),q.prompt,...q.choices,q.explanation,lessonGuide[k].goal,...lessonGuide[k].cues])assert.doesNotMatch(v,/[0-9]/u,k+' '+v);
+  assert.equal(new Set(q.choices.map(v=>v.trim())).size,q.choices.length,k);
+  assert.equal(new Set(p.steps.map((_,i)=>p.visual(i))).size,p.steps.length,k+' repeated scene');
+ }
+ const added={'timss4science|6-1':5,'timss4science|6-2':6,'timss8science|6-1':7,'timss8science|7-1':5,'timss8math|7-8':6,'timss8math|8-4':6,'timss8math|2-8':6};
+ for(const [k,n] of Object.entries(added))assert.equal(published[k].steps.length,n,k);
+ assert.match(published['timss4science|6-2'].visual(4),/grasshopper\.webp/);
+ assert.match(published['timss8math|7-8'].visual(5),/١٠٨/);
 });

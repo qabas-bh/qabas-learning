@@ -1,4 +1,4 @@
-const version='2026-12-16-visual-focus-v25-all-visual-lessons';
+const version='2026-12-16-visual-focus-v26-content-audit';
 const cleanQuestionCrops=[
   './assets/assessment-questions/timss4math-source-ch1-19-graph.webp',
   './assets/assessment-questions/timss4math-source-memo2-measure-8-graph.webp',
@@ -189,7 +189,7 @@ for(const file of ['qabas-navigation.js','qabas-cards.css','qabas-family.js','qa
   assets.add(new URL(file+'?v=quality-v5',self.registration.scope).href);
 }
 // Visual-only lesson modules are precached; no audio dependency or external media.
-for(const file of ['player.mjs','catalog.mjs','pilot-data.mjs','silent-data.mjs','science-data.mjs','math-layout.mjs','batch-math.mjs','batch-science.mjs','batch-arithmetic.mjs','batch-geometry.mjs','batch-fractions.mjs','batch-grade4-science.mjs','batch-grade8-science.mjs','batch-grade8-rational.mjs','batch-grade8-roots.mjs','batch-grade8-ratios.mjs','batch-grade8-geometry.mjs','batch-grade8-measurement.mjs','batch-grade8-algebra.mjs','batch-grade8-data-probability.mjs']){
+for(const file of ['player.mjs','catalog.mjs','review-refinements.mjs','pilot-data.mjs','silent-data.mjs','science-data.mjs','math-layout.mjs','batch-math.mjs','batch-science.mjs','batch-arithmetic.mjs','batch-geometry.mjs','batch-fractions.mjs','batch-grade4-science.mjs','batch-grade8-science.mjs','batch-grade8-rational.mjs','batch-grade8-roots.mjs','batch-grade8-ratios.mjs','batch-grade8-geometry.mjs','batch-grade8-measurement.mjs','batch-grade8-algebra.mjs','batch-grade8-data-probability.mjs']){
   assets.add(new URL('visual-lessons/'+file,self.registration.scope).href);
 }
 for(const file of ['bacteria','archaea','protist','fungi','plant','animal','roots','seedling','fern','moss','fish','jellyfish','sparrow','bat','frog','fossil','grasshopper','camel']){
