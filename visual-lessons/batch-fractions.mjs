@@ -1,4 +1,4 @@
-import {mathVisualOrder} from './math-layout.mjs';
+import {mathVisualOrder,mathTokens} from './math-layout.mjs';
 // Original diagrams for Grade 4 chapters 11–12. Every stage has a focus.
 const ink='#153f45',teal='#23776e',gold='#b38a43',yellow='#f4dfa9',blue='#b7deed',purple='#c8b1d7',paper='#fffdf4',line='#9ab7ad',red='#b94035';
 const ar=v=>String(v).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -11,7 +11,7 @@ const dot=(x,y,rad=6,c=gold)=>`<circle cx="${x}" cy="${y}" r="${rad}" fill="${c}
 const f=(a,b)=>`<g data-qvl-focus="${a?'active':'context'}">${b}</g>`;
 const svg=(label,body,h=300)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
 const title=v=>f(false,t(300,22,v,20,true));
-const banner=(v,y=250)=>f(true,r(35,y,530,40,yellow,gold)+t(300,y+20,v,v.length>34?17:23,true));
+const banner=(v,y=250)=>f(true,r(35,y,530,40,yellow,gold)+(mathTokens(ar(v)).length>1?eq(300,y+20,v,24):t(300,y+20,v,v.length>34?17:23,true)));
 const mathBanner=(v,y=250)=>f(true,r(35,y,530,40,yellow,gold)+eq(300,y+20,v,25));
 const frac=(x,y,n,d,size=22)=>t(x,y-15,n,size,true,'ltr')+l(x-22,y,x+22,y,ink,2)+t(x,y+15,d,size,true,'ltr');
 const arrow=(x,y,X,Y)=>l(x,y,X,Y,gold,3)+`<path d="M ${X} ${Y} l -10 -6 v 12 z" fill="${gold}"/>`;
@@ -149,8 +149,8 @@ add('12-9','قدّر ناتج جمع عددين عشريين وطرحهما بت
  S('أقدّر الفرق','25٫10 تقرّب إلى 25؛ 25 − 9 = 16','الفرق نحو 16 دينارًا','لاحظ تقريب العددين ثم اطرح.','25 − 9 = 16',()=>estimate(3))
 ],Q('قدّر مجموع 6٫7 و3٫2 إلى أقرب عدد كلي',['9','10','11'],1,'٧ + ٣ = ١٠'));
 function columns(stage,sub=false){const top=sub?[6,2,0]:[2,3,5],bottom=sub?[1,7,5]:[1,7,0],ans=sub?[4,4,5]:[4,0,5],xs=[185,335,455];let z=title('أحاذي الفاصلتين ثم أعمل من اليمين');let focus=stage===0?-1:stage===1?2:stage===2?1:0;['آحاد','أعشار','أجزاء من مئة'].forEach((v,j)=>z+=f(focus===j,r(xs[j]-48,48,96,32,paper,line)+t(xs[j],64,v,15,true)));for(let j=0;j<3;j++){let active=focus===j||stage===0;z+=f(active,r(xs[j]-47,110,94,40,active?yellow:paper,line)+eq(xs[j],130,top[j],28)+r(xs[j]-47,158,94,40,active?yellow:paper,line)+eq(xs[j],178,bottom[j],28));if(stage>=1&&j>=3-stage)z+=f(focus===j,eq(xs[j],230,ans[j],30));}
- z+=f(stage===0,t(257,130,'٫',27,true,'ltr')+t(257,178,'٫',27,true,'ltr')+t(257,230,'٫',27,true,'ltr')+l(136,208,503,208,ink,3)+t(112,177,sub?'−':'+',30,true,'ltr'));
- if(sub&&stage>=1)z+=f(stage===1,eq(xs[2],96,'10',17)+eq(xs[1],96,stage>=2?'11':'1',17)+(stage>=2?eq(xs[0],96,5,17):''));
+ z+=f(stage===0,t(257,130,'٫',27,true,'ltr')+t(257,178,'٫',27,true,'ltr')+t(257,230,'٫',27,true,'ltr')+l(136,208,503,208,ink,3)+t(545,177,sub?'−':'+',30,true,'ltr'));
+ if(sub&&stage>=1)z+=f(stage===1||stage===2,eq(xs[2],96,'10',17)+eq(xs[1],96,stage>=2?'11':'1',17)+(stage>=2?eq(xs[0],96,5,17):'')+l(xs[2]-10,123,xs[2]+10,137,red,2)+l(xs[1]-10,123,xs[1]+10,137,red,2)+(stage>=2?l(xs[0]-10,123,xs[0]+10,137,red,2):''));
  if(!sub&&stage>=2)z+=f(true,eq(xs[0],96,1,17));
  return svg('عملية عشرية رأسية',z+banner((sub?['6٫20 و1٫75 بمحاذاة الفاصلتين','أعيد تجميع عُشر: 10 − 5 = 5','أعيد تجميع واحد: 11 − 7 = 4','الفرق 4٫45'] : ['2٫35 و1٫70 بمحاذاة الفاصلتين','5 + 0 = 5','3 + 7 = 10؛ أعيد التجميع','المجموع 4٫05'])[stage],259),309)}
 add('12-10','اجمع 2٫35 و1٫7 بمحاذاة الفاصلتين وإعادة التجميع عند الحاجة',[
