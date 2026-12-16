@@ -34,6 +34,14 @@ async function companion(page,base,path){
   await page.goto(base+route);
   const picker=page.locator('.qb-companion-picker');
   const journey=page.locator('#qbJourney');
+  const openTool=async key=>{
+    const tool=journey.locator('[data-companion-tool="'+key+'"]');
+    if(!await tool.isVisible()){
+      const owner=await tool.evaluate(node=>node.closest('nav').id);
+      await journey.locator('[aria-controls="'+owner+'"]').click();
+    }
+    await tool.click();
+  };
   await picker.waitFor();
   assert.equal(await page.locator('#detailView h2').textContent(),'رفيق التعلّم');
   const settings=page.locator('.qb-companion-settings');
@@ -93,20 +101,30 @@ async function companion(page,base,path){
   await journey.waitFor();
   const skill=await journey.getAttribute('data-skill');
   assert.equal(skill,expected[1]);
-  assert.equal(await journey.locator('[data-companion-tool]').count(),6);
+  const student=await page.evaluate(()=>QabasRoles.role==='student');
+  assert.equal(await journey.locator('[data-companion-tool]').count(),student?7:6);
+  assert.deepEqual(await journey.locator('[data-companion-group]').allTextContents(),['تعلّم مع قَبَس','طبّق وتعلّم','تدرّب وأتقن']);
+  assert.equal(await journey.locator('[data-companion-group][aria-expanded="true"]').count(),1);
+  await journey.locator('[data-companion-tool=diagnostic]').waitFor();
   assert.equal(await journey.locator('[data-companion-panel]:visible').count(),0);
   const icons=await journey.locator('[data-companion-tool] [data-qabas-art]').evaluateAll(a=>a.map(node=>node.dataset.qabasArt));
-  assert.equal(new Set(icons).size,6);
+  assert.equal(new Set(icons).size,student?7:6);
+  if(student){
+    await journey.locator('.qperf-next').waitFor();
+    await openTool('watch');
+    await page.locator('.qvl-focus-dialog[open]').waitFor();
+    await page.locator('.qvl-focus-exit').click();
+  }
   await takeScreenshot('lesson',journey);
   await journey.locator('[data-companion-back]').click();
   await picker.waitFor();
   await expectRestored(page,fromList);
   assert(await lessons.nth(1).isVisible());
   await lessons.nth(1).click();
-  await journey.locator('[data-companion-tool=concept]').click();
+  await openTool('concept');
   await journey.locator('#qbConcept:visible').waitFor();
   assert.equal(await journey.locator('[data-companion-panel]:visible').count(),1);
-  await journey.locator('[data-companion-tool=resources]').click();
+  await openTool('resources');
   const school=journey.locator('#qbCompanion-resources');
   assert.equal(await school.locator('a[target=_blank]').count(),5);
   await school.getByRole('link',{name:'بنك الأسئلة',exact:true}).click();
@@ -114,20 +132,20 @@ async function companion(page,base,path){
   assert.equal(await page.locator('.assessment-bank-primary [id$=Lesson]').inputValue(),skill);
   await page.goBack();
   await school.waitFor();
-  await journey.locator('[data-companion-tool=learn]').click();
+  await openTool('learn');
   await page.locator('.qlm h3').first().waitFor();
   await page.goBack();
-  await school.waitFor();
-  await journey.locator('[data-companion-tool=diagnostic]').click();
+  await journey.locator('[data-companion-group=learn][aria-expanded="true"]').waitFor();
+  await openTool('diagnostic');
   await page.locator('#qmdPlanner').waitFor();
   assert.equal(await page.locator('#qmdPlanner [data-qmd-skill]:checked').first().inputValue(),skill);
   await page.goBack();
-  await school.waitFor();
-  await journey.locator('[data-companion-tool=challenge]').click();
+  await journey.locator('[data-companion-group=learn][aria-expanded="true"]').waitFor();
+  await openTool('challenge');
   await journey.locator('[data-companion-challenge]').click();
   await journey.locator('#challengeBody .challenge-counter').waitFor();
   assert(await page.evaluate(()=>challengeState.questions.length>0));
-  await journey.locator('[data-companion-tool=solve]').click();
+  await openTool('solve');
   const steps=journey.locator('[data-lesson-step-target]');
   assert.equal(await steps.count(),6);
   assert.equal(await journey.locator('[data-lesson-step]:visible').count(),1);
