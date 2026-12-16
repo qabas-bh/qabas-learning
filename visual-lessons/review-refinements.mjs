@@ -62,9 +62,9 @@ function unbalancedForces(){
 function bentLight(prism){
  if(prism){
    const colors=['#bd3b35','#dc802b','#c39723','#3c9252','#37779c','#524dae','#834a92'];
-   const rays=colors.map((color,i)=>p(`M348 127L535 ${142+i*11}`,color,'none',3)).join('');
+   const rays=colors.map((color,i)=>p(`M344 127L535 ${142+i*11}`,color,'none',3)).join('');
    return svg('المنشور يفصل الضوء الأبيض',f(false,r(28,94,46,20,'#f5f5ef',C.line)+
-     p('M74 104H247L348 127',C.ink,'none',3)+p('M297 45L220 192H381Z',C.teal,'#dcedee',2))+
+     p('M297 45L220 192H381Z',C.teal,'#dcedee',2)+p('M74 104H266L344 127',C.ink,'none',3))+
      f(true,rays)+f(false,t(485,245,'الطيف المرئي',20)),'ينفصل الضوء الأبيض إلى ألوان الطيف المرئي');
  }
  const rays=[90,150,210].map(y=>p(`M46 ${y}H281L500 150`,C.gold)).join('');
@@ -128,10 +128,11 @@ function triangleSides(){
    'نصنّف المثلّث هنا بحسب عدد أضلاعه المتساوية في الطول');
 }
 function histogramChoice(){
- const intervals=['٥–٩','١٠–١٤','١٥–١٩'];
+ const intervals=[['٥','٩'],['١٠','١٤'],['١٥','١٩']];
  const count=[2,5,3];
  const bars=count.map((n,i)=>f(true,r(123+i*110,215-25*n,110,25*n,C.blue,C.teal,0)+
-   t(178+i*110,242,intervals[i],17,true,'ltr')+t(178+i*110,200-25*n,'٢٥٣'[i],19))).join('');
+   t(158+i*110,242,intervals[i][0],17)+t(178+i*110,242,'–',17)+
+   t(198+i*110,242,intervals[i][1],17)+t(178+i*110,200-25*n,'٢٥٣'[i],19))).join('');
  return svg('مدرج تكراري لفئات زمن القراءة',f(false,p('M123 60V215H468',C.ink)+t(524,249,'بالدقائق',16))+
    bars+f(false,t(521,98,'التكرار',18)),'الأعمدة المتلاصقة تمثّل فئات رقمية متتالية');
 }
