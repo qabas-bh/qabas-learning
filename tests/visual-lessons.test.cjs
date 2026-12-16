@@ -6,9 +6,9 @@ test('full inventory matches the existing 222-summary library',()=>{
  assert.equal(new Set(inv.map(x=>x.path+'|'+x.skill)).size,222);
  for(const e of inv)assert.ok(fs.existsSync(path.join(root,'lesson-summaries',e.path,e.skill+'.json')),e.path+' '+e.skill);
 });
-test('published catalogue matches inventory: 110 curated lessons, planned lessons stay hidden',async()=>{
+test('published catalogue matches inventory: 126 curated lessons, planned lessons stay hidden',async()=>{
  const {published,hasVisualLesson}=await import('../visual-lessons/catalog.mjs');
- assert.equal(Object.keys(published).length,110);
+ assert.equal(Object.keys(published).length,126);
  for(const e of inv)assert.equal(hasVisualLesson(e.path,e.skill),e.status==='published');
  assert.equal(hasVisualLesson('timss4math','8-1'),true);
 });
@@ -29,7 +29,7 @@ test('silent player is independent of audio, and new modules are precached',asyn
  const sw=fs.readFileSync(path.join(root,'service-worker.js'),'utf8'),player=fs.readFileSync(path.join(root,'visual-lessons/player.mjs'),'utf8'),app=fs.readFileSync(path.join(root,'qabas-learn-master.js'),'utf8');
  assert.doesNotMatch(player,/new Audio|audioSource|prepareAudio|speechSynthesis|\.mp3|fetch\(/);
  assert.match(app,/m\.hasVisualLesson\(path,skill\)/);
- assert.match(sw,/visual-lessons\/\x27\+file/);for(const f of ['player.mjs','catalog.mjs','pilot-data.mjs','silent-data.mjs','science-data.mjs','math-layout.mjs','batch-arithmetic.mjs','batch-geometry.mjs','batch-fractions.mjs'])assert.ok(sw.includes("'"+f+"'"));
+ assert.match(sw,/visual-lessons\/\x27\+file/);for(const f of ['player.mjs','catalog.mjs','pilot-data.mjs','silent-data.mjs','science-data.mjs','math-layout.mjs','batch-arithmetic.mjs','batch-geometry.mjs','batch-fractions.mjs','batch-grade4-science.mjs'])assert.ok(sw.includes("'"+f+"'"));
  assert.doesNotMatch(sw,/v3b\.fal\.media|visual-lessons\/v1\/.*\.mp3/);
  const {stepDuration}=await import('../visual-lessons/player.mjs');
  assert.ok(stepDuration(['اقرأ','العدد',''])>=7500);
@@ -126,12 +126,12 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
   });
   mounted.dispose();
  }
- assert.equal(checked,332);
+ assert.equal(checked,380);
  assert.equal(created,0);
  }finally{Object.assign(global,saved)}
 });
 
-test('all 482 teaching steps mark only the authored focus and avoid dots next to numerals',async()=>{
+test('all 546 teaching steps mark only the authored focus and avoid dots next to numerals',async()=>{
  const {published}=await import('../visual-lessons/catalog.mjs');
  const {cleanNumberStops,focusCopy}=await import('../visual-lessons/player.mjs');
  let count=0;
@@ -144,7 +144,7 @@ test('all 482 teaching steps mark only the authored focus and avoid dots next to
    for(const text of step)assert.doesNotMatch(cleanNumberStops(text),/[٠-٩۰-۹0-9]\.(?=\s|$)/u);
   });
  }
- assert.equal(count,482);
+ assert.equal(count,546);
  assert.equal(cleanNumberStops('الصورة القياسية: ٤٠٧٢٦٣.'),'الصورة القياسية: ٤٠٧٢٦٣');
  assert.equal(cleanNumberStops('٣.٥ و 3.5 و ٣٫٥.'),'٣.٥ و 3.5 و ٣٫٥');
  assert.equal(cleanNumberStops('الناتج ٣. نتحقق منه.'),'الناتج ٣؛ نتحقق منه.');
@@ -159,7 +159,7 @@ test('all 482 teaching steps mark only the authored focus and avoid dots next to
 test('every published lesson has one explicit goal, one actionable cue and valid ordered focus targets per step',async()=>{
  const {published}=await import('../visual-lessons/catalog.mjs');
  const {lessonGuide}=await import('../visual-lessons/player.mjs');
- assert.equal(Object.keys(lessonGuide).length,110);
+ assert.equal(Object.keys(lessonGuide).length,126);
  for(const [key,p] of Object.entries(published)){
   const g=lessonGuide[key];assert.ok(g.goal.length>25,key);assert.equal(g.cues.length,p.steps.length,key);assert.equal(g.targets.length,p.steps.length,key);
   for(let i=0;i<p.steps.length;i++){
@@ -387,4 +387,24 @@ test('all 45 newly authored geometry, measurement and fraction lessons complete 
  }
  assert.equal(fractionLessons['timss4math|12-10'].question.correct,1);
  assert.match(fractionLessons['timss4math|12-11'].steps[3][1],/٤٫٤٥/);
+});
+
+test('all 16 remaining grade-four science lessons are complete, photographs local, phenomena animated and simulation-labelled',async()=>{
+ const {grade4ScienceLessons}=await import('../visual-lessons/batch-grade4-science.mjs');
+ const {published}=await import('../visual-lessons/catalog.mjs');
+ assert.equal(Object.keys(grade4ScienceLessons).length,16);
+ assert.equal(Object.keys(published).filter(k=>k.startsWith('timss4science|')).length,20);
+ const svgs=Object.values(grade4ScienceLessons).flatMap(lesson=>lesson.steps.map((s,i)=>lesson.visual(i)));
+ assert.equal(svgs.length,64);assert.equal(new Set(svgs).size,64);
+ for(const n of ['frog','grasshopper','camel','fossil']){
+   const photo=path.join(root,'visual-lessons','science-photos',n+'.webp');
+   assert.ok(fs.statSync(photo).size>10000,n);
+   assert.ok(svgs.some(s=>s.includes('/science-photos/'+n+'.webp')),n);
+   assert.match(fs.readFileSync(path.join(root,'visual-lessons','science-photo-credits.html'),'utf8'),new RegExp('science-photos/'+n+'[.]webp'));
+   assert.match(fs.readFileSync(path.join(root,'service-worker.js'),'utf8'),new RegExp("'"+n+"'"));
+ }
+ assert.ok(svgs.filter(s=>s.includes('qvl-sc-')).length>=10);
+ const css=fs.readFileSync(path.join(root,'qabas-learn-master.css'),'utf8');
+ assert.match(css,/prefers-reduced-motion:reduce[^]*qvl-sc-flow[^}]*animation:none/);
+ for(const lesson of Object.values(grade4ScienceLessons)){assert.equal(lesson.steps.length,4);assert.equal(new Set(lesson.question.choices).size,3);}
 });

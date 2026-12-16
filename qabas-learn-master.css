@@ -513,3 +513,22 @@ html:has(.qvl-focus-dialog[open]),body:has(.qvl-focus-dialog[open]){overflow:hid
  /* State takes priority over action color, including a locked correct result. */
 .qvl-details .qvl-controls button.btn:disabled:not([data-qvl-result]){--qvl-b-bg:var(--qvl-inactive);--qvl-b-text:var(--qvl-inactive-text);--qvl-b-border:var(--qvl-inactive-border)}
 .qvl-details .qvl-controls button.btn[data-qvl-result="correct"]{--qvl-b-bg:var(--qvl-positive);--qvl-b-text:var(--qvl-positive-text);--qvl-b-border:var(--qvl-positive-border)}
+
+/* Grade-four science: qualitative movement, finite playback, static reduced-motion end states. */
+.qvl-guide-canvas .qvl-sc-flow{animation:qvl-sc-flow 1.1s linear 4 both}
+.qvl-guide-canvas .qvl-sc-vapor{animation:qvl-sc-vapor 2.4s ease-out var(--delay,0s) 2 both;transform-box:view-box}
+.qvl-guide-canvas .qvl-sc-drop{animation:qvl-sc-drop 1.4s ease-in var(--delay,0s) 3 both;transform-box:view-box}
+.qvl-guide-canvas .qvl-sc-orbit{animation:qvl-sc-orbit 4.5s linear 1 both;transform-box:view-box}
+.qvl-guide-canvas .qvl-sc-roll{animation:qvl-sc-roll 2.3s ease-out both;transform-box:view-box}
+.qvl-guide-canvas .qvl-sc-cart{animation:qvl-sc-cart 3s ease-in both;transform-box:view-box}
+@keyframes qvl-sc-flow{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+@keyframes qvl-sc-vapor{0%{transform:translateY(15px);opacity:.4}70%,100%{transform:translateY(0);opacity:1}}
+@keyframes qvl-sc-drop{0%{transform:translateY(-19px);opacity:0}25%{opacity:1}100%{transform:translateY(8px);opacity:.85}}
+@keyframes qvl-sc-orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes qvl-sc-roll{from{transform:translateX(var(--travel,0px))}to{transform:translateX(0)}}
+@keyframes qvl-sc-cart{from{transform:translate(-325px,-135px)}to{transform:translate(0,0)}}
+@media(prefers-reduced-motion:reduce){.qvl-guide-canvas .qvl-sc-flow,.qvl-guide-canvas .qvl-sc-vapor,.qvl-guide-canvas .qvl-sc-drop,.qvl-guide-canvas .qvl-sc-orbit,.qvl-guide-canvas .qvl-sc-roll,.qvl-guide-canvas .qvl-sc-cart{animation:none}}
+
+.qvl-guide-canvas .qvl-sc-earth{animation:qvl-sc-earth 5.5s ease-in-out both;transform-box:view-box}
+@keyframes qvl-sc-earth{0%{transform:translateX(0);opacity:1}48%{transform:translateX(-124px);opacity:1}52%{transform:translateX(-124px);opacity:0}93%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.qvl-guide-canvas .qvl-sc-earth{animation:none}}
