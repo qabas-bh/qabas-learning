@@ -475,3 +475,12 @@ test('all Grade 8 algebra and data lessons have four focused scenes and original
  assert.match(D['timss8math|11-5'].visual(3),/١٢٠ طالبًا/);
  const inventory=require('../visual-lessons/inventory.json');assert.ok(inventory.every(x=>x.status==='published'));
 });
+
+test('new algebra comparison symbols are not bidi-mirrored and stem leaves stay separate',async()=>{
+ const {grade8AlgebraLessons:A}=await import('../visual-lessons/batch-grade8-algebra.mjs');
+ const {grade8DataLessons:D}=await import('../visual-lessons/batch-grade8-data-probability.mjs');
+ assert.match(A['timss8math|8-6'].visual(0),/<text[^>]*direction="ltr"[^>]*>≤<\/text>/u);
+ assert.match(A['timss8math|8-7'].visual(0),/<text[^>]*direction="ltr"[^>]*>&gt;<\/text>/u);
+ assert.match(A['timss8math|8-7'].visual(1),/<text[^>]*direction="ltr"[^>]*>&lt;<\/text>/u);
+ assert.match(D['timss8math|10-7'].visual(2),/١، ٤، ٤/u);
+});
