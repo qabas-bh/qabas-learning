@@ -120,7 +120,6 @@ async function main(){
     await page.locator('[data-companion-lesson]:visible').first().click();
     const journey=page.locator('#qbJourney');
     await journey.locator('[data-companion-group=apply]').click();
-    await journey.locator('[data-companion-tool=solve]').click();
     assert.equal(await journey.locator('[data-lesson-step]:visible').count(),1);
     assert.equal(await journey.locator('[data-lesson-guide] button').count(),6);
     assert.equal(await journey.locator('[data-lesson-guide] [aria-current="step"] strong').innerText(),'أقرأ');

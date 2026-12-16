@@ -35,6 +35,11 @@ async function companion(page,base,path){
   const picker=page.locator('.qb-companion-picker');
   const journey=page.locator('#qbJourney');
   const openTool=async key=>{
+    if(key==='solve'){
+      await journey.locator('[data-companion-group=apply][aria-expanded="false"]').click();
+      await journey.locator('[data-companion-panel=solve]').waitFor();
+      return;
+    }
     const tool=journey.locator('[data-companion-tool="'+key+'"]');
     if(!await tool.isVisible()){
       const owner=await tool.evaluate(node=>node.closest('nav').id);
@@ -102,13 +107,25 @@ async function companion(page,base,path){
   const skill=await journey.getAttribute('data-skill');
   assert.equal(skill,expected[1]);
   const student=await page.evaluate(()=>QabasRoles.role==='student');
-  assert.equal(await journey.locator('[data-companion-tool]').count(),student?7:6);
-  assert.deepEqual(await journey.locator('[data-companion-group]').allTextContents(),['تعلّم مع قَبَس','طبّق وتعلّم','تدرّب وأتقن']);
-  assert.equal(await journey.locator('[data-companion-group][aria-expanded="true"]').count(),1);
+  assert.equal(await journey.locator('[data-companion-tool]').count(),student?6:5);
+  assert.deepEqual(await journey.locator('[data-companion-group].q-lab-card strong').allTextContents(),['تعلّم مع قَبَس','طبّق وتعلّم','تدرّب وأتقن']);
+  assert.equal(await journey.locator('[data-companion-group] .qabas-icon-tile').count(),3);
+  assert.equal(await journey.locator('[data-companion-group][aria-expanded="true"]').count(),0);
+  assert.equal(await journey.locator('.qb-companion-tools:visible').count(),0);
+  assert.equal(await journey.locator('[data-companion-tool=solve]').count(),0);
   await journey.locator('[data-companion-tool=diagnostic]').waitFor();
   assert.equal(await journey.locator('[data-companion-panel]:visible').count(),0);
+  const sections=journey.locator('[data-companion-group]');
+  const originalShadow=await sections.nth(1).evaluate(node=>getComputedStyle(node).boxShadow);
+  await sections.nth(1).press('Enter');
+  await journey.locator('[data-companion-panel=solve]').waitFor();
+  assert.equal(await sections.nth(1).getAttribute('aria-expanded'),'true');
+  assert.match(await sections.nth(1).evaluate(node=>getComputedStyle(node).boxShadow),/inset/);
+  assert.notEqual(await sections.nth(1).evaluate(node=>getComputedStyle(node).boxShadow),originalShadow);
+  await sections.nth(1).press('Enter');
+  assert.equal(await journey.locator('[data-companion-panel]:visible').count(),0);
   const icons=await journey.locator('[data-companion-tool] [data-qabas-art]').evaluateAll(a=>a.map(node=>node.dataset.qabasArt));
-  assert.equal(new Set(icons).size,student?7:6);
+  assert.equal(new Set(icons).size,student?6:5);
   if(student){
     await journey.locator('.qperf-next').waitFor();
     await openTool('watch');
@@ -146,6 +163,8 @@ async function companion(page,base,path){
   await journey.locator('#challengeBody .challenge-counter').waitFor();
   assert(await page.evaluate(()=>challengeState.questions.length>0));
   await openTool('solve');
+  assert.equal(await journey.locator('[data-companion-group=apply]').getAttribute('aria-controls'),'qbCompanion-solve');
+  assert.equal(await journey.locator('[data-companion-group=apply]').getAttribute('aria-expanded'),'true');
   const steps=journey.locator('[data-lesson-step-target]');
   assert.equal(await steps.count(),6);
   assert.equal(await journey.locator('[data-lesson-step]:visible').count(),1);

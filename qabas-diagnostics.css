@@ -78,19 +78,25 @@ summary.q-workspace-tile-head::-webkit-details-marker { display:none; }
 .qb-companion-heading .btn { margin:0; }
 .qb-companion-shortcuts { display:flex; flex-wrap:wrap; gap:.4rem; }
 .qb-companion-shortcuts .btn { min-block-size:44px; text-decoration:none; }
-.qb-journey > .qperf-next { padding:clamp(.65rem,2vw,1rem); }
-.qb-journey > .qperf-next p { margin-block:.25rem; }
-.qb-companion-groups { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; }
-.qb-companion-groups h4 { margin:0; }
-.qb-companion-groups h4 .btn {
-  inline-size:100%; block-size:100%; min-block-size:44px; margin:0; padding:.4rem .25rem;
-  justify-content:center; text-align:center; white-space:normal;
-  background:var(--q-ui-paper); color:var(--q-ui-ink); border:1px solid var(--q-ui-line);
+#detailView .qb-journey > .qperf-next {
+  box-sizing:border-box; inline-size:100%; max-inline-size:48rem;
+  padding:.65rem .8rem;
 }
-.qb-companion-groups h4 .btn[aria-expanded="true"] {
-  background:var(--q-ui-accent); color:var(--q-ui-on-accent,#fff); border-color:var(--q-ui-accent);
+#detailView .qb-journey > .qperf-next :is(h3,p) { margin:0; line-height:1.55; }
+.qb-journey > .qperf-next:has(> .qv3-pose) {
+  display:grid; grid-template-columns:auto minmax(0,1fr); gap:.3rem .55rem;
 }
-.qb-companion-groups .qb-companion-tools { grid-column:1 / -1; }
+.qb-journey > .qperf-next:has(> .qv3-pose) > :not(.qv3-pose) { grid-column:2; justify-self:start; }
+.qb-journey > .qperf-next > .qv3-pose {
+  grid-column:1; grid-row:1 / span 3; align-self:start;
+  float:none; margin:0; inline-size:clamp(2.65rem,7cqi,4rem);
+}
+.qb-journey > .qperf-next:has(> .qv3-pose)::after { content:none; }
+.qb-companion-groups { grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--q-card-gap); }
+.qb-companion-groups > .q-lab-card {
+  --lab-card-height:6rem; --lab-card-padding:.55rem .2rem;
+}
+.qb-companion-groups .qabas-icon-tile { --q-icon-size:var(--q-directory-tile-compact); }
 .qb-companion-tools { --q-ordered-cols:1; grid-auto-rows:1fr; }
 .qb-companion-panel { min-inline-size:0; margin:0; }
 .qb-companion-panel .subject-links > a {
