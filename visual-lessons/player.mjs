@@ -1,3 +1,5 @@
+import {grade8AlgebraCopy,grade8AlgebraGuide} from './batch-grade8-algebra.mjs';
+import {grade8DataCopy,grade8DataGuide} from './batch-grade8-data-probability.mjs';
 import {grade8MeasurementCopy,grade8MeasurementGuide} from './batch-grade8-measurement.mjs';
 import {grade8GeometryCopy,grade8GeometryGuide} from './batch-grade8-geometry.mjs';
 import {grade8RatiosCopy,grade8RatiosGuide} from './batch-grade8-ratios.mjs';
@@ -28,7 +30,7 @@ export const focusCopy=Object.freeze({
  'timss4math|1-7':['٦ دنانير في الأسبوع','أزيد ٦ في كل أسبوع','بعد ثلاثة أسابيع ١٨ دينارًا','أربعة أسابيع تبلغ ٢٤ دينارًا','وآحاده ٢'],
  'timss4math|7-7':['٩٣٦ بالتساوي على ٣ مجموعات','اكتب ٣ فوق منزلة المئات','٩ − ٩ = ٠','أنزل ٣ من منزلة العشرات','اكتب ١ فوق منزلة العشرات','٣ − ٣ = ٠','أنزل ٦ من منزلة الآحاد','اكتب ٢ فوق منزلة الآحاد','٦ − ٦ = ٠','٣١٢ × ٣ = ٩٣٦'],
  'timss8math|1-1':['٤ دنانير ثابتة وديناران لكل زيارة','أنظّم عدد الزيارات وتكلفة كل خيار في جدول','الأول ١٠ دنانير، والثاني ١١ دينارًا','كلا الخيارين يكلف ١٢ دينارًا','الأول ١٤ والثاني ١٣ دينارًا'],
- ...scienceFocusCopy,...batchMathCopy,...batchScienceCopy,...arithmeticCopy,...geometryCopy,...fractionCopy,...grade4ScienceCopy,...grade8ScienceCopy,...grade8RationalCopy,...grade8RootsCopy,...grade8RatiosCopy,...grade8GeometryCopy,...grade8MeasurementCopy
+ ...scienceFocusCopy,...batchMathCopy,...batchScienceCopy,...arithmeticCopy,...geometryCopy,...fractionCopy,...grade4ScienceCopy,...grade8ScienceCopy,...grade8RationalCopy,...grade8RootsCopy,...grade8RatiosCopy,...grade8GeometryCopy,...grade8MeasurementCopy,...grade8AlgebraCopy,...grade8DataCopy
 });
 // A lesson goal tells the learner what they should be able to do; each cue gives them
 // one concrete action to perform while following the current visual focus.
@@ -101,7 +103,7 @@ export const lessonGuide=Object.freeze({
  'اقرأ تكلفة الخيارين عند أربع زيارات ولاحظ العلاقة بينهما.',
  'قارن التكلفتين عند خمس زيارات وتحقّق من تغيّر الخيار الأوفر.'
  ],targets:[[0,1],[0,1,2],[0,1,2],[0,1,2],[0,1,2]]},
- ...scienceGuide,...batchMathGuide,...batchScienceGuide,...arithmeticGuide,...geometryGuide,...fractionGuide,...grade4ScienceGuide,...grade8ScienceGuide,...grade8RationalGuide,...grade8RootsGuide,...grade8RatiosGuide,...grade8GeometryGuide,...grade8MeasurementGuide
+ ...scienceGuide,...batchMathGuide,...batchScienceGuide,...arithmeticGuide,...geometryGuide,...fractionGuide,...grade4ScienceGuide,...grade8ScienceGuide,...grade8RationalGuide,...grade8RootsGuide,...grade8RatiosGuide,...grade8GeometryGuide,...grade8MeasurementGuide,...grade8AlgebraGuide,...grade8DataGuide
 });
 // Flex keeps the logical token order right-to-left. Each numeral/sign is isolated,
 // so individual multi-digit numbers and decimal digits are never reversed.
