@@ -121,11 +121,11 @@ async function openLesson(page,base,course,lesson){
 async function auditNewLabels(page){
  const bad=await page.evaluate(async()=>{
   const base=new URL('./visual-lessons/',location.href);
-  const {geometryLessons}=await import(new URL('batch-geometry.mjs',base)),{fractionLessons}=await import(new URL('batch-fractions.mjs',base));
+  const {geometryLessons}=await import(new URL('batch-geometry.mjs',base)),{fractionLessons}=await import(new URL('batch-fractions.mjs',base)),{grade4ScienceLessons}=await import(new URL('batch-grade4-science.mjs',base));
   const probe=document.createElement('div');probe.className='qvl-visual qvl-diagram';probe.style.cssText='position:fixed;left:0;top:0;width:600px!important;height:auto!important;visibility:hidden;contain:none!important;';
   document.querySelector('.qvl-focus-dialog[open]').append(probe);
   const issues=[];
-  try{for(const [k,p] of Object.entries({...geometryLessons,...fractionLessons}))for(let i=0;i<p.steps.length;i++){
+  try{for(const [k,p] of Object.entries({...geometryLessons,...fractionLessons,...grade4ScienceLessons}))for(let i=0;i<p.steps.length;i++){
    probe.innerHTML=p.visual(i);
    const svg=probe.querySelector('svg');svg.style.cssText='width:600px!important;height:auto!important;max-width:none!important;max-height:none!important;';
    const labels=[...svg.querySelectorAll('text')].filter(el=>el.textContent.trim()).map(el=>({label:el.textContent,b:el.getBoundingClientRect()}));
@@ -150,7 +150,8 @@ async function run(){
    try{
     const page=await context.newPage();
     const newLessons=viewport.width===1277?[[8,6],[9,11],[10,8],[11,9],[12,11]].flatMap(([chapter,count])=>Array.from({length:count},(_,i)=>chapter+'-'+(i+1))):['8-1','9-4','9-10','10-3','10-8','11-4','12-1','12-10','12-11'];
-    for(const [course,lesson] of [['timss4math','1-5'],['timss4science','2-2'],['timss4science','1-2'],['timss4math','7-7'],['timss8science','1-1'],['timss4math','4-4'],['timss4math','5-6'],['timss4math','6-4'],['timss4math','7-8'],...newLessons.map(lesson=>['timss4math',lesson])]){
+    const scienceNew=viewport.width===1277?Array.from({length:16},(_,i)=>(3+Math.floor(i/2))+'-'+(i%2+1)):['3-2','4-1','5-1','6-2','7-1','8-1','9-1','10-1'];
+    for(const [course,lesson] of [['timss4math','1-5'],['timss4science','2-2'],['timss4science','1-2'],['timss4math','7-7'],['timss8science','1-1'],['timss4math','4-4'],['timss4math','5-6'],['timss4math','6-4'],['timss4math','7-8'],...newLessons.map(lesson=>['timss4math',lesson]),...scienceNew.map(lesson=>['timss4science',lesson])]){
      await openLesson(page,base,course,lesson);
      if(viewport.width===1363&&lesson==='1-5'){const bad=await auditNewLabels(page);labelProblems.push(...bad.map(x=>['native',...x]));console.log('Native scene label audit: '+bad.length+' overlaps');}
      const dots=page.locator('.qvl-focus-nav .qvl-progress button');
@@ -162,7 +163,7 @@ async function run(){
       const d=await layout(page);fits(d,viewport.width+'x'+viewport.height+' '+course+' '+lesson+' step '+(i+1));
       assert.equal(d.top,initial.top);assert.equal(d.outer,initial.outer);
       const focus=await pointing(page,course+' '+lesson+' step '+(i+1));
-      if(course==='timss4math'&&Number(lesson.split('-')[0])>=8){
+      if((course==='timss4math'&&Number(lesson.split('-')[0])>=8)||(course==='timss4science'&&Number(lesson.split('-')[0])>=3)){
        const overlaps=await page.evaluate(()=>{
         const text=[...document.querySelectorAll('.qvl-diagram svg text')].filter(e=>e.textContent.trim()).map(e=>({label:e.textContent,rect:e.getBoundingClientRect()}));
         const bad=[];for(let a=0;a<text.length;a++)for(let b=a+1;b<text.length;b++){const x=text[a].rect,y=text[b].rect;const w=Math.min(x.right,y.right)-Math.max(x.left,y.left),h=Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top);if(w>2&&h>2)bad.push([text[a].label,text[b].label]);}
