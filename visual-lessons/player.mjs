@@ -10,6 +10,7 @@ import {grade4ScienceCopy,grade4ScienceGuide} from './batch-grade4-science.mjs';
 import {geometryCopy,geometryGuide} from './batch-geometry.mjs';
 import {fractionCopy,fractionGuide} from './batch-fractions.mjs';
 import {arithmeticCopy,arithmeticGuide} from './batch-arithmetic.mjs';
+import {reviewedCopy,reviewedGuides} from './review-refinements.mjs';
 import {published,visualKey,hasVisualLesson} from './catalog.mjs';
 import {scienceFocusCopy,scienceGuide} from './science-data.mjs';
 import {batchMathCopy,batchMathGuide} from './batch-math.mjs';
@@ -20,7 +21,7 @@ const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt)x.textContent=txt;return x};
 // Sentence stops next to numerals look like Arabic zero. Keep decimal separators.
 export const cleanNumberStops=text=>text.replace(/([٠-٩۰-۹0-9])\.(?=\s|$)/gu,(_,digit,offset,whole)=>digit+(whole.slice(offset+2).trim()?'؛':''));
-export const focusCopy=Object.freeze({
+export const focusCopy=Object.freeze(reviewedCopy({
  'timss4math|1-1':['٤٠٧٢٦٣',['دورة الآحاد','دورة الألوف'],'قيمته ٧٠٠٠','٣ + ٦٠ + ٢٠٠ + ٧٠٠٠ + ٤٠٠٠٠٠','أربعمئة وسبعة آلاف ومئتان وثلاثة وستون','٨ في عشرات الألوف'],
  'timss4math|1-2':['٣٠٤٢١٠٦',['دورة الآحاد','دورة الألوف','دورة الملايين'],'قيمته ٤٠٠٠٠','٦ + ١٠٠ + ٢٠٠٠ + ٤٠٠٠٠ + ٣٠٠٠٠٠٠','٧٠٠٤٠٢٠'],
  'timss4math|1-3':['خمس تذاكر، وثمن الواحدة ٨ دنانير','الجمع المتكرر أو الضرب','٥ × ٨ = ٤٠','أقسم ٤٠ على ٥'],
@@ -31,10 +32,10 @@ export const focusCopy=Object.freeze({
  'timss4math|7-7':['٩٣٦ بالتساوي على ٣ مجموعات','اكتب ٣ فوق منزلة المئات','٩ − ٩ = ٠','أنزل ٣ من منزلة العشرات','اكتب ١ فوق منزلة العشرات','٣ − ٣ = ٠','أنزل ٦ من منزلة الآحاد','اكتب ٢ فوق منزلة الآحاد','٦ − ٦ = ٠','٣١٢ × ٣ = ٩٣٦'],
  'timss8math|1-1':['٤ دنانير ثابتة وديناران لكل زيارة','أنظّم عدد الزيارات وتكلفة كل خيار في جدول','الأول ١٠ دنانير، والثاني ١١ دينارًا','كلا الخيارين يكلف ١٢ دينارًا','الأول ١٤ والثاني ١٣ دينارًا'],
  ...scienceFocusCopy,...batchMathCopy,...batchScienceCopy,...arithmeticCopy,...geometryCopy,...fractionCopy,...grade4ScienceCopy,...grade8ScienceCopy,...grade8RationalCopy,...grade8RootsCopy,...grade8RatiosCopy,...grade8GeometryCopy,...grade8MeasurementCopy,...grade8AlgebraCopy,...grade8DataCopy
-});
+}));
 // A lesson goal tells the learner what they should be able to do; each cue gives them
 // one concrete action to perform while following the current visual focus.
-export const lessonGuide=Object.freeze({
+export const lessonGuide=Object.freeze(reviewedGuides({
  'timss4math|1-1':{goal:'حدّد القيمة المنزلية لأرقام العدد ٤٠٧٢٦٣، واكتبه بالصورتين التحليلية واللفظية',cues:[
  'اقرأ العدد الملوّن، ثم تتبّع أرقامه من اليمين إلى اليسار.',
  'ابدأ بدورة الآحاد، ثم انتقل إلى دورة الألوف وحدّد المنازل في كل دورة.',
@@ -104,7 +105,7 @@ export const lessonGuide=Object.freeze({
  'قارن التكلفتين عند خمس زيارات وتحقّق من تغيّر الخيار الأوفر.'
  ],targets:[[0,1],[0,1,2],[0,1,2],[0,1,2],[0,1,2]]},
  ...scienceGuide,...batchMathGuide,...batchScienceGuide,...arithmeticGuide,...geometryGuide,...fractionGuide,...grade4ScienceGuide,...grade8ScienceGuide,...grade8RationalGuide,...grade8RootsGuide,...grade8RatiosGuide,...grade8GeometryGuide,...grade8MeasurementGuide,...grade8AlgebraGuide,...grade8DataGuide
-});
+}));
 // Flex keeps the logical token order right-to-left. Each numeral/sign is isolated,
 // so individual multi-digit numbers and decimal digits are never reversed.
 function appendBidi(target,text){

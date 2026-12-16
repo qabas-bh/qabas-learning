@@ -121,11 +121,11 @@ async function openLesson(page,base,course,lesson){
 async function auditNewLabels(page){
  const bad=await page.evaluate(async()=>{
   const base=new URL('./visual-lessons/',location.href);
-  const {geometryLessons}=await import(new URL('batch-geometry.mjs',base)),{fractionLessons}=await import(new URL('batch-fractions.mjs',base)),{grade4ScienceLessons}=await import(new URL('batch-grade4-science.mjs',base)),{grade8ScienceLessons}=await import(new URL('batch-grade8-science.mjs',base)),{grade8RationalLessons}=await import(new URL('batch-grade8-rational.mjs',base)),{grade8RootsLessons}=await import(new URL('batch-grade8-roots.mjs',base)),{grade8RatiosLessons}=await import(new URL('batch-grade8-ratios.mjs',base)),{grade8GeometryLessons}=await import(new URL('batch-grade8-geometry.mjs',base)),{grade8MeasurementLessons}=await import(new URL('batch-grade8-measurement.mjs',base)),{grade8AlgebraLessons}=await import(new URL('batch-grade8-algebra.mjs',base)),{grade8DataLessons}=await import(new URL('batch-grade8-data-probability.mjs',base));
+  const {published}=await import(new URL('catalog.mjs',base));
   const probe=document.createElement('div');probe.className='qvl-visual qvl-diagram';probe.style.cssText='position:fixed;left:0;top:0;width:600px!important;height:auto!important;visibility:hidden;contain:none!important;';
   document.querySelector('.qvl-focus-dialog[open]').append(probe);
   const issues=[];
-  try{for(const [k,p] of Object.entries({...geometryLessons,...fractionLessons,...grade4ScienceLessons,...grade8ScienceLessons,...grade8RationalLessons,...grade8RootsLessons,...grade8RatiosLessons,...grade8GeometryLessons,...grade8MeasurementLessons,...grade8AlgebraLessons,...grade8DataLessons}))for(let i=0;i<p.steps.length;i++){
+  try{for(const [k,p] of Object.entries(published))for(let i=0;i<p.steps.length;i++){
    probe.innerHTML=p.visual(i);
    const svg=probe.querySelector('svg');svg.style.cssText='width:600px!important;height:auto!important;max-width:none!important;max-height:none!important;';
    const labels=[...svg.querySelectorAll('text')].filter(el=>el.textContent.trim()).map(el=>({label:el.textContent,b:el.getBoundingClientRect()}));
@@ -158,7 +158,7 @@ async function run(){
     const geometry8New=viewport.width===1277?Array.from({length:8},(_,i)=>'6-'+(i+1)):['6-1','6-3','6-4','6-7','6-8'];
     const measurementNew=viewport.width===1277?Array.from({length:10},(_,i)=>'7-'+(i+1)):['7-1','7-5','7-6','7-8','7-9','7-10'];
     const algebraNew=viewport.width===1277?[[8,7],[9,12],[10,8],[11,5]].flatMap(([chapter,count])=>Array.from({length:count},(_,i)=>chapter+'-'+(i+1))):['8-1','8-2','8-6','8-7','9-1','9-4','9-7','9-8','9-12','10-2','10-3','10-5','10-6','11-1','11-2','11-4','11-5'];
-    for(const [course,lesson] of [['timss4math','1-5'],['timss4science','2-2'],['timss4science','1-2'],['timss4math','7-7'],['timss8science','1-1'],['timss4math','4-4'],['timss4math','5-6'],['timss4math','6-4'],['timss4math','7-8'],...newLessons.map(lesson=>['timss4math',lesson]),...scienceNew.map(lesson=>['timss4science',lesson]),...science8New.map(lesson=>['timss8science',lesson]),...rationalNew.map(lesson=>['timss8math',lesson]),...rootsNew.map(lesson=>['timss8math',lesson]),...ratiosNew.map(lesson=>['timss8math',lesson]),...geometry8New.map(lesson=>['timss8math',lesson]),...measurementNew.map(lesson=>['timss8math',lesson]),...algebraNew.map(lesson=>['timss8math',lesson])]){
+    for(const [course,lesson] of (viewport.width===1277?require('../visual-lessons/inventory.json').filter(x=>x.status==='published').map(x=>[x.path,x.skill]):[['timss4math','1-5'],['timss4science','2-2'],['timss4science','1-2'],['timss4math','7-7'],['timss8science','1-1'],['timss4math','4-4'],['timss4math','5-6'],['timss4math','6-4'],['timss4math','7-8'],...newLessons.map(lesson=>['timss4math',lesson]),...scienceNew.map(lesson=>['timss4science',lesson]),...science8New.map(lesson=>['timss8science',lesson]),...rationalNew.map(lesson=>['timss8math',lesson]),...rootsNew.map(lesson=>['timss8math',lesson]),...ratiosNew.map(lesson=>['timss8math',lesson]),...geometry8New.map(lesson=>['timss8math',lesson]),...measurementNew.map(lesson=>['timss8math',lesson]),...algebraNew.map(lesson=>['timss8math',lesson])])){
      await openLesson(page,base,course,lesson);
      if(viewport.width===1363&&lesson==='1-5'){const bad=await auditNewLabels(page);labelProblems.push(...bad.map(x=>['native',...x]));console.log('Native scene label audit: '+bad.length+' overlaps');}
      const dots=page.locator('.qvl-focus-nav .qvl-progress button');
@@ -170,7 +170,7 @@ async function run(){
       const d=await layout(page);fits(d,viewport.width+'x'+viewport.height+' '+course+' '+lesson+' step '+(i+1));
       assert.equal(d.top,initial.top);assert.equal(d.outer,initial.outer);
       const focus=await pointing(page,course+' '+lesson+' step '+(i+1));
-      if((course==='timss4math'&&Number(lesson.split('-')[0])>=8)||(course==='timss4science'&&Number(lesson.split('-')[0])>=3)||(course==='timss8science'&&Number(lesson.split('-')[0])>=2)||(course==='timss8math'&&/^(?:[2-9]|10|11)-/.test(lesson))){
+      {
        const overlaps=await page.evaluate(()=>{
         const text=[...document.querySelectorAll('.qvl-diagram svg text')].filter(e=>e.textContent.trim()).map(e=>({label:e.textContent,rect:e.getBoundingClientRect()}));
         const bad=[];for(let a=0;a<text.length;a++)for(let b=a+1;b<text.length;b++){const x=text[a].rect,y=text[b].rect;const w=Math.min(x.right,y.right)-Math.max(x.left,y.left),h=Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top);if(w>2&&h>2)bad.push([text[a].label,text[b].label]);}
@@ -205,7 +205,7 @@ async function run(){
     console.log('Fits landscape '+viewport.width+'x'+viewport.height+'; exact teaching targets, no mascot overlap, stable steps and separate quiz passed');
    }finally{await context.close()}
   }
-  assert.deepEqual(labelProblems,[],'Overlapping SVG labels across the new lessons');
+  assert.deepEqual(labelProblems,[],'Overlapping SVG labels across all lessons');
   const mobile=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce',hasTouch:true});
   try{
    await mobile.addInitScript(()=>localStorage.setItem('qabas-roles-v1','{"role":"student"}'));

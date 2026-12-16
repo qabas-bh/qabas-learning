@@ -17,7 +17,7 @@ const band=(v,y=250)=>f(true,r(35,y,530,40,C.yellow,C.gold)+t(300,y+20,v,v.lengt
 const mathBand=(v,y=250)=>f(true,r(35,y,530,40,C.yellow,C.gold)+eq(300,y+20,v,24));
 const arrow=(x,y,X,Y,stroke=C.teal)=>{let a=Math.atan2(Y-y,X-x),a1=a+.5,a2=a-.5;return l(x,y,X,Y,stroke)+p([[X,Y],[X-12*Math.cos(a1),Y-12*Math.sin(a1)],[X-12*Math.cos(a2),Y-12*Math.sin(a2)]].map(a=>a.join(',')).join(' '),stroke,stroke,1)};
 const lessons={},guide={},copy={};
-const Q=(prompt,choices,correct,explanation)=>({prompt,choices:choices.map(ar),correct,explanation:ar(explanation)});
+const Q=(prompt,choices,correct,explanation)=>({prompt:ar(prompt),choices:choices.map(ar),correct,explanation:ar(explanation)});
 const S=(title,desc,tip,cue,phrase,visual)=>({title,desc:ar(desc),tip:ar(tip),cue:ar(cue),phrase:Array.isArray(phrase)?phrase.map(ar):ar(phrase),visual});
 function add(id,goal,steps,question){
  const key='timss4math|'+id;
