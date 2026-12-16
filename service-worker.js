@@ -1,4 +1,4 @@
-const version='2026-12-16-visual-focus-v27-lesson-groups';
+const version='2026-12-16-visual-focus-v28-lesson-section-cards';
 const cleanQuestionCrops=[
   './assets/assessment-questions/timss4math-source-ch1-19-graph.webp',
   './assets/assessment-questions/timss4math-source-memo2-measure-8-graph.webp',
@@ -125,6 +125,7 @@ paths.push('./qabas-action-dialog.js?v=direct-session-controls','./qabas-action-
 paths.push('./qabas-learn-master.js?v=learning-evidence','./qabas-learn-master.css?v=learning-evidence');
 paths.push('./qabas-study-plan.js','./qabas-family.js?v=learning-evidence','./qabas-diagnostics.js?v=learning-evidence','./qabas-diagnostics.css?v=learning-evidence');
 paths.push('./qabas-diagnostics.css?v=lesson-groups');
+paths.push('./qabas-diagnostics.css?v=lesson-section-cards');
 paths.push('./qabas-visual-v2.css?v=coverage','./qabas-visual-v2.js?v=coverage');
 paths.push('./assets/visual-v2/places/bahrain-fort.webp','./labs/review.mjs?v=visual-v2');
 paths.push('./qabas-visual-v2.css?v=visual-v3','./qabas-visual-v2.js?v=visual-v3','./qabas-diagnostics.js?v=visual-v3',

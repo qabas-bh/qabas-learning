@@ -1342,7 +1342,7 @@ body:not(.entry-mode) .interior-brand {
 <script src="./qabas-approved-extra-math-items.js"></script>
 <script src="./qabas-approved-textbook-science-items.js"></script>
 <script src="./qabas-question-source.js?v=unified-sources"></script>
-<link rel="stylesheet" href="./qabas-diagnostics.css?v=lesson-groups">
+<link rel="stylesheet" href="./qabas-diagnostics.css?v=lesson-section-cards">
 <script src="./qabas-curriculum-directory.js?v=quality-v8"></script>
 <script src="./qabas-mastery.js?v=learning-v4"></script><script src="./qabas-diagnostics.js?v=visual-v3"></script>
 <link rel="stylesheet" href="./qabas-learn-master.css?v=rounding-contrast">
@@ -11771,15 +11771,13 @@ function qbCompanionRoute(path,skill,tool='') {
   return 'qb-lessons-'+path+'~'+new URLSearchParams(tool?{lesson:skill,tool}:{lesson:skill});
 }
 const qbCompanionGroups=[
-  ['learn','تعلّم مع قَبَس',[
+  ['learn','تعلّم مع قَبَس','desk',[
     ['concept','اكتشف المفهوم','companion'],
     ['watch','شاهد وتعلّم','motion'],
     ['learn','تعلّم وأتقن','library'],
   ]],
-  ['apply','طبّق وتعلّم',[
-    ['solve','الحل خطوة بخطوة','map'],
-  ]],
-  ['practice','تدرّب وأتقن',[
+  ['apply','طبّق وتعلّم','lab',[]],
+  ['practice','تدرّب وأتقن','mastery',[
     ['challenge','تحدّي الفهم','training'],
     ['resources','بنك الأسئلة ومصادر المدرسة','bank'],
   ]],
@@ -11901,7 +11899,7 @@ function qbRenderCompanionDirectory(path,curriculum,state,resume,skills) {
   };
   render();
 }
-function qbShowLesson(path,plan,initialTool,initialStep=0,completed=[],initialGroup='learn') {
+function qbShowLesson(path,plan,initialTool,initialStep=0,completed=[],initialGroup='') {
   const skill=plan.key;
   const journey=document.getElementById('qbJourney');
   qbStudy=null;
@@ -11930,7 +11928,7 @@ function qbShowLesson(path,plan,initialTool,initialStep=0,completed=[],initialGr
       qbRouteLink('mistakes',path,'راجع أخطاء المهارة')+qbRouteLink('labs',path,'استكشف المختبرات')+'</div>',
   };
   const canWatch=QabasRoles.role==='student';
-  const tools=qbCompanionGroups.map(([group,label,items])=>{
+  const tools=qbCompanionGroups.map(([group,label,icon,items])=>{
     const cards=items.filter(([key])=>canWatch||key!=='watch').map(([key,title,art])=>{
       const target=key==='learn'&&learn?QabasLearnMaster.route(path,skill):'';
       const attributes='data-companion-tool="'+key+'"'+(target?'':' aria-controls="qbCompanion-'+key+'" aria-expanded="false"');
@@ -11938,11 +11936,12 @@ function qbShowLesson(path,plan,initialTool,initialStep=0,completed=[],initialGr
         title,icon:art,attributes,href:target?'#'+target:'',indicator:target?'':'expand'
       });
     }).join('');
+    const controlled=group==='apply'?'qbCompanion-solve':'qbCompanion-group-'+group;
     return {
-      control:'<h4><button type="button" class="btn" data-companion-group="'+group+
-        '" aria-expanded="false" aria-controls="qbCompanion-group-'+group+'">'+label+'</button></h4>',
-      pane:'<nav class="qabas-ordered-cards qb-companion-tools q-lab-directory" id="qbCompanion-group-'+group+
-        '" aria-label="'+label+'" hidden>'+cards+'</nav>'
+      control:QabasCurriculumDirectory.card({title:label,icon,
+        attributes:'data-companion-group="'+group+'" aria-expanded="false" aria-controls="'+controlled+'"'}),
+      pane:cards?'<nav class="qabas-ordered-cards qb-companion-tools q-lab-directory" id="'+controlled+
+        '" aria-label="'+label+'" hidden>'+cards+'</nav>':''
     };
   });
   const panel=(key,title,content)=>'<section class="learning-box qb-companion-panel" id="qbCompanion-'+key+
@@ -11954,7 +11953,8 @@ function qbShowLesson(path,plan,initialTool,initialStep=0,completed=[],initialGr
       qbEscape(QabasDiagnostics.route(path,[skill],'setup'))+'">'+QabasIcons.html('diagnostic')+' التشخيص القبلي</a>'+
       '<button type="button" class="btn secondary" data-companion-back>فصول الكتاب</button></div></div>'+
     (QabasRoles.role==='student'?QabasDiagnostics.nextActivity(path,[{key:skill,label:plan.label,evidence:qbMasteryBook(path).get(skill)||[]}],false,false,skill):'')+
-    '<div class="qb-companion-groups">'+tools.map(tool=>tool.control).join('')+tools.map(tool=>tool.pane).join('')+'</div>'+
+    '<div class="qb-companion-groups q-lab-directory" role="group" aria-label="أقسام الدرس">'+
+      tools.map(tool=>tool.control).join('')+'</div>'+tools.map(tool=>tool.pane).join('')+
     (canWatch?panel('watch','شاهد وتعلّم','<div class="qvl-entry" data-companion-watch role="status"></div>'):'')+
     panel('concept','اكتشف المفهوم','<div id="qbConcept"><p data-companion-idea>'+qbEscape(example?.[0]||plan.objective||plan.label)+'</p>'+
       (plan.prerequisite?'<p>أراجع أولًا | '+qbEscape(plan.prerequisite)+'</p>':'')+
@@ -12046,13 +12046,13 @@ function qbShowLesson(path,plan,initialTool,initialStep=0,completed=[],initialGr
     for(const button of journey.querySelectorAll('[data-companion-group]')){
       const active=button.dataset.companionGroup===key;
       button.setAttribute('aria-expanded',String(active));
-      document.getElementById(button.getAttribute('aria-controls')).hidden=!active;
+      if(button.dataset.companionGroup!=='apply')document.getElementById(button.getAttribute('aria-controls')).hidden=!active;
     }
   }
   function showTool(key,focus=false){
-    const group=qbCompanionGroups.find(([, ,items])=>items.some(([tool])=>tool===key));
+    const group=key==='solve'?'apply':qbCompanionGroups.find(([, , ,items])=>items.some(([tool])=>tool===key))?.[0];
     const panel=group?document.getElementById('qbCompanion-'+key):null;
-    if(panel)showGroup(group[0]);
+    if(panel)showGroup(group);
     journey.dataset.tool=panel?key:'';
     for(const node of journey.querySelectorAll('[data-companion-panel]'))node.hidden=node!==panel;
     for(const node of journey.querySelectorAll('button[data-companion-tool]'))
@@ -12068,10 +12068,9 @@ function qbShowLesson(path,plan,initialTool,initialStep=0,completed=[],initialGr
     if(button.hasAttribute('data-companion-back'))goBackTo('qb-lessons-'+path);
     else if(button.dataset.companionGroup){
       const group=button.dataset.companionGroup;
-      if(group!==journey.dataset.group){
-        showGroup(group);
-        showTool('');
-      }
+      const selected=group===journey.dataset.group?'':group;
+      showGroup(selected);
+      showTool(selected==='apply'?'solve':'',selected==='apply');
     }
     else if(button.dataset.companionTool)
       showTool(button.dataset.companionTool===journey.dataset.tool?'':button.dataset.companionTool,true);
@@ -12088,7 +12087,7 @@ function qbShowLesson(path,plan,initialTool,initialStep=0,completed=[],initialGr
   };
   showStep(initialStep);
   showGroup(initialGroup);
-  showTool(initialTool);
+  showTool(initialTool||(initialGroup==='apply'?'solve':''));
 }
 function qbNextIndependentExercise(reasoning=false) {
   const el=document.getElementById('qbStudy');
