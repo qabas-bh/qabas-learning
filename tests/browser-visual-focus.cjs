@@ -126,7 +126,8 @@ async function run(){
    await context.addInitScript(()=>localStorage.setItem('qabas-roles-v1','{"role":"student"}'));
    try{
     const page=await context.newPage();
-    for(const [course,lesson] of [['timss4math','1-5'],['timss4science','2-2'],['timss4science','1-2'],['timss4math','7-7'],['timss8science','1-1'],['timss4math','4-4'],['timss4math','5-6'],['timss4math','6-4'],['timss4math','7-8']]){
+    const newLessons=viewport.width===1277?[[8,6],[9,11],[10,8],[11,9],[12,11]].flatMap(([chapter,count])=>Array.from({length:count},(_,i)=>chapter+'-'+(i+1))):['8-1','9-4','9-10','10-3','10-8','11-4','12-1','12-10','12-11'];
+    for(const [course,lesson] of [['timss4math','1-5'],['timss4science','2-2'],['timss4science','1-2'],['timss4math','7-7'],['timss8science','1-1'],['timss4math','4-4'],['timss4math','5-6'],['timss4math','6-4'],['timss4math','7-8'],...newLessons.map(lesson=>['timss4math',lesson])]){
      await openLesson(page,base,course,lesson);
      const dots=page.locator('.qvl-focus-nav .qvl-progress button');
      const count=await dots.count();
@@ -137,6 +138,14 @@ async function run(){
       const d=await layout(page);fits(d,viewport.width+'x'+viewport.height+' '+course+' '+lesson+' step '+(i+1));
       assert.equal(d.top,initial.top);assert.equal(d.outer,initial.outer);
       const focus=await pointing(page,course+' '+lesson+' step '+(i+1));
+      if(course==='timss4math'&&Number(lesson.split('-')[0])>=8){
+       const overlaps=await page.evaluate(()=>{
+        const text=[...document.querySelectorAll('.qvl-diagram svg text')].filter(e=>e.textContent.trim()).map(e=>({label:e.textContent,rect:e.getBoundingClientRect()}));
+        const bad=[];for(let a=0;a<text.length;a++)for(let b=a+1;b<text.length;b++){const x=text[a].rect,y=text[b].rect;const w=Math.min(x.right,y.right)-Math.max(x.left,y.left),h=Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top);if(w>2&&h>2)bad.push([text[a].label,text[b].label]);}
+        return bad.slice(0,5);
+       });
+       assert.deepEqual(overlaps,[],lesson+' step '+(i+1)+' overlapping SVG labels');
+      }
       if(course==='timss4math'&&lesson==='1-5'){
        if(i===2)assert.equal(focus.target.trim(),'٥');
        if(i===0||i===4){
