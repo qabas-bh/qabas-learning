@@ -1,3 +1,4 @@
+import {grade8RatiosLessons} from './batch-grade8-ratios.mjs';
 import {grade8RootsLessons} from './batch-grade8-roots.mjs';
 import {grade8RationalLessons} from './batch-grade8-rational.mjs';
 import {grade8ScienceLessons} from './batch-grade8-science.mjs';
@@ -10,6 +11,6 @@ import {silentLessons} from './silent-data.mjs';
 import {batchMath} from './batch-math.mjs';
 import {batchScience} from './batch-science.mjs';
 import {scienceLessons} from './science-data.mjs';
-export const published=Object.freeze({...pilots,...silentLessons,...scienceLessons,...batchMath,...batchScience,...arithmeticLessons,...geometryLessons,...fractionLessons,...grade4ScienceLessons,...grade8ScienceLessons,...grade8RationalLessons,...grade8RootsLessons});
+export const published=Object.freeze({...pilots,...silentLessons,...scienceLessons,...batchMath,...batchScience,...arithmeticLessons,...geometryLessons,...fractionLessons,...grade4ScienceLessons,...grade8ScienceLessons,...grade8RationalLessons,...grade8RootsLessons,...grade8RatiosLessons});
 export const visualKey=(path,skill)=>path+'|'+skill;
 export const hasVisualLesson=(path,skill)=>Object.hasOwn(published,visualKey(path,skill));
