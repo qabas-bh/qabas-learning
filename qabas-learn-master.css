@@ -532,3 +532,16 @@ html:has(.qvl-focus-dialog[open]),body:has(.qvl-focus-dialog[open]){overflow:hid
 .qvl-guide-canvas .qvl-sc-earth{animation:qvl-sc-earth 5.5s ease-in-out both;transform-box:view-box}
 @keyframes qvl-sc-earth{0%{transform:translateX(0);opacity:1}48%{transform:translateX(-124px);opacity:1}52%{transform:translateX(-124px);opacity:0}93%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.qvl-guide-canvas .qvl-sc-earth{animation:none}}
+
+/* Qualitative Grade 8 diagrams retain the static state for reduced motion. */
+.qvl-guide-canvas .qvl-sc-breathe-down{animation:qvl-sc-breathe-down 2s ease-in-out both;transform-box:view-box}
+.qvl-guide-canvas .qvl-sc-breathe-up{animation:qvl-sc-breathe-up 2s ease-in-out both;transform-box:view-box}
+.qvl-guide-canvas .qvl-sc-vibrate{animation:qvl-sc-vibrate .35s ease-in-out var(--delay,0s) 10 alternate both;transform-box:view-box}
+.qvl-guide-canvas .qvl-sc-wander{animation:qvl-sc-wander 1.5s ease-in-out var(--delay,0s) 3 alternate both;transform-box:view-box}
+.qvl-guide-canvas .qvl-sc-wander-gas{animation:qvl-sc-wander-gas 1.5s ease-in-out var(--delay,0s) 3 alternate both;transform-box:view-box}
+@keyframes qvl-sc-breathe-down{from{transform:translateY(-24px)}to{transform:translateY(0)}}
+@keyframes qvl-sc-breathe-up{from{transform:translateY(18px)}to{transform:translateY(0)}}
+@keyframes qvl-sc-vibrate{from{transform:translate(-1.5px,1px)}to{transform:translate(1.5px,-1px)}}
+@keyframes qvl-sc-wander{from{transform:translate(-5px,0)}to{transform:translate(5px,3px)}}
+@keyframes qvl-sc-wander-gas{from{transform:translate(-8px,8px)}to{transform:translate(9px,-8px)}}
+@media(prefers-reduced-motion:reduce){.qvl-guide-canvas .qvl-sc-breathe-down,.qvl-guide-canvas .qvl-sc-breathe-up,.qvl-guide-canvas .qvl-sc-vibrate,.qvl-guide-canvas .qvl-sc-wander,.qvl-guide-canvas .qvl-sc-wander-gas{animation:none}}
