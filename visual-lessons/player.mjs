@@ -277,7 +277,7 @@ function makeGuide(lane,diagram,overlay,sprite,pointer,halo){
 }
 // A learner controls the pace by default. Auto mode allows extra reading time for longer steps.
 export const stepDuration=step=>Math.min(16000,Math.max(7500,2200+step.join(' ').trim().split(/\s+/u).length*340));
-export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
+export function mountVisualLesson(host,path,skill,{focusMode=false,resume,onProgress}={}){
  const pilot=published[visualKey(path,skill)];
  if(!pilot){host.textContent='لم يُعتمد شرح مرئي لهذا الدرس بعد.';return {stop(){},dispose(){}}}
  const guideData=lessonGuide[visualKey(path,skill)];
@@ -298,14 +298,17 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
  progress.setAttribute('aria-label','خطوات الشرح');
  stepLabel.setAttribute('aria-live','polite');
  const makeButton=(label,handler,primary=false)=>{const b=el('button','btn '+(primary?'primary':'secondary'),label);b.type='button';b.addEventListener('click',handler);return b};
- let index=0,running=false,timer=null,disposed=false,attempted=false,checking=false;
+ const version=JSON.stringify(pilot.steps)+JSON.stringify(pilot.question?.choices);
+ const validResume=resume?.version===version&&Number.isInteger(resume.index)&&resume.index>=0&&resume.index<pilot.steps.length;
+ let index=validResume?resume.index:0,running=false,timer=null,disposed=false,attempted=false,checking=false;
  const visited=new Set();
  const prev=makeButton('السابق',()=>checking?select(index):select(index-1)),next=makeButton('التالي',()=>{if(focusMode&&index===pilot.steps.length-1&&pilot.question)showCheck();else select(index+1)},true),auto=makeButton('تشغيل تلقائي',()=>running?stop():start()),restart=makeButton('من البداية',()=>{visited.clear();resetCheck();select(0)});
  [[prev,'previous'],[next,'next'],[auto,'auto'],[restart,'restart']].forEach(([button,action])=>button.setAttribute('data-qvl-action',action));
  auto.setAttribute('aria-pressed','false');controls.append(prev,next,auto,restart);
  const check=el('section','learning-box qvl-check');
  const scrollArea=focusMode?el('div','qvl-focus-scroll'):null,nav=focusMode?el('div','qvl-focus-nav'):null;
- let feedback=null,answerButtons=[],answerMarks=[];
+ let feedback=null,answerButtons=[],answerMarks=[],retry=null,chosen=null;
+ function saveProgress(){onProgress?.({version,index,checking,chosen});}
  if(pilot.question){
    const {prompt,choices,correct,explanation}=pilot.question;
    feedback=el('p','qvl-feedback');feedback.setAttribute('role','status');
@@ -314,37 +317,43 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
      const mark=el('span','qvl-answer-mark');mark.setAttribute('aria-hidden','true');mark.hidden=true;
      const b=makeButton('',()=>{
        if(attempted)return;
-       clearAnswerStates();
+       clearAnswerStates();chosen=i;
        const correctChoice=i===correct,result=correctChoice?'correct':'wrong';
        b.classList.add(correctChoice?'qvl-correct':'qvl-wrong');
        b.setAttribute('aria-pressed','true');b.setAttribute('data-qvl-answer',result);
        b.setAttribute('aria-label',cleanNumberStops(label)+' — '+(correctChoice?'إجابة صحيحة':'إجابة غير صحيحة'));
        mark.textContent=correctChoice?'✓':'×';mark.hidden=false;
        feedback.setAttribute('data-qvl-result',result);
+       retry.hidden=false;
        if(correctChoice){
          attempted=true;answerButtons.forEach(x=>x.disabled=true);
          renderText(feedback,'إجابة صحيحة! أحسنت! '+explanation);
          if(checking){next.setAttribute('data-qvl-result','correct');next.textContent='تمّ التحقّق ✓'}
-       }else renderText(feedback,'إجابة غير صحيحة. جرّب مرة أخرى بعد مراجعة الخطوة.');
+       }else renderText(feedback,'إجابة غير صحيحة. جرّب مجددًا. '+(globalThis.QabasLearningFeedback?.hint(pilot.question,{selected:i,grade:Number(path[5])})||pilot.question.hints?.[i]||'راجع المعطيات والمطلوب.'));
+       saveProgress();
      });b.dir=mathTokens(label).length===1?'ltr':'rtl';const answerLabel=el('span','qvl-answer-label');renderText(answerLabel,label);b.replaceChildren(answerLabel,mark);
      answerMarks.push(mark);answerButtons.push(b);answers.append(b);
    });
-   const retry=makeButton('أعد المحاولة',()=>resetCheck());retry.setAttribute('data-qvl-action','retry');
-   const questionText=el('p',''),checkHeading=el('h4','','تحقّق من فهمك');checkHeading.tabIndex=-1;renderText(questionText,prompt);check.append(checkHeading,questionText,answers,feedback,retry);
+   retry=makeButton('أعد المحاولة',()=>resetCheck());retry.setAttribute('data-qvl-action','retry');retry.hidden=true;
+   const questionText=el('p',''),checkHeading=el('h4','','تحقّق من فهمك');checkHeading.tabIndex=-1;renderText(questionText,prompt);check.append(checkHeading);
+   if(pilot.question.visual){
+     const givens=el('div','qvl-check-visual');givens.innerHTML=pilot.question.visual().replace(/ data-qvl-focus="(?:active|context)"/g,'');check.append(givens);
+   }
+   check.append(questionText,answers,feedback,retry);
  }
  const dots=pilot.steps.map((_,i)=>{const b=makeButton(ar(i+1),()=>select(i));b.setAttribute('aria-label','الخطوة '+ar(i+1));progress.append(b);return b});
  function clearAnswerStates(){
    answerButtons.forEach((x,i)=>{x.classList.remove('qvl-wrong','qvl-correct');x.removeAttribute('aria-pressed');x.removeAttribute('aria-label');x.removeAttribute('data-qvl-answer');answerMarks[i].hidden=true;answerMarks[i].textContent=''});
  }
  function resetCheck(){
-   attempted=false;clearAnswerStates();answerButtons.forEach(x=>x.disabled=false);
+   attempted=false;chosen=null;if(retry)retry.hidden=true;clearAnswerStates();answerButtons.forEach(x=>x.disabled=false);
    if(feedback){feedback.textContent='';feedback.removeAttribute('data-qvl-result')}
-   next.removeAttribute('data-qvl-result');if(checking)next.textContent='تحقّق من فهمك';
+   next.removeAttribute('data-qvl-result');if(checking)next.textContent='تحقّق من فهمك';saveProgress();
  }
  function showCheck(){
    stop();checking=true;stage.hidden=true;check.hidden=false;next.disabled=true;prev.disabled=false;
    if(attempted){next.setAttribute('data-qvl-result','correct');next.textContent='تمّ التحقّق ✓'}
-   check.querySelector('h4')?.focus({preventScroll:true});
+   saveProgress();check.querySelector('h4')?.focus({preventScroll:true});
  }
  // Bring only the active pill into view on an overflowing horizontal strip.
  // Never call scrollIntoView on the step: it also scrolls the page ancestors.
@@ -370,7 +379,7 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
    prev.disabled=index===0;next.disabled=last&&(!focusMode||!pilot.question);
    next.textContent=focusMode&&last&&pilot.question?'تحقّق من فهمك':'التالي';
    dots.forEach((b,i)=>{b.setAttribute('aria-current',i===index?'step':'false');b.setAttribute('data-qvl-step',i===index?'current':visited.has(i)?'visited':'upcoming')});
-   if(focusMode)revealDot();
+   if(focusMode)revealDot();saveProgress();
  }
  function stop(){
    if(timer!==null)clearTimeout(timer);timer=null;running=false;guide.pause();
@@ -402,12 +411,13 @@ export function mountVisualLesson(host,path,skill,{focusMode=false}={}){
  if(focusMode){scrollArea.append(stage,check);nav.append(progress,controls);host.replaceChildren(scrollArea,nav)}
  else host.replaceChildren(stage,progress,controls,check);
  render();
+ if(validResume&&resume.checking&&pilot.question&&focusMode&&index===pilot.steps.length-1){showCheck();if(Number.isInteger(resume.chosen)&&answerButtons[resume.chosen])answerButtons[resume.chosen].click();}
  return {stop,dispose,refresh(){if(!disposed&&!checking)guide.show(guideData.targets[index])}};
 }
 
 // Native modal presentation: the whole viewport belongs to the lesson. No
 // browser chrome takeover is required, so the same flow works on touch devices.
-export function mountVisualFocus(entry,path,skill,lessonTitle){
+export function mountVisualFocus(entry,path,skill,lessonTitle,options={}){
  const id='qvl-focus-'+path+'-'+skill;
  const trigger=el('button','qvl-focus-launch');trigger.type='button';
  trigger.setAttribute('aria-label','شاهد وتعلّم');trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls',id);trigger.setAttribute('aria-expanded','false');
@@ -438,7 +448,7 @@ export function mountVisualFocus(entry,path,skill,lessonTitle){
    else dialog.setAttribute('open','');
    active=true;trigger.setAttribute('aria-expanded','true');
    if(!mounted){
-     try{mounted=mountVisualLesson(holder,path,skill,{focusMode:true})}
+     try{mounted=mountVisualLesson(holder,path,skill,{...options,focusMode:true})}
      catch{holder.replaceChildren(el('p','qvl-notice','تعذّر فتح الشرح المرئي. اخرج من الشرح وحاول مجددًا.'))}
    }else mounted.refresh();
    exit.focus({preventScroll:true});

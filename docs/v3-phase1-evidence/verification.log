@@ -1,0 +1,67 @@
+=== unit.log ===
+✔ mascot art is assigned to the outcome and fails closed for unknown purposes (3.9575ms)
+ℹ tests 144
+ℹ suites 0
+ℹ pass 144
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1897.2117
+
+=== browser-focus.log ===
+Native scene label audit: 0 ink overlaps
+Correct/wrong answers, disabled success, retry and semantic navigation colors verified in light mode
+Fits landscape 1363x936; exact teaching targets, no mascot overlap, stable steps and separate quiz passed
+Correct/wrong answers, disabled success, retry and semantic navigation colors verified in light mode
+Fits landscape 1277x629; exact teaching targets, no mascot overlap, stable steps and separate quiz passed
+Correct/wrong answers, disabled success, retry and semantic navigation colors verified in light mode
+Fits landscape 1024x600; exact teaching targets, no mascot overlap, stable steps and separate quiz passed
+Portrait preserves the scroll position when changing steps
+Correct/wrong answers, disabled success, retry and semantic navigation colors verified in dark mode
+
+=== browser-lab-catalog.log ===
+Checked 25/222
+Checked 50/222
+Checked 75/222
+Checked 100/222
+Checked 125/222
+Checked 150/222
+Checked 175/222
+Checked 200/222
+{
+  "passed": 222,
+  "failed": 0,
+  "failures": []
+}
+
+=== browser-phase1.log ===
+quiz, tailored hints, resume and concentration evidence verified at 390 light
+quiz, tailored hints, resume and concentration evidence verified at 820 dark
+quiz, tailored hints, resume and concentration evidence verified at 1366 light
+
+=== browser-subject-navigation.log ===
+36 subject views, 18 grade pickers and 72 feature openings passed across all roles.
+
+=== browser-learn-master.log ===
+390 dark · 8 lessons, 4 phases, exercises, references and scroll restoration
+768 light · 8 lessons, 4 phases, exercises, references and scroll restoration
+1366 dark · 8 lessons, 4 phases, exercises, references and scroll restoration
+390 light · 8 lessons, 4 phases, exercises, references and scroll restoration
+768 dark · 8 lessons, 4 phases, exercises, references and scroll restoration
+1366 light · 8 lessons, 4 phases, exercises, references and scroll restoration
+
+=== browser-learning-workspaces.log ===
+student timss4math 390x844 lesson, planner, history and layout passed
+parent timss4science 768x960 lesson, planner, history and layout passed
+teacher timss8math 1366x900 lesson, planner, history and layout passed
+student timss8science 844x390 lesson, planner, history and layout passed
+
+=== offline.log ===
+SW cache [
+  'qabas:http://127.0.0.1:8765/qabas-learning/:qabas-v3-phase1-learning-quality'
+]
+Offline visual resume and concentration lab verified; progress retained.
+
+=== browser-labs-final.log ===
+360×740 student system: all 222 models passed

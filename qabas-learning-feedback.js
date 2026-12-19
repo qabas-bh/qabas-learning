@@ -70,12 +70,30 @@
     const general=question.explanation||question.feedback||question.e;
     return [...new Set([specific,general].filter(value=>typeof value==='string'&&value.trim()).map(value=>value.trim()))].join(' ');
   }
+  // Before another attempt, use only guidance that does not state the answer.
+  function hint(question={}, {selected,step=0,grade,lab=false}={}) {
+    const authored=Number.isInteger(selected)?question.hints?.[selected]:null;
+    if(authored)return authored;
+    const options=question.options||question.choices||[];
+    const key=Number.isInteger(selected)?options[selected]:selected;
+    const optionId=Number.isInteger(selected)?question.optionIds?.[selected]:null;
+    const evidence=question.possibleMisconceptions?.[key]||question.possibleMisconceptions?.[optionId]||question.incorrectAnswerFeedback?.[key]||question.incorrectAnswerFeedback?.[optionId]||(Array.isArray(question.feedback)?question.feedback[selected]:'')||'';
+    if(/حجم الجسم|حجم المسمار/.test(evidence))return 'هل الحجم هو العامل الوحيد الذي ينبغي مقارنته؟';
+    if(/التقريب|منزلة/.test(evidence))return 'لاحظ المنزلة المطلوبة والرقم المجاور لها.';
+    if(/التدريج|المحور/.test(evidence))return 'لاحظ مقدار الزيادة بين كل علامتين.';
+    if(/الفرق|المجموع/.test(evidence))return 'هل نبحث عن المجموع أم عن الفرق؟';
+    if(/الأعمدة|العمود|التدريج/.test(question.prompt||''))return 'لاحظ ما تمثّله علامات التدريج، ثم أعد قراءة المعطيات.';
+    const authoredHint=(Array.isArray(question.feedback)?question.feedback[selected]:question.hint)||'';
+    const answer=options[question.answer??question.correct];
+    if(typeof authoredHint==='string'&&authoredHint.length<=110&&/^(?:راجع|فكّر|لاحظ|قارن|اقرأ|هل|ما الذي|حدّد|تأمّل)/u.test(authoredHint)&&!/الإجابة الصحيحة|الجواب الصحيح|الناتج الصحيح/u.test(authoredHint)&&typeof answer==='string'&&!authoredHint.includes(answer))return authoredHint;
+    return guidance(question,{step,grade,lab});
+  }
   function result(question, {status='wrong',selected,retry=false,independent=false,step=0,grade,lab=false,answer}={}) {
     if (independent) return '';
-    if (retry) return 'حاول مرة أخرى. '+guidance(question,{step,grade,lab});
+    if (retry) return 'حاول مرة أخرى. '+hint(question,{selected,step,grade,lab});
     const label={correct:'أحسنت.',wrong:'راجع طريقة الحل.',partial:'إجابة صحيحة جزئيًا.',empty:'ابدأ بهذه الخطوة.'}[status]||'';
     const reason=status==='empty'?guidance(question,{step,grade,lab}):explanation(question,selected,status);
     return [label,answer&&status==='wrong'?'الإجابة الصحيحة: '+answer+'.':'',reason].filter(Boolean).join(' ');
   }
-  globalThis.QabasLearningFeedback=Object.freeze({glossary,guidance,explanation,result});
+  globalThis.QabasLearningFeedback=Object.freeze({glossary,guidance,hint,explanation,result});
 })();

@@ -113,7 +113,7 @@ test('silent player supports manual steps, automatic play, pause, restart, quiz 
  let checked=0;
  for(const [key,lesson] of Object.entries(published)){
   const [course,skill]=key.split('|'),host=new Elem('div'),mounted=mountVisualLesson(host,course,skill);
-  const buttons=host.children[3].children[2].children;
+  const buttons=host.children[3].children.find(e=>e.className.includes('qvl-answers')).children;
   assert.equal(buttons.length,lesson.question.choices.length,key);
   assert.equal(new Set(lesson.question.choices).size,buttons.length,key+' duplicate choices in source');
   buttons.forEach((button,i)=>{
