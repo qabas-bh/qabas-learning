@@ -1,6 +1,7 @@
 import {number,reportModel,reportTitle} from './report-model.mjs';
 import {inferenceDomain} from './inference-domain.mjs';
 import {explanations} from './learn.mjs';
+import {solutionComparison,solutionPrompt} from './evidence.mjs';
 
 const ink='#153d50', green='#23776e', gold='#c99c48', line='#a6c3b7';
 const cream='#fff7e5', mint='#e4f0e9';
@@ -191,9 +192,12 @@ export function createLabReport(id,readings,format='brief') {
   const responses=Array.isArray(readings?.responses)?readings.responses:[];
   const [,,,,retryQuestion,retryAnswers,retryCorrect]=explanations[id];
   const [answer,retry]=responses;
+  const liveSolution=id==='solution'&&readings?.evidenceVersion===1;
+  const check=liveSolution?solutionPrompt((readings.readings||[]).map(r=>r.values)):lab.check;
+  const answers=liveSolution?solutionComparison.answers:lab.answers;
   const evidence=responses.length?section('الاستنتاج',
     '<p>مجال السؤال: '+escape(inferenceDomain(lab))+' · '+(answer===lab.correct?'إجابة صحيحة':'إجابة تحتاج إلى مراجعة')+'</p>'+
-    (detailed?'<p>'+escape(lab.check)+'</p><p>اختيار الطالب: '+escape(lab.answers[answer])+'</p>'+
+    (detailed?'<p>'+escape(check)+'</p><p>اختيار الطالب: '+escape(answers[answer])+'</p>'+
       (Number.isInteger(retry)?'<p>السؤال المكافئ: '+escape(retryQuestion)+'</p><p>اختيار الطالب: '+escape(retryAnswers[retry])+
         ' · '+(retry===retryCorrect?'صحيح':'يحتاج إلى مراجعة')+'</p>':''):''),
     answer===lab.correct?'correct':'partial'):'';

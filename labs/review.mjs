@@ -15,6 +15,7 @@ import {describe,num,visual} from './visuals.mjs';
 import {wireOxygenJourney} from './oxygen-route.mjs';
 import {spatialLabs} from './spatial-models.mjs';
 import {inferenceDomain} from './inference-domain.mjs';
+import {evidencePair,evidenceGuidance,solutionComparison,solutionPrompt} from './evidence.mjs';
 
 const deliberateReadings=new Set(['water','wave','probability-bag']);
 export const automaticObservations=new Set(catalog.filter(lab=>!deliberateReadings.has(lab.id)).map(lab=>lab.id));
@@ -202,7 +203,7 @@ function showExperiment(container,lab,adapter) {
             ${motionMarkup(lab.id)}
             ${specimenTools(lab.id)}
             ${lab.id==='probability-bag'?'<div class="q-lab-draw" data-bag><button type="button" class="btn secondary">اسحب كرة ثم أعدها</button><p data-bag-result role="status"></p></div>':''}
-            <figcaption class="q-lab-result q-lab-observation"><strong>${labGlyph('eye')} ماذا ألاحظ؟</strong><span data-reading aria-live="polite" dir="auto"></span></figcaption>
+            <figcaption class="q-lab-result q-lab-observation"><strong>${labGlyph('eye')} ماذا ألاحظ؟</strong><span data-reading aria-live="polite" dir="auto"></span><span data-evidence-guidance role="status" hidden></span></figcaption>
           </figure>
           <div class="q-lab-instruments">
             <div class="q-lab-controls">${spec.map((control,i)=>controlMarkup(lab.id,control,i)).join('')}</div>
@@ -230,7 +231,7 @@ function showExperiment(container,lab,adapter) {
           <ul data-comparison-output aria-live="polite"></ul>
         </details>
         <form data-verify novalidate>
-          <fieldset><legend>${lab.check}</legend>${choiceCards(lab.answers,'answer')}</fieldset>
+          <fieldset><legend>${lab.check}</legend>${choiceCards(lab.id==='solution'?solutionComparison.answers:lab.answers,'answer')}</fieldset>
           <button class="btn primary" type="submit">${QabasQuestionView.confirmAnswerLabel}</button>
         </form>
         <form data-retry novalidate hidden>
@@ -248,7 +249,7 @@ function showExperiment(container,lab,adapter) {
         <div class="qv3-feedback"><span data-lab-result-art></span><p data-learning-result role="status"></p></div>
         <div data-lab-next hidden>${adapter.nextActivity?.(lab)||''}</div>
         <div class="q-lab-explanation">
-          <p><strong>ماذا لاحظنا؟</strong> ${observed}</p>
+          <p><strong>ماذا لاحظنا؟</strong> <span data-observed>${observed}</span></p>
           <p><strong>لماذا؟</strong> ${reason}</p>
           <p class="q-lab-rule">${principle}</p>
           ${lab.id==='volume'?'<div data-worked-prism></div>':'<details data-worked-example><summary>شاهد المثال</summary></details>'}
@@ -271,11 +272,13 @@ function showExperiment(container,lab,adapter) {
   const find=selector=>container.querySelector(selector);
   const variables=[...container.querySelectorAll('[data-lab-setting]')];
   const observations=new Map();
+  const qualifyingPair=()=>evidencePair(lab.id,[...observations.values()]);
+  const qualified=()=>Boolean(qualifyingPair());
   const rulerReadings=new Map();
   const conclusionField=find('#lab-conclusion');
   const reportPanel=find('[data-lab-report]');
   const responses=[];
-  const reportData=()=>({date,openedAt,sessionOrdinal,durationMs:Math.round(performance.now()-started),conclusion:conclusionField.value.trim(),responses:[...responses],
+  const reportData=()=>({date,openedAt,sessionOrdinal,durationMs:Math.round(performance.now()-started),conclusion:conclusionField.value.trim(),responses:[...responses],...(lab.id==='solution'?{evidenceVersion:1}:{}),
     readings:[...observations].map(([key,values])=>({values,...(rulerReadings.has(key)?{marks:rulerReadings.get(key)}:{})}))});
   function refreshReport(force=false) {
     if(force||reportPanel.open)
@@ -357,6 +360,7 @@ function showExperiment(container,lab,adapter) {
   let spatial,mountPending=false,panelNumber=1,autoPending;
   let started=performance.now(),openedAt=Date.now(),date=null,checks=0,firstCorrect=null,sessionOrdinal=0;
   function showStage(step,focus=true) {
+    if(step===2&&!qualified())return;
     panelNumber=step;
     const activePanel=find(`[data-panel="${step}"]`);
     for(const panel of container.querySelectorAll('[data-panel]')) panel.hidden=panel!==activePanel;
@@ -368,7 +372,13 @@ function showExperiment(container,lab,adapter) {
     waveform?.setActive(step===1);
     if(step!==1)spatial?.pause();
     if(step===1)ensureSpatial();
-    if(step===2) populateComparison();
+    if(step===2){
+      populateComparison();
+      if(lab.id==='solution'){
+        form.querySelector('legend').textContent=solutionPrompt([...observations.values()]);
+        find('[data-observed]').textContent=solutionComparison.feedback;
+      }
+    }
     find('[data-stage]').textContent=stages[panels.indexOf(step)];
     if(focus) {
       activePanel.tabIndex=-1;
@@ -380,10 +390,10 @@ function showExperiment(container,lab,adapter) {
     const phase=panels.indexOf(panelNumber);
     steps.forEach((item,index)=>{
       const button=item.querySelector('button');
-      const complete=index===0?observations.size>=2:checks>0;
+      const complete=index===0?qualified():checks>0;
       item.dataset.state=index===phase?'current':complete?'done':'upcoming';
       item.querySelector('[data-done]').hidden=item.dataset.state!=='done';
-      button.disabled=index===1?observations.size<2:index===2&&!checks;
+      button.disabled=index===1?!qualified():index===2&&!checks;
       if(index===phase)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');
     });
   }
@@ -429,6 +439,12 @@ function showExperiment(container,lab,adapter) {
       select.replaceChildren(...values.map((_,index)=>new Option(`قراءة ${num(index+1)}`,index)));
       select.value=prior!==''&&Number(prior)<values.length?prior:i;
     });
+    const pair=qualifyingPair();
+    if(pair){
+      const selected=compareChoices.map(select=>values[select.value]);
+      if(lab.id==='solution'||selected.some(value=>!value)||!evidencePair(lab.id,selected))
+        compareChoices.forEach((select,i)=>select.value=pair[i]);
+    }
     compare();
   }
   compareChoices.forEach(select=>select.addEventListener('change',compare));
@@ -632,10 +648,10 @@ function showExperiment(container,lab,adapter) {
     const result=evaluate(lab.id,values);
     const sample=water?.sample();
     if(sample)values.push(Math.round(sample.energy));
-    const key=(lab.id==='cells'?values.slice(0,1):values).join(',');
+    const key=values.join(',');
     if(!result || observations.has(key)) return;
     if(observations.size>=12) {
-      QabasActionDialog.notify(find('[data-save]'),'سجل الملاحظات ممتلئ. يمكنك الاستنتاج أو إعادة التجربة.');
+      QabasActionDialog.notify(find('[data-save]'),qualified()?'سجل الملاحظات ممتلئ. يمكنك الاستنتاج أو إعادة التجربة.':'سجل الملاحظات ممتلئ. أعد التجربة لتسجّل المقارنة المطلوبة.');
       return;
     }
     observations.set(key,values);
@@ -656,7 +672,8 @@ function showExperiment(container,lab,adapter) {
     };
     row.append(summary,restore);
     find('[data-log]').append(row);
-    find('[data-go="2"]').disabled=observations.size<2;
+    find('[data-go="2"]').disabled=!qualified();
+    const guidance=find('[data-evidence-guidance]');guidance.hidden=qualified()||observations.size<2;guidance.textContent=guidance.hidden?'':evidenceGuidance(lab.id);
     QabasActionDialog.notify(find('[data-save]'),`ملاحظات مسجّلة: ${num(observations.size)}.`,'positive');
     refreshReport();
     refreshPhases();
@@ -681,7 +698,7 @@ function showExperiment(container,lab,adapter) {
     event.preventDefault();
     if(checks) return;
     const answer=new FormData(form).get('answer');
-    if (observations.size<2) return;
+    if (!qualified()) return;
     checkGuidance(answer===null);
     if (answer===null) return;
     const selected=Number(answer);
@@ -690,8 +707,8 @@ function showExperiment(container,lab,adapter) {
     checks=1;
     date=Date.now();
     sessionOrdinal++;
-    find('[data-learning-result]').textContent=QabasLearningFeedback.result(lab,{
-      status:firstCorrect?'correct':'wrong',retry:!firstCorrect,lab:true
+    find('[data-learning-result]').textContent=QabasLearningFeedback.result(lab.id==='solution'?{...lab,feedback:solutionComparison.feedback}:lab,{
+      status:firstCorrect?'correct':'wrong',selected,retry:!firstCorrect,lab:true
     });
     find('[data-lab-result-art]').innerHTML=globalThis.QabasVisualV2?.pose(firstCorrect?'experiment':'retry')||'';
     find('.q-lab-explanation').hidden=!firstCorrect;
@@ -779,6 +796,7 @@ function showExperiment(container,lab,adapter) {
       safe:'متابعة التجربة',accept:'إعادة التجربة',tone:'danger',icon:'restart',trigger:event.currentTarget})) return;
     if(!container.isConnected) return;
     observations.clear();
+    find('[data-evidence-guidance]').hidden=true;
     rulerReadings.clear();
     clearTimeout(autoPending);
     responses.length=0;

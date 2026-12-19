@@ -654,6 +654,8 @@ html[data-theme="dark"] .q-lab {
 }
 .q-lab-observation strong,.q-lab-section-title { display:flex; align-items:center; gap:.35rem; }
 .q-lab-observation strong { font-size:.92rem; }
+.q-lab-actions button{scroll-margin-block-end:calc(var(--qabas-mobile-nav-clearance,0px) + .7rem)}
+.q-lab-observation [data-evidence-guidance]:not([hidden]){display:block;font-size:.88rem;font-weight:600;line-height:1.55;margin-block-start:.4rem}
 .q-lab-observation [data-reading] { font-size:clamp(1.06rem, .97rem + .5vw, 1.3rem); line-height:1.58; overflow-wrap:anywhere; unicode-bidi:plaintext; }
 .q-lab-section-title {
   margin-block:.2rem .7rem; border-inline-start:3px solid var(--lab-observe-edge);

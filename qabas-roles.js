@@ -46,7 +46,7 @@
   const changeHandlers=new Set();
   const namespace='qabas-role-data:';
   const realm=()=>role==='teacher'?'teacher':role==='parent'&&!familyAccess?'parent':'learner';
-  const localKeys=/^(?:qabas-learning-(?:attempts-v1$|last-form-v1-)|qabas-pdf-student-v1$|qabas-next-v1-(?:evidence$|reviews$|lab-log$|lab-history$|diagnostic-queue-|lesson-resume$|study-plans$|last-subject$|science8-last-forms$|draft-|math8-form-)|qabas-science-timss[48]science-[12]-(?:drive|treasures):|pearls-v1:|bahrain-drive-v1:|qabas-(?:privacy-reset-v1$|profile-celebrations-v1$|student-avatars-v1$|transfer-))/;
+  const localKeys=/^(?:qabas-learning-(?:attempts-v1$|last-form-v1-)|qabas-pdf-student-v1$|qabas-next-v1-(?:evidence$|reviews$|lab-log$|lab-history$|diagnostic-queue-|lesson-resume(?:$|:)|learn-master:|study-plans$|last-subject$|science8-last-forms$|draft-|math8-form-)|qabas-science-timss[48]science-[12]-(?:drive|treasures):|pearls-v1:|bahrain-drive-v1:|qabas-(?:privacy-reset-v1$|profile-celebrations-v1$|student-avatars-v1$|transfer-))/;
   function scopedStorage(area) {
     const physical=key=>area()!=='learner'&&localKeys.test(key)?namespace+area()+':'+key:key;
     function visibleKeys() {

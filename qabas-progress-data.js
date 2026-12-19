@@ -150,7 +150,7 @@
         responses.every(answer=>integer(answer,0,3));
       if(readings.length===comparisons) result.report={readings,
         conclusion:typeof report.conclusion==='string'?report.conclusion.trim().slice(0,200):'',
-        ...(hasResponses?{responses:responses.slice()}: {})};
+        ...(hasResponses?{responses:responses.slice()}: {}),...(lab==='solution'&&report.evidenceVersion===1?{evidenceVersion:1}:{})};
     }
     return result;
   }

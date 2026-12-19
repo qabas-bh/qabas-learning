@@ -10090,7 +10090,7 @@ function math4BrowseSubmit() {
   const retried=Boolean(result.textContent.trim());
   qbRecord('timss4math',q,value,'bank',Date.now(),retried?1:0);
   if (!correct && !retried) {
-    result.textContent=QabasLearningFeedback.result(q,{retry:true,step:1,grade:4});
+    result.textContent=QabasLearningFeedback.result(q,{retry:true,selected:value,step:1,grade:4});
     document.getElementById('math4Check').disabled=true;
     return;
   }
@@ -10646,6 +10646,19 @@ function qbWrite(name,value) {
   }
   catch { return false; }
 }
+// The existing optional local learner identity distinguishes saved lesson positions.
+function qbLessonProfileSuffix(){
+  const {name,section}=QabasPdfName.profile();
+  if(!name&&!section)return '';
+  const label=JSON.stringify([name,section]);
+  let hash=14695981039346656037n;
+  for(const ch of label){
+    hash=BigInt.asUintN(64,(hash^BigInt(ch.codePointAt(0)))*1099511628211n);
+  }
+  return ':'+hash.toString(36);
+}
+function qbLessonResume(){return qbRead('lesson-resume'+qbLessonProfileSuffix(),null);}
+function qbSaveLessonResume(value){return QabasRoles.role==='student'&&qbWrite('lesson-resume'+qbLessonProfileSuffix(),value);}
 const qbEscape = math4Safe;
 const qbDay = 86400000;
 const qbDate = new Intl.DateTimeFormat('ar-BH-u-nu-arab',{dateStyle:'medium',timeZone:'Asia/Bahrain'});
@@ -10802,22 +10815,35 @@ function qbAssessmentQuestion(path,id) {
     domain:path==='timss4math'?'الهندسة والقياس':'العلوم الفيزيائية'}:null;
 }
 const qbLabAssessmentItems=new Map();
-let qbLabAssessmentLoad;
+let qbLabAssessmentLoad,qbLabEvidencePair;
 function qbLoadLabAssessments() {
-  return qbLabAssessmentLoad??=import('./labs/catalog.mjs').then(({catalog})=>{
+  return qbLabAssessmentLoad??=Promise.all([import('./labs/catalog.mjs'),import('./labs/evidence.mjs')]).then(([{catalog},{solutionComparison,evidencePair}])=>{
+    qbLabEvidencePair=evidencePair;
     for(const lab of catalog){
       if(QabasLabIdentity[lab.id]?.lesson!==lab.lesson||!Array.isArray(lab.answers)||
          typeof lab.answers[lab.correct]!=='string'||!QabasMastery.levels.includes(lab.domain))continue;
       const id='live-lab-check-'+lab.id;
       qbLabAssessmentItems.set(id,{id,path:lab.path,lessonId:lab.lesson,semester:lab.term,
         prompt:lab.check,options:lab.answers,answer:lab.correct,cognitive:lab.domain,explanation:lab.feedback,skill:lab.title});
+      if(lab.id==='solution'){
+        const comparisonId=id+'-comparison';
+        qbLabAssessmentItems.set(comparisonId,{
+          ...qbLabAssessmentItems.get(id),id:comparisonId,
+          prompt:solutionComparison.prompt,options:solutionComparison.answers,
+          answer:solutionComparison.correct,explanation:solutionComparison.feedback
+        });
+      }
     }
   }).catch(()=>{qbLabAssessmentLoad=null;});
 }
 function qbLabAssessmentRows(path,history) {
   return history.flatMap(row=>{
     if(!row?.lab)return [];
-    const item='live-lab-check-'+row.lab,question=qbLabAssessmentItems.get(item),answer=row.report?.responses?.[0];
+    if(row.lab==='solution'&&row.report?.evidenceVersion===1){
+      const readings=row.report.readings;
+      if(!Array.isArray(readings)||!qbLabEvidencePair?.('solution',readings.map(reading=>reading?.values)))return [];
+    }
+    const item='live-lab-check-'+row.lab+(row.lab==='solution'&&row.report?.evidenceVersion===1?'-comparison':''),question=qbLabAssessmentItems.get(item),answer=row.report?.responses?.[0];
     if(question?.path!==path||row.path!==path||question.lessonId!==row.lesson||!Number.isFinite(row.date)||
       !(row.comparisons>=2)||!Number.isInteger(answer)||typeof question.options[answer]!=='string'||
       row.firstCorrect!==(answer===question.answer))return [];
@@ -11371,9 +11397,9 @@ function qbResumeActivity(path,asRoute=false) {
     filtered?resumeLink('filtered',filtered.term,filtered.saved.scopeKey):draft?resumeLink(...draft):'';
 }
 function qbResumeLesson(path){
-  const lesson=qbRead('lesson-resume',null);
+  const lesson=qbLessonResume();
   return lesson&&(!path||lesson.path===path)&&qbLearningPath(lesson.path,lesson.skill)?.items.length?
-    actionButton('qb-lessons-'+lesson.path+'~'+encodeURIComponent(lesson.skill),'تابع درسَك'):'';
+    actionButton(lesson.tool==='learn'?QabasLearnMaster.route(lesson.path,lesson.skill):qbCompanionRoute(lesson.path,lesson.skill,lesson.tool||'')+'&resume=1','تابع درسَك'):'';
 }
 function qbDashboardContent(path,showHeading=false) {
   const role=QabasRoles.role;
@@ -11489,7 +11515,7 @@ function qbRefreshMap() {
 function qbOpenLesson(skill) {
   const path=qbCurrentPath();
   if (!qbLearningPath(path,skill)) return;
-  qbWrite('lesson-resume',{path,skill});
+  qbSaveLessonResume({path,skill});
   goPage('qb-lessons-'+path);
 }
 function qbReviewItems(path,row) {
@@ -11669,10 +11695,20 @@ function practiceCycleFor(container,scope) {
   }
   return state.cycle;
 }
+function qbSaveStudyPosition(st){
+  const saved=qbLessonResume(),lesson=document.getElementById('qbStudy')?.dataset.practiceLesson;
+  if(st.owner!==qbLessonProfileSuffix()||!saved||saved.path!==st.path||saved.skill!==lesson||lesson!==qbSkill(st.q))return;
+  const option=st.q.options?.[st.choice];
+  qbSaveLessonResume({...saved,study:st.done?null:{
+    item:st.q.id,origin:st.origin,choice:typeof option==='string'?option:null,
+    hint:st.hint,step:st.step||0,firstAttemptRecorded:Boolean(st.firstAttemptRecorded),
+    firstChoice:st.firstChoice||null
+  }});
+}
 function qbRenderStudy(path,item,origin,session=null) {
   if (!item) return;
   const q=math4ShuffleChoices(item);
-  qbStudy={path,q,origin,session,choice:null,hint:false,done:false};
+  qbStudy={path,q,origin,session,owner:qbLessonProfileSuffix(),choice:null,hint:false,done:false};
   const el=document.getElementById('qbStudy');
   const lesson=el.dataset.practiceLesson;
   if(lesson){
@@ -11681,7 +11717,8 @@ function qbRenderStudy(path,item,origin,session=null) {
     el.hidden=false;
   }
   if (lesson && lesson===qbSkill(q)) {
-    qbWrite('lesson-resume',{path,skill:lesson});
+    const saved=qbLessonResume();
+    if(saved?.path!==path||saved.skill!==lesson)qbSaveLessonResume({path,skill:lesson});
     practiceCycleFor(el,lesson).remember(item);
     const reasoning=document.getElementById('qbReasoningExercise');
     if (reasoning && q.cognitive==='الاستدلال') practiceCycleFor(reasoning,lesson).remember(item);
@@ -11698,10 +11735,11 @@ function qbRenderStudy(path,item,origin,session=null) {
     <div id="qbStudyFeedback" role="status"></div></article>`;
   el.querySelector('h3').focus({preventScroll:true});
   if(session)el.scrollIntoView({block:'nearest'});
+  qbSaveStudyPosition(qbStudy);
 }
 function qbChooseStudy(button,choice) {
   if (qbStudy.done) return;
-  qbStudy.choice=choice;
+  qbStudy.choice=choice;qbSaveStudyPosition(qbStudy);
   for (const other of button.parentElement.querySelectorAll('button.qb-choice-card')) other.setAttribute('aria-pressed',other===button);
   qbEnableStudy();
 }
@@ -11715,7 +11753,7 @@ function qbHintStudy() {
   const step=qbStudy.step || 0;
   document.getElementById('qbStudyFeedback').textContent=QabasLearningFeedback.guidance(qbStudy.q,
     {step,grade:Number(qbStudy.path[5])});
-  qbStudy.step=step+1;
+  qbStudy.step=step+1;qbSaveStudyPosition(qbStudy);
 }
 function qbSubmitStudy() {
   const st=qbStudy;
@@ -11723,9 +11761,17 @@ function qbSubmitStudy() {
   const written=assessmentRequiresReview(st.q);
   const value=st.q.answerRule || written?math4Entered(document.getElementById('qbStudy')):st.choice;
   const right=math4Correct(st.q,value);
+  if(!written&&!st.q.answerRule&&Array.isArray(st.q.options)&&st.origin==='guided'&&!right&&!st.firstAttemptRecorded){
+    qbRecord(st.path,st.q,value,st.origin,Date.now(),st.hint?(st.step||1):0);
+    st.firstAttemptRecorded=true;st.firstChoice=st.q.options[st.choice];st.hint=true;
+    const button=document.querySelectorAll('#qbStudy button.qb-choice-card')[st.choice];
+    if(button){qabasMarkChoice(button,false);button.disabled=true;}
+    document.getElementById('qbStudyFeedback').textContent=QabasLearningFeedback.result(st.q,{retry:true,selected:value,grade:Number(st.path[5])});
+    st.choice=null;qbEnableStudy();qbSaveStudyPosition(st);return;
+  }
   if (!written) qabasRevealChoices(document.getElementById('qbStudy'),st.q,st.choice);
-  st.done=true;
-  qbRecord(st.path,st.q,value,st.origin,Date.now(),st.hint?(st.step||1):0);
+  st.done=true;qbSaveStudyPosition(st);
+  if(!st.firstAttemptRecorded)qbRecord(st.path,st.q,value,st.origin,Date.now(),st.hint?(st.step||1):0);
   for (const control of document.querySelectorAll('#qbStudy button,#qbStudy input,#qbStudy select,#qbStudy textarea')) control.disabled=true;
   const feedback=document.getElementById('qbStudyFeedback');
   const partial=math4PartialPoints(st.q,value);
@@ -11791,8 +11837,8 @@ function renderQbLessons(path,query='') {
   const request=new URLSearchParams(query);
   if(request.has('learn')&&QabasLearnMaster.open(path,request.get('learn'),request.get('phase')))return;
   const restored=QabasNavigation.state?.companion;
-  const state=restored?.path===path?restored:null;
-  const resume=qbRead('lesson-resume',null);
+  const state=restored?.path===path&&(restored.owner||'')===qbLessonProfileSuffix()?restored:null;
+  const resume=qbLessonResume();
   const view=request.get('view');
   let linked='';
   try{linked=request.get('lesson')||decodeURIComponent(query);}catch{ /* Malformed legacy link. */ }
@@ -11818,8 +11864,11 @@ function renderQbLessons(path,query='') {
     if(retained.challenge)challengeState=retained.challenge;
     return;
   }
-  const tool=state?.tool??(request.get('tool')||(view==='practice'?'solve':view==='concept'?'concept':''));
-  qbShowLesson(path,plan,tool,state?.step??(view==='practice'?4:0),state?.completed,state?.group);
+  const reload=performance.getEntriesByType('navigation')[0]?.type==='reload';
+  const saved=(request.get('resume')==='1'||reload)&&resume?.path===path&&resume.skill===plan.key?resume:null;
+  const lessonState=state?.skill===plan.key?state:null;
+  const tool=request.get('tool')||saved?.tool||lessonState?.tool||(view==='practice'?'solve':view==='concept'?'concept':'');
+  qbShowLesson(path,plan,tool,lessonState?.step??saved?.step??(view==='practice'?4:0),lessonState?.completed??saved?.completed,lessonState?.group??saved?.group,saved);
 }
 function qbRenderCompanionDirectory(path,curriculum,state,resume,skills) {
   const directory=document.querySelector('.qb-companion-picker');
@@ -11899,11 +11948,17 @@ function qbRenderCompanionDirectory(path,curriculum,state,resume,skills) {
   };
   render();
 }
-function qbShowLesson(path,plan,initialTool,initialStep=0,completed=[],initialGroup='') {
+function qbShowLesson(path,plan,initialTool,initialStep=0,completed=[],initialGroup='',resume=null) {
   const skill=plan.key;
   const journey=document.getElementById('qbJourney');
   qbStudy=null;
-  qbWrite('lesson-resume',{path,skill});
+  const owner=qbLessonProfileSuffix();journey.dataset.resumeOwner=owner;
+  let visualProgress=resume?.visual||null,restoring=true;
+  function saveResume(){
+    if(restoring||QabasRoles.role!=='student'||owner!==qbLessonProfileSuffix())return;
+    const prior=qbLessonResume(),same=prior?.path===path&&prior.skill===skill;
+    qbSaveLessonResume({path,skill,tool:journey.dataset.tool||'',group:journey.dataset.group||'',step:Number(journey.dataset.activeStep)||0,completed:JSON.parse(journey.dataset.completed||'[]'),visual:visualProgress,study:same?prior.study:null});
+  }
   const example=qbExamples[path+'|'+skill];
   const [guided]=plan.items;
   const reasoning=plan.items.some(q=>q.cognitive==='الاستدلال'&&q.id!==guided?.id);
@@ -11998,7 +12053,7 @@ function qbShowLesson(path,plan,initialTool,initialStep=0,completed=[],initialGr
       if(!host.isConnected)return;
       if(!visual.hasVisualLesson(path,skill)){host.textContent='الشرح المرئي لهذا الدرس غير متاح حاليًا.';return;}
       host.removeAttribute('role');
-      visualPlayer=visual.mountVisualFocus(host,path,skill,plan.label);
+      visualPlayer=visual.mountVisualFocus(host,path,skill,plan.label,{resume:visualProgress,onProgress:state=>{if(!journey.isConnected||QabasRoles.role!=='student')return;visualProgress=state;saveResume();}});
       if(launch&&!host.closest('[hidden]'))visualPlayer.open();
     }catch{
       if(host.isConnected)host.textContent='تعذّر تحميل الشرح المرئي. أعد فتح الأداة للمحاولة مرة أخرى.';
@@ -12039,6 +12094,7 @@ function qbShowLesson(path,plan,initialTool,initialStep=0,completed=[],initialGr
     next.disabled=active===panels.length-1&&finished.has(active);
     next.textContent=active===panels.length-1?'إنهاء المراجعة':'التالي';
     status.textContent='الخطوة '+arNum(active+1)+' من '+arNum(panels.length)+(finished.has(active)?' · مكتملة':'');
+    saveResume();
     if(focus)panels[active].querySelector('h4').focus();
   }
   function showGroup(key) {
@@ -12059,7 +12115,8 @@ function qbShowLesson(path,plan,initialTool,initialStep=0,completed=[],initialGr
       node.setAttribute('aria-expanded',String(node.dataset.companionTool===journey.dataset.tool));
     if(key==='concept'&&panel) loadConceptReview();
     if(focus&&panel)panel.querySelector('h3').focus();
-    if(key==='watch'&&panel)openVisual(focus);
+    saveResume();
+    if(key==='watch'&&panel)openVisual(focus||Boolean(restoring&&resume?.visual));
   }
   journey.onclick=event=>{
     const button=event.target.closest('button');
@@ -12088,6 +12145,28 @@ function qbShowLesson(path,plan,initialTool,initialStep=0,completed=[],initialGr
   showStep(initialStep);
   showGroup(initialGroup);
   showTool(initialTool||(initialGroup==='apply'?'solve':''));
+  restoring=false;saveResume();
+  if(resume?.study&&['solve','concept'].includes(journey.dataset.tool)){
+    const saved=resume.study,item=qbQuestion(path,saved.item);
+    if(item&&qbSkill(item)===skill&&['guided','independent','reasoning','lesson'].includes(saved.origin)){
+      qbRenderStudy(path,item,saved.origin);
+      if(saved.hint){qbStudy.hint=true;qbStudy.step=saved.step||1;}
+      if(saved.firstAttemptRecorded){
+        qbStudy.firstAttemptRecorded=true;qbStudy.firstChoice=saved.firstChoice;
+        const wrong=qbStudy.q.options?.indexOf(saved.firstChoice);
+        const wrongButton=wrong>=0?study.querySelectorAll('button.qb-choice-card')[wrong]:null;
+        if(wrongButton){
+          qabasMarkChoice(wrongButton,false);wrongButton.disabled=true;
+          document.getElementById('qbStudyFeedback').textContent=QabasLearningFeedback.result(qbStudy.q,{
+            retry:true,selected:wrong,grade:Number(path[5])
+          });
+        }
+      }
+      const choice=qbStudy.q.options?.indexOf(saved.choice);
+      const button=Number.isInteger(choice)&&choice>=0?study.querySelectorAll('button.qb-choice-card')[choice]:null;
+      if(button)qbChooseStudy(button,choice);else qbSaveStudyPosition(qbStudy);
+    }
+  }
 }
 function qbNextIndependentExercise(reasoning=false) {
   const el=document.getElementById('qbStudy');
@@ -13260,7 +13339,7 @@ const masteryJourney=[
     ['اكتشف مستواك','diagnostic','تشخيص المهارات',path=>path?'qb-diagnostic-'+path:''],
     ['تعلّم المفهوم','companion','رفيق التعلّم',path=>{
       if (!path) return '';
-      const last=qbRead('lesson-resume',null);
+      const last=qbLessonResume();
       return last?.path===path&&QabasLearnMaster.lesson(path,last.skill)
         ?QabasLearnMaster.route(path,last.skill):'qb-lessons-'+path+'~view=concept';
     }],
@@ -17718,8 +17797,8 @@ function chooseChallenge(button, index, confirmed = false) {
     if (correct) st.stars += st.streak > 1 ? 2 : 1;
     st.bestStreak = Math.max(st.bestStreak, st.streak);
     feedback.textContent=QabasLearningFeedback.result(q,{status:correct?'correct':'wrong',selected:index});
-  } else if (st.id!=='timss8math' && !correct && ++st.wrong === 1) {
-    feedback.textContent=QabasLearningFeedback.result(q,{retry:true,step:1,grade:Number(st.id[5])});
+  } else if ((st.mode==='practice'||st.id!=='timss8math') && !correct && ++st.wrong === 1) {
+    feedback.textContent=QabasLearningFeedback.result(q,{retry:true,selected:index,step:1,grade:Number(st.id[5])});
     options.find(option => !option.disabled)?.focus();
     return;
   } else {
@@ -18091,7 +18170,7 @@ function captureNavigationContext(container) {
   const companionDirectory=container.querySelector('.qb-companion-picker');
   const planner=container.querySelector('#qmdPlanner');
   return {
-    companion:companion?{path:companion.closest('.qb-page').dataset.path,skill:companion.dataset.skill,
+    companion:companion?{path:companion.closest('.qb-page').dataset.path,skill:companion.dataset.skill,owner:companion.dataset.resumeOwner||'',
       step:Number(companion.dataset.activeStep)||0,tool:companion.dataset.tool,group:companion.dataset.group,completed:JSON.parse(companion.dataset.completed||'[]')}:
       companionDirectory?{path:companionDirectory.closest('.qb-page').dataset.path,
         term:Number(companionDirectory.dataset.term),chapter:companionDirectory.dataset.chapter,

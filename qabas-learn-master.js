@@ -553,9 +553,15 @@
   function render(root,path,skill,phase,data,retained) {
     const course = qbCurriculum(path).lessons.find(entry=>entry.id===skill);
     if (!course) return false;
-    const storage='learn-master:'+path+'|'+skill;
-    const restored=retained?.path===path&&retained?.skill===skill?retained:null;
-    const prior=restored?.state||qbRead(storage,{})||{};
+    const owner=qbLessonProfileSuffix();
+    const storage='learn-master:'+path+'|'+skill+owner;
+    const restored=retained?.path===path&&retained?.skill===skill&&retained.owner===owner?retained:null;
+    const source=JSON.stringify([data.title,data.examples,data.practice]);
+    let hash=2166136261;
+    for(let i=0;i<source.length;i++)hash=Math.imul(hash^source.charCodeAt(i),16777619);
+    const version=(hash>>>0).toString(36);
+    const stored=qbRead(storage,{})||{};
+    const prior=restored?.state||(!stored.version||stored.version===version?stored:{});
     const requestedPhase=phaseTargets.indexOf(phase);
     const state={phase:!restored&&requestedPhase>=0?requestedPhase:valid(prior.phase,phases.length)?prior.phase:0,
       example:valid(prior.example,data.examples.length)?prior.example:0,method:0,step:0,paired:0,question:0};
@@ -569,8 +575,13 @@
     syncMethod();
     state.question=valid(prior.question,data.practice.length)?prior.question:0;
     const emptyAttempt=()=>({choice:null,value:'',feedback:'',correct:false,submitted:false});
-    let attempt=restored?.attempt||emptyAttempt();
-    const save=()=>qbWrite(storage,state);
+    let attempt=restored?.attempt||prior.attempt||emptyAttempt();
+    const save=()=>{
+      if(owner!==qbLessonProfileSuffix())return;
+      qbWrite(storage,{...state,version,attempt});
+      qbSaveLessonResume({path,skill,tool:'learn'});
+    };
+    save();
     const label=qbEscape(course.chapter)+' · '+(data.term===1?'الفصل الدراسي الأول':'الفصل الدراسي الثاني');
     root.innerHTML='<header><h3>'+qbEscape(course.title)+'</h3><p>'+label+'</p></header>'+
       (QabasRoles.role==='parent'&&data.family?'<p>'+qbEscape(data.family)+'</p>':'')+
@@ -610,7 +621,7 @@
     reader.open=Boolean(restored?.reader);
     buildSummary();
     reader.addEventListener('toggle',buildSummary);
-    views.set(root,()=>({path,skill,state:{...state},attempt:{...attempt},reader:reader.open}));
+    views.set(root,()=>({path,skill,owner,state:{...state},attempt:{...attempt},reader:reader.open}));
     const modelMarkup = (model,interactive) => {
       const tokens=count=>Array.from({length:count},(_,index)=>'<span class="qlm-token'+(interactive&&index<state.paired?' paired':'')+'"></span>').join('');
       return '<div class="qlm-model"><div class="qlm-model-sides"><div><strong>الطرف الأول</strong><div class="qlm-tokens" aria-label="'+arNum(model.known)+' قطع وعلبة مجهولة">'+
@@ -716,7 +727,7 @@
       if(focus) (root.querySelector(focus)||stage.querySelector('h3')).focus({preventScroll:true});
     }
     root.addEventListener('input',event=>{
-      if(event.target.name==='qlm-answer') attempt.value=event.target.value;
+      if(event.target.name==='qlm-answer'){attempt.value=event.target.value;save();}
       if(event.target.matches('[data-prism-angle]')){
         const angle=Number(event.target.value);
         const model=event.target.closest('.qlm-prism');
@@ -731,8 +742,8 @@
       if (attempt.submitted || (q.type==='choice'?attempt.choice===null:!attempt.value.trim())) return;
       attempt.correct=q.type==='choice'?attempt.choice===q.answer:
         QabasNumericAnswer.gradeGame({a:q.answer},attempt.value)===true;
-      attempt.feedback=q.type==='choice'?q.feedback[attempt.choice]:attempt.correct?q.success:q.hint;
-      attempt.submitted=true;
+      attempt.feedback=q.type==='choice'?(attempt.correct?q.feedback[attempt.choice]:QabasLearningFeedback.hint(q,{selected:attempt.choice,grade:Number(path[5])})):attempt.correct?q.success:q.hint;
+      attempt.submitted=true;save();
       globalThis.QabasStudyPlan?.recordGuidedAnswer?.(path,skill,state.question,data.practice.length);
       updateStage(attempt.correct?'[data-qlm="next-question"]':'[data-qlm="retry"]');
     });

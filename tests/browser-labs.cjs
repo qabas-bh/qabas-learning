@@ -46,15 +46,16 @@ async function checkDirectory(page,content,go,catalog,width,touch,appearance) {
           rightAligned:rows.every(row=>Math.abs(Math.max(...row.map(rect=>rect.right))-group.right)<2),
           equal:rows.every(row=>row.every(rect=>Math.abs(rect.height-row[0].height)<1&&Math.abs(rect.width-row[0].width)<1)),
           width:button.closest('.q-lab-directory').clientWidth,
+          phoneLayout:matchMedia('screen and (max-width:600px), screen and (max-width:940px) and (max-height:480px) and (orientation:landscape) and (pointer:coarse)').matches,
           textDecoration:getComputedStyle(button).textDecorationLine,
           selection:getComputedStyle(button).userSelect,
           tile:button.querySelector('.qabas-icon-tile').getBoundingClientRect().width};
       });
-      assert.equal(layout.columns,Math.min(await units.count(),layout.width>=864?3:layout.width>=336?2:1));
+      assert.equal(layout.columns,Math.min(await units.count(),layout.phoneLayout?2:layout.width>=864?3:layout.width>=336?2:1));
       assert.ok(layout.rightAligned&&layout.equal);
       assert.equal(layout.textDecoration,'none');
       assert.equal(layout.selection,'none');
-      assert.ok(layout.tile>=45);
+      assert.ok(layout.tile>=(layout.phoneLayout?40:45));
       const reduced=await page.evaluate(()=>matchMedia('(prefers-reduced-motion:reduce)').matches);
       if(reduced) assert.equal(await units.first().evaluate(card=>getComputedStyle(card).transitionDuration),'0s');
       if(width===1440&&!reduced&&term===1&&course==='timss4science') {
@@ -148,6 +149,8 @@ async function checkDirectory(page,content,go,catalog,width,touch,appearance) {
 async function main(){
   const {catalog}=await import('../labs/catalog.mjs');
   const {explanations}=await import('../labs/learn.mjs');
+  const {controls:modelControls}=await import('../labs/models.mjs');
+  const {evidencePair}=await import('../labs/evidence.mjs');
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base=process.env.QABAS_RELEASE_URL||'http://127.0.0.1:'+server.address().port+scope;
   const browser=await chromium.launch({executablePath:process.env.QABAS_CHROME||undefined,args:['--disable-webgl']});
@@ -331,9 +334,26 @@ async function main(){
           assert.equal(await setting.getAttribute('type'),'hidden');
         }
         if(manual)await capture.click();
+        // A valid comparison may require a particular independent variable or case.
+        const extraEvidence=await content.locator('[data-go="2"]').isDisabled();
+        if(extraEvidence){
+          const spec=modelControls[lab.id],initial=spec.map(c=>c[4]),samples=[initial];
+          spec.forEach((c,i)=>{for(let n=c[1];n<=c[2];n+=c[3]){const v=initial.slice();v[i]=n;samples.push(v);}});
+          const pair=evidencePair(lab.id,samples);
+          assert(pair,lab.id+' has no attainable evidence pair');
+          for(const index of pair){
+            await content.locator('[data-lab-setting]').evaluateAll((inputs,values)=>{
+              inputs.forEach((input,i)=>input.value=values[i]);
+              inputs.forEach(input=>input.dispatchEvent(new Event('input',{bubbles:true})));
+              inputs.at(-1).dispatchEvent(new Event('change',{bubbles:true}));
+            },samples[index]);
+            if(manual)await capture.click();
+          }
+          assert.equal(await content.locator('[data-go="2"]').isDisabled(),false,lab.id+' qualified pair');
+        }
         await activate(content.getByRole('button',{name:'استنتج',exact:true}));
         const total=await content.locator('[data-log] li').count();
-        assert(manual?total===2:total>=2,lab.id);
+        assert(manual&&!extraEvidence?total===2:total>=2&&total<=12,lab.id);
         if(lab.id==='place'){
           const saved=await content.locator('[data-log] li span').first().textContent();
           await content.getByText('ملاحظاتي',{exact:true}).click();
@@ -342,6 +362,7 @@ async function main(){
           await activate(content.getByRole('button',{name:'استنتج',exact:true}));
         }
         assert.equal(await content.locator('.q-lab-steps li').count(),3);
+        await content.locator('.q-lab-steps [aria-current=step]').filter({hasText:'استنتج'}).waitFor();
         assert.equal(await content.locator('.q-lab-steps [aria-current=step]').innerText(),'استنتج');
         assert.equal(await content.locator('[data-panel="4"]').isVisible(),false);
         const choices=content.locator('[data-verify] .q-lab-choice');
@@ -380,7 +401,8 @@ async function main(){
           assert.match(await content.locator('[data-learning-result]').innerText(),/حاول مرة أخرى/);
           assert.equal(await content.locator('.q-lab-explanation').isVisible(),false);
           await content.locator('[data-retry-start]').click();
-          assert.equal(await content.locator('.q-lab-steps [aria-current=step]').innerText(),'استنتج');
+          await content.locator('.q-lab-steps [aria-current=step]').filter({hasText:'استنتج'}).waitFor();
+        assert.equal(await content.locator('.q-lab-steps [aria-current=step]').innerText(),'استنتج');
           await activate(content.locator('[data-retry] .q-lab-choice').nth(explanations[lab.id][6]));
           await content.locator('[data-retry]').getByRole('button',{name:'تأكيد الإجابة',exact:true}).click();
           assert.match(await content.locator('[data-learning-result]').innerText(),/أحسنت/);
@@ -429,6 +451,11 @@ async function main(){
       assert.equal(await page.evaluate(()=>QabasProgress.collect().data.labHistory.length),catalog.length);
       if(role==='student') {
         await go('progress');
+        const reports=page.getByRole('tab',{name:'تقاريري',exact:true});
+        await reports.waitFor();
+        const celebration=page.locator('.qprofile-dialog[open]');
+        if(await celebration.isVisible())await celebration.getByRole('button',{name:'واصل رحلتك'}).click();
+        await reports.click();
         await page.getByText('إنجازات المختبرات',{exact:true}).waitFor();
         await go('qb-labs-timss8math~review=linear');
       }

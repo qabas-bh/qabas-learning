@@ -14,7 +14,7 @@ const arrow=(x,y,x2,y2)=>{const a=Math.atan2(y2-y,x2-x);return path(`M${x} ${y}L
 const banner=(label,y=289)=>rect(36,y,528,36,C.cream,C.gold,9)+text(300,y+18,label,18,true);
 const note=(label='نموذج توضيحي مبسّط، غير مقيَّس',y=334)=>f(false,text(300,y,label,12,false));
 const card=(x,y,w,h,active,title,body)=>f(active,rect(x,y,w,h,active?C.cream:'#f6f8f5',active?C.gold:C.line,12)+body+text(x+w/2,y+h-18,title,18,active));
-const q=(prompt,choices,correct,explanation)=>({prompt,choices,correct,explanation});
+const q=(prompt,choices,correct,explanation,visual)=>({prompt,choices,correct,explanation,visual});
 const step=(title,description,tip,cue,highlight,targets,visual)=>({title,description,tip,cue,highlight,targets,visual});
 
 // CELLS — identical structures keep identical colors in both models. Plant is
@@ -178,7 +178,7 @@ const mixtures=[
 ];
 
 const science={
- 'timss4science|1-1':{data:cells,goal:'تعرّف أجزاء الخلية النباتية والحيوانية ووظائفها، وقارن بينهما، ورتّب مستويات التنظيم في المخلوق الحي',question:q('أي تركيب يميّز الخلية النباتية في النموذج المعروض؟',['النواة','الجدار الخلوي','الغشاء الخلوي'],1,'الجدار الخلوي يدعم الخلية النباتية ويحميها، ولا يوجد في الخلية الحيوانية.')},
+ 'timss4science|1-1':{data:cells,goal:'تعرّف أجزاء الخلية النباتية والحيوانية ووظائفها، وقارن بينهما، ورتّب مستويات التنظيم في المخلوق الحي',question:q('أي تركيب يميّز الخلية النباتية في النموذج المعروض؟',['النواة','الجدار الخلوي','الغشاء الخلوي'],1,'الجدار الخلوي يدعم الخلية النباتية ويحميها، ولا يوجد في الخلية الحيوانية.',()=>cellScene())},
  'timss4science|1-2':{data:kingdoms,goal:'صنّف أمثلة من المخلوقات الحية ضمن الممالك الست باستعمال أكثر من صفة',question:q('لماذا لا يكفي عدد الخلايا وحده لتصنيف مخلوق حي مجهري؟',['لأن بعض المخلوقات وحيدة الخلية تنتمي إلى ممالك مختلفة','لأن كل المخلوقات وحيدة الخلية من المملكة نفسها','لأن جميع المخلوقات المجهرية بلا نواة'],0,'قد تكون بعض الطلائعيات وحيدة الخلية ولها نواة، بينما لا توجد نواة محاطة بغشاء في البكتيريا. لذلك نقارن أكثر من صفة.')},
  'timss8science|1-1':{data:mixtures,goal:'ميّز بين أنواع المخاليط والمذيب والمذاب، وفسّر الذوبان والتشبّع، وفرّق بين معدل الذوبان والذوبانية',question:q('ذاب المقدار نفسه من السكر في كوبين متساويين في الحرارة وكمية الماء، واستغرق الكوب المحرّك زمنًا أقل. ماذا نستنتج؟',['زاد معدل الذوبان بالتحريك','زادت الذوبانية بالضرورة','اختفى السكر من الكوب'],0,'انخفض الزمن اللازم لذوبان المقدار نفسه، فزاد معدل الذوبان. لم تختبر التجربة أقصى كمية يمكن أن تذوب.')}
 };
