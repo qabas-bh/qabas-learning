@@ -26,6 +26,7 @@
         item.status==='partial'&&(item.points===0||item.points===item.possible))return null;
       return {item:question.id||item.id,aliases:question.aliases||[question.canonical].filter(Boolean),
         correct:item.status==='correct',points:item.points,max:item.possible,hints:item.hints,
+        error:item.status==='wrong'&&typeof item.answer==='string'&&Object.hasOwn(question.misconceptions||{},item.answer)?question.misconceptions[item.answer]:undefined,
         cognitive:question.cognition,domain:question.content,skill:question.skillKey||question.skill,
         skillLabel:question.skill,unit:question.unit,lesson:question.lesson,lessonKey:question.lessonKey,
         difficulty:question.difficulty,type:question.type,term:question.term,date:row.date};

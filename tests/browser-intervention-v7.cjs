@@ -46,7 +46,14 @@ async function main(){
       await form.locator('[name=completion]').fill('2026-09-22');
       await form.locator('[name=follow]').fill('2026-09-29');
       await form.locator('[name=activity]').fill('تدريب موجّه تجريبي');
-      await form.getByRole('button',{name:'حفظ خطة التدخّل'}).click();
+      const save=form.getByRole('button',{name:'حفظ خطة التدخّل'});
+      await save.evaluate(button=>button.scrollIntoView({block:'center',behavior:'instant'}));
+      await page.waitForFunction(()=>{
+        const button=document.querySelector('[data-cr-plan] button[type="submit"]');
+        const box=button.getBoundingClientRect();
+        return button.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
+      });
+      await save.click();
       await page.waitForFunction(()=>document.querySelector('#qbClassReports [data-cr-message]')?.textContent==='حُفظت خطة التدخّل.');
       await shell.getByText('تدريب موجّه تجريبي',{exact:true}).first().click();
       await shell.getByText('تفاصيل القياسات ونتائج المتابعة',{exact:true}).click();

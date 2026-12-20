@@ -157,6 +157,18 @@
     if(confirmed.length) return {kind:'review',priority:1};
     return {kind:'extend',priority:3};
   }
+  // Keep profile and family summaries on the same evidence rules as the skill map.
+  function priorities(skills) {
+    const measured=skills.map(row=>{
+      const evidence=distinct((row.evidence||[]).filter(qualified));
+      return {...row,...assessment(evidence),...suggest(evidence),last:evidence[0]?.date||0};
+    });
+    const support=measured.filter(row=>['examples','review'].includes(row.kind))
+      .sort((a,b)=>a.priority-b.priority||b.wrong-a.wrong||b.last-a.last)[0];
+    const strength=measured.filter(row=>row.kind==='extend')
+      .sort((a,b)=>b.independent-a.independent||b.last-a.last)[0];
+    return {support,strength};
+  }
   const trainingBaseline=evidence=>evidence.independent>=minimum?evidence.percentage:null;
   function response(question,row,date=0,hint=false) {
     return {item:question?.id||'',aliases:aliases(question),correct:row?.status==='correct',
@@ -217,5 +229,5 @@
     }
     return [...groups.values()].map(({name,rows})=>({name,...assessment(rows)}));
   }
-  globalThis.QabasMastery=Object.freeze({minimum,framework,canonicalDomain,weighted,describe,performance,suggest,mistakePattern,trainingBaseline,session,comparison,trend,matrix,levels,cognitive,skill,semantic,promptKey,aliases,assessment,response,collect,gameSummary});
+  globalThis.QabasMastery=Object.freeze({minimum,framework,canonicalDomain,weighted,describe,performance,suggest,priorities,mistakePattern,trainingBaseline,session,comparison,trend,matrix,levels,cognitive,skill,semantic,promptKey,aliases,assessment,response,collect,gameSummary});
 })();

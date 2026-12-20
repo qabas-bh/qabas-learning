@@ -271,7 +271,7 @@
       const time=charts.timeline(view,print,subject);
       const cognition=path?'<section class="learning-box qcp-domain"><h3>المجالات المعرفية · '+esc(subject(path))+
         '</h3>'+charts.domains(view,path,'cognition',print)+'</section>':'';
-      const support=path?charts.support(view,path,adapter.practice,{print}):'';
+      const support=path?charts.support(view,path,adapter.practice,{print,detailed}):'';
       const scope=path?charts.domains(view,path,'content',print):'';
       const skill=path?charts.skills(view,path,print):'';
       const intervention=(!aggregate||print)?followUp(view,!print||detailed):'';
@@ -281,7 +281,7 @@
       }
       const brief='<h3>التقدّم التعليمي العام</h3>'+comparison+time+
         (print?cognition:'')+(aggregate?classDirections():'')+intervention+
-        (path?'<section class="learning-box"><h3>أولوية الدعم</h3>'+support+'</section>':'')+
+        (path?'<section class="learning-box'+(print&&!detailed?' qreport-keep':'')+'"><h3>أولوية الدعم</h3>'+support+'</section>':'')+
         '<p class="qcp-limit">'+charts.disclaimer+'</p>';
       if(print)return brief+(detailed?'<h3>مجالات المحتوى</h3>'+scope+'<h3>المهارات والوحدات والدروس</h3>'+skill+
         '<h3>سجل الأنشطة</h3>'+table(['الطالب','النشاط','التاريخ'],rows.map(entry=>[esc(students.get(entry.student)?.name),

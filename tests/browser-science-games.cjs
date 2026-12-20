@@ -193,8 +193,9 @@ async function main(){
     const records=await progressRounds(page);
     assert.equal(Object.keys(records).length,8);
     await page.goto(base+'index.html#progress');
+    await page.getByRole('tab',{name:'تقاريري',exact:true}).click();
     await page.getByRole('heading',{name:'نتائج ألعاب العلوم',exact:true}).waitFor();
-    const report=page.locator('.family-progress details').first();
+    const report=page.locator('.family-progress details:visible').first();
     await report.locator('summary').click();
     assert.match(await report.innerText(),/صحيحة بمساعدة/);
     await choosePDF(page,report.getByRole('button',{name:'تنزيل PDF'}),'science-student');
@@ -207,6 +208,7 @@ async function main(){
     await tablet.page.goto(base+'index.html#progress~family-timss8science');
     const rows=tablet.page.locator('.family-log-row');
     assert.equal(await rows.count(),4);
+    await tablet.page.getByRole('tab',{name:'التقارير',exact:true}).click();
     await tablet.page.locator('.family-log > summary').click();
     await rows.first().locator('summary').click();
     await choosePDF(tablet.page,rows.first().getByRole('button',{name:'تنزيل النشاط PDF'}),'science-family');

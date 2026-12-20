@@ -31,8 +31,8 @@
       comparable:row.comparisonSession?.signature,comparisonPoints:row.comparisonSession?.points,comparisonPossible:row.comparisonSession?.possible,
       items:evidence.map(item=>{
         const points=item.points??Number(item.correct),possible=item.max??1;
-        return {id:item.item,status:String(item.item).startsWith('qabas-digital-')&&item.empty?'empty':item.correct?'correct':points>0?'partial':'wrong',points,possible,
-          hints:item.hints??Number(!!item.hint)};
+        return {id:item.item,status:item.empty?'empty':item.correct?'correct':points>0?'partial':'wrong',points,possible,
+          answer:item.empty?'':item.response,hints:item.hints??Number(!!item.hint)};
       })};
   }
   function game({activity,path,term,title,started,date,durationMs,total,log=[]}){

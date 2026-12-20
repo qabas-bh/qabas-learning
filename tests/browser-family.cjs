@@ -59,13 +59,23 @@ async function main(){
     const lab=page.locator('#qabasLabReview');
     await lab.locator('.q-lab-workspace').waitFor();
     const capture=lab.locator('[data-capture]');
-    if(await capture.isVisible())await capture.click();
-    await lab.locator('[data-lab-setting]').first().evaluate(input=>{
-      const value=Number(input.value),step=Number(input.step)||1;
-      input.value=String(value<Number(input.max)?value+step:value-step);
-      input.dispatchEvent(new Event('input',{bubbles:true}));
-    });
-    if(await capture.isVisible())await capture.click();
+    const {controls}=await import('../labs/models.mjs');
+    const {evidencePair}=await import('../labs/evidence.mjs');
+    const id=page.url().includes('timss4science')?'water':'area';
+    const spec=controls[id],initial=spec.map(control=>control[4]),samples=[initial];
+    spec.forEach((control,i)=>{for(let value=control[1];value<=control[2];value+=control[3]){
+      const sample=initial.slice();sample[i]=value;samples.push(sample);
+    }});
+    const pair=evidencePair(id,samples);assert.ok(pair);
+    for(const index of pair){
+      await lab.locator('[data-lab-setting]').evaluateAll((inputs,values)=>{
+        inputs.forEach((input,i)=>input.value=values[i]);
+        inputs.forEach(input=>input.dispatchEvent(new Event('input',{bubbles:true})));
+        inputs.at(-1).dispatchEvent(new Event('change',{bubbles:true}));
+      },samples[index]);
+      if(await capture.isVisible())await capture.click();
+    }
+    assert.equal(await lab.getByRole('button',{name:'استنتج',exact:true}).isEnabled(),true);
     await lab.getByRole('button',{name:'استنتج',exact:true}).click();
     await lab.locator('[data-verify] input').first().check();
     await lab.locator('[data-verify] button[type=submit]').click();
@@ -155,7 +165,8 @@ async function main(){
     await go(page,'progress');
     await role(page,'parent');
     const parentHome=page.locator('#homeView .qabas-guide nav');
-    assert.equal(await parentHome.locator('[data-qabas-destination]').count(),10);
+    assert.equal(await parentHome.locator('.home-card:visible').count(),6);
+    assert.equal(await parentHome.locator('[data-qabas-destination="progress-transfer"]').count(),1);
     await parentHome.locator('a[href="#progress"]').click();
     await page.getByRole('tab',{name:'الأداء'}).click();
     await page.getByRole('heading',{name:'ملخص المتابعة الأسرية'}).waitFor();

@@ -111,7 +111,7 @@ async function main() {
       assert.equal(await portrait.getAttribute('data-avatar'), 'grade4_girl_traditional_01');
       await profile.getByRole('tab', {name: 'إنجازاتي'}).click();
       assert.deepEqual(await profile.locator('.qprofile-badges [data-earned="true"]').evaluateAll(items => items.map(item => item.dataset.badge)), ['pearl']);
-      await profile.getByLabel('عرض إنجازات الصف').selectOption('8');
+      await profile.getByLabel('عرض تقدّم الصف').selectOption('8');
       assert.equal(await portrait.getAttribute('data-avatar'), 'grade8_girl_uniform_01');
       await profile.getByRole('button', {name: 'غيّر الصورة الرمزية'}).click();
       assert.equal(await picker.getByLabel('الصف', {exact:true}).inputValue(), '8');
@@ -121,7 +121,7 @@ async function main() {
       await picker.getByRole('button', {name:'إغلاق',exact:true}).click();
       assert.equal(await portrait.getAttribute('data-avatar'), 'grade8_girl_uniform_01');
       assert.deepEqual(await profile.locator('.qprofile-badges [data-earned="true"]').evaluateAll(items => items.map(item => item.dataset.badge)), ['summit']);
-      await profile.getByLabel('عرض إنجازات الصف').selectOption('4');
+      await profile.getByLabel('عرض تقدّم الصف').selectOption('4');
       const backup = await page.evaluate(async () => {
         const packet = await QabasProgress.createBackup();
         const restored = await QabasProgress.openBackup(new File([packet.text], packet.name, {type: 'application/json'}));

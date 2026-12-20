@@ -13,6 +13,17 @@ for(const file of ['qabas-text.js','qabas-print.js']) {
 }
 const report=page.QabasPrint;
 
+test('saved reports distinguish skipped responses from wrong and retain supported partial scores',()=>{
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'..','qabas-report-export.js'),'utf8'),page);
+  const data=page.QabasReportExport.saved({id:'timss4math',mode:'simulation',date:1,total:3,score:0},[
+    {item:'ordinary',empty:true,correct:false,max:1,points:0,response:''},
+    {item:'compound',empty:true,correct:false,max:3,points:0,response:''},
+    {item:'partial',correct:false,max:3,points:1,response:'٥'}
+  ]);
+  assert.deepEqual(Array.from(data.items,item=>[item.status,item.points,item.possible,item.answer]),
+    [['empty',0,1,''],['empty',0,3,''],['partial',1,3,'٥']]);
+});
+
 test('semantic report table columns color both headers and data and distinguish zero from missing',()=>{
   const table=report.table('نتائج',['المهارة','عدد البنود','صحيحة','خاطئة','جزئية','بلا إجابة','النقاط'],
     [['المهارة أ','٤',0,'١','١','٢',null],['المهارة ب','٢','٠','٠','٠','٠',{html:'غير متاح',appearance:'empty'}]],

@@ -143,7 +143,7 @@
   function empty(path) {
     return '<section class="learning-box family-empty">'+QabasIcons.tile('family-progress')+
       '<h3>لا توجد نتائج محفوظة'+(path?' لهذه المادة':'')+'</h3>'+
-      '<p>ابدآ نشاطًا في هذا المتصفح، أو استوردا نسخة التقدّم من جهاز ابنك.</p><div class="family-actions">'+
+      '<p>لم يُسجَّل نشاط '+(path?'لهذه المادة':'لهذا الصف')+' على هذا الجهاز بعد.</p><div class="family-actions">'+
       link('progress-transfer','استيراد تقدّم ابني',true)+
       (path?link('qb-lessons-'+path,'تدرّب مع ابنك'):'')+
       '<button class="btn secondary" type="button" data-family-student>'+
@@ -181,18 +181,17 @@
       '<ol class="guide-list">'+events.map(row=>'<li><time datetime="'+day(row.date)+'">'+dateText(row.date)+
         '</time> · <strong>'+content(types[row.type]||row.title)+'</strong><br>'+content(row.title)+'</li>').join('')+'</ol></details>';
   }
-  function familyAdvice(path,model){
-    const skills=model.all.filter(row=>row.evidence.length).map(row=>({...row,...QabasMastery.suggest(row.evidence)}))
-      .sort((a,b)=>a.priority-b.priority);
-    const strength=skills.find(row=>row.kind==='extend');
-    const priority=skills.find(row=>row.kind==='examples'||row.kind==='review');
-    const supported=skills.filter(row=>['examples','review','extend'].includes(row.kind));
-    return '<section class="learning-box" data-family-section="priorities"><h3>أولويات التحسين</h3>'+
+  function familyAdvice(path,model,forReport=false){
+    const {strength,support:priority}=QabasMastery.priorities(model.all);
+    const selected=priority||strength;
+    const task=selected&&QabasDiagnostics.nextActivities(path,[selected],{parent:true,forReport,skill:selected.key})[0];
+    return '<section class="learning-box'+(forReport?' qreport-keep':'')+'" data-family-section="priorities"><h3>أولويات التحسين</h3>'+
       (priority?'<p><strong>مهارة للمراجعة</strong> '+content(priority.label)+'</p>':'')+
       (strength?'<p><strong>أدلة مستقلة داعمة</strong> '+content(strength.label)+'</p>':'')+
       (!strength&&!priority?'<p>تتضح الأولويات بعد مزيد من الإجابات المستقلة.</p>':'')+
-      '</section>'+(supported.length?'<div data-family-section="support">'+
-        QabasDiagnostics.nextActivity(path,supported,true)+'</div>':'');
+      (task?'<div class="family-home-action"><p><strong>نشاط منزلي (نحو '+number.format(task.minutes)+' دقائق)</strong> '+
+        content(task.label)+' — '+content(QabasDiagnostics.trainingInstruction(task.kind,true,true))+'</p>'+
+        (forReport?'':link(task.route,task.button,true))+'</div>':'')+'</section>';
   }
   function matchRows(model,filters) {
     return model.activities.filter(row=>(!filters.type||row.type===filters.type)&&
@@ -217,7 +216,6 @@
     const models=available.filter(([,value])=>value.activities.length||value.gameSummary.length);
     const currentPath=path||models.slice().sort(([,a],[,b])=>(b.activities[0]?.date||0)-(a.activities[0]?.date||0))[0]?.[0];
     const model=available.find(([key])=>key===currentPath)?.[1];
-    const profile=adapter.profile?.();
     state={path:currentPath,adapter,model,models};
     const hasResults=model?Boolean(model.activities.length||model.gameSummary.length):Boolean(models.length);
     const skillFilters=model?[
@@ -238,8 +236,7 @@
     adapter.show('<div class="family-progress family-layout">'+
       '<div class="family-context" data-family-section="scope">'+
       (currentPath?'<div class="family-context-title">'+QabasIcons.tile(QabasIcons.subject(currentPath))+
-        '<div><h3>'+content(adapter.label(currentPath))+'</h3>'+
-        (profile?.name?'<p>'+content(profile.name)+'</p>':'')+'</div></div>':'')+
+        '<div><h3>'+content(adapter.label(currentPath))+'</h3></div></div>':'')+
       '<details class="family-path-picker"><summary>'+(currentPath?'تغيير الصف أو المادة':'اختر الصف والمادة')+'</summary>'+
         '<div class="family-path-options">'+cards(currentPath,data,adapter)+'</div></details></div>'+
       (hasResults?'<div class="family-panels">'+trends(model)+familyAdvice(currentPath,model)+'</div>'+timeline(model,true)+
@@ -315,7 +312,7 @@
     if(key==='all' && models.length) {
       const source=document.createElement('article');
       source.innerHTML=models.map(([subject,report])=>'<section><h3 class="qprint-section">'+content(adapter.label(subject))+
-        '</h3>'+QabasProgressReport.domainCards(report.performance)+QabasDiagnostics.nextActivity(subject,report.all,true,true)+
+        '</h3>'+QabasProgressReport.domainCards(report.performance)+familyAdvice(subject,report,true)+
         (detailed?skillReport(report)+report.activities.map(activity).join(''):'')+'</section>').join('');
       adapter.export(mode,source,'رحلة تقدّم ابني | التقرير الكامل','','تقرير رحلة تقدّم ابني','');
       return;
@@ -331,7 +328,7 @@
     const reportTitle=single?'تقرير نشاط | '+(chosen.shortTitle||chosen.title):filtered?'تقرير التقدّم حسب عوامل التصفية':'رحلة تقدّم ابني | تقرير التقدّم الكامل';
     const source=document.createElement('article');
     source.innerHTML=(!single?(filtered?'<p>الأنشطة المطابقة: '+number.format(rows.length)+'</p>':QabasProgressReport.domainCards(model.performance)+
-      QabasDiagnostics.nextActivity(path,model.all,true,true)+(detailed?skillReport(model):'')):'')+
+      familyAdvice(path,model,true)+(detailed?skillReport(model):'')):'')+
       (single||detailed?rows.map(activity).join(''):filtered?'<ul>'+rows.map(row=>'<li>'+content(row.title)+' · '+scoreText(row)+'</li>').join('')+'</ul>':'');
     const scope=filters.from||filters.to?[filters.from&&dateText(Date.parse(filters.from)),filters.to&&dateText(Date.parse(filters.to))].filter(Boolean).join(' إلى '):'';
     adapter.export(mode,source,reportTitle,path,single?'تقرير نشاط':'تقرير رحلة تقدّم ابني',single?'':scope,rows);

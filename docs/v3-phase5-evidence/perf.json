@@ -1,0 +1,263 @@
+{
+  "method": "Seven alternating cold local HTTP runs per version and viewport, service workers blocked; median readiness and raw responses",
+  "summary": [
+    {
+      "version": "before",
+      "width": 390,
+      "readyMs": 1234,
+      "domMs": 987,
+      "bytes": 7910401,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "readyMs": 1302,
+      "domMs": 1091,
+      "bytes": 7942824,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 1363,
+      "readyMs": 1236,
+      "domMs": 1043,
+      "bytes": 7910401,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 1363,
+      "readyMs": 1190,
+      "domMs": 974,
+      "bytes": 7943090,
+      "requests": 126
+    }
+  ],
+  "results": [
+    {
+      "version": "before",
+      "width": 390,
+      "dom": 1309,
+      "ready": 1518,
+      "bytes": 7910401,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "dom": 1091,
+      "ready": 1324,
+      "bytes": 7942824,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "dom": 942,
+      "ready": 1116,
+      "bytes": 7942824,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 390,
+      "dom": 937,
+      "ready": 1171,
+      "bytes": 7910401,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 390,
+      "dom": 982,
+      "ready": 1185,
+      "bytes": 7910401,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "dom": 915,
+      "ready": 1100,
+      "bytes": 7942824,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "dom": 1111,
+      "ready": 1315,
+      "bytes": 7942824,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 390,
+      "dom": 1150,
+      "ready": 1365,
+      "bytes": 7910401,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 390,
+      "dom": 950,
+      "ready": 1149,
+      "bytes": 7910401,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "dom": 1000,
+      "ready": 1185,
+      "bytes": 7942824,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "dom": 1137,
+      "ready": 1346,
+      "bytes": 7942824,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 390,
+      "dom": 1030,
+      "ready": 1234,
+      "bytes": 7910401,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 390,
+      "dom": 987,
+      "ready": 1261,
+      "bytes": 7910401,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "dom": 1091,
+      "ready": 1302,
+      "bytes": 7942824,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 1363,
+      "dom": 1321,
+      "ready": 1504,
+      "bytes": 7910401,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 1363,
+      "dom": 1058,
+      "ready": 1256,
+      "bytes": 7942824,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 1363,
+      "dom": 1000,
+      "ready": 1190,
+      "bytes": 7942824,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 1363,
+      "dom": 1035,
+      "ready": 1224,
+      "bytes": 7910401,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 1363,
+      "dom": 1247,
+      "ready": 1438,
+      "bytes": 7910401,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 1363,
+      "dom": 974,
+      "ready": 1191,
+      "bytes": 7942824,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 1363,
+      "dom": 1403,
+      "ready": 1792,
+      "bytes": 7943090,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 1363,
+      "dom": 1329,
+      "ready": 1531,
+      "bytes": 7910401,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 1363,
+      "dom": 867,
+      "ready": 1122,
+      "bytes": 7910401,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 1363,
+      "dom": 960,
+      "ready": 1120,
+      "bytes": 7943090,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 1363,
+      "dom": 943,
+      "ready": 1133,
+      "bytes": 7943090,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 1363,
+      "dom": 907,
+      "ready": 1075,
+      "bytes": 7910401,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 1363,
+      "dom": 1043,
+      "ready": 1236,
+      "bytes": 7910401,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 1363,
+      "dom": 952,
+      "ready": 1153,
+      "bytes": 7943090,
+      "requests": 126
+    }
+  ]
+}

@@ -7611,6 +7611,25 @@ function assessmentPartAnswer(part) {
   return part.key ?? arNum(part.number)+(part.unit?' '+(part.unit==='يوم'?'أيام':part.unit):'');
 }
 
+function assessmentRubricDetails(q,includeModel=true) {
+  const compound=assessmentCompound(q), rubric=openRubrics[q.id];
+  if(!compound&&!rubric&&!q.rubric)return '';
+  const safe=math4Safe;
+  const criteria=rubric?.criteria||[];
+  const scoring=q.rubric?.map(([score,label])=>'<li>'+arNum(score)+' من '+arNum(q.rubric[0][0])+' — '+safe(label)+'</li>').join('')||'';
+  const parts=compound?.parts.map((part,index)=>'<li><b>'+assessmentPartLabels[index]+'</b> — '+safe(part.drawing?'الرسم وفق النموذج المعتمد':assessmentPartAnswer(part))+
+    (part.acceptedKeys?.length?' · '+safe(part.acceptedKeys.join('، ')):'')+
+    ' · '+arNum(part.points??1)+' نقطة'+(part.feedback?' · '+safe(part.feedback):'')+'</li>').join('')||'';
+  return '<details class="learning-box" data-assessment-rubric><summary>محكات التصحيح والتفسيرات المقبولة</summary>'+
+    (includeModel&&rubric?.model?'<p><b>الإجابة النموذجية</b> '+safe(rubric.model)+'</p>':'')+
+    (criteria.length?'<p>نماذج لصياغات مقبولة، ويمكن مراجعة الصياغات الأخرى التي يتعذّر التحقق منها آليًا.</p><ul class="guide-list">'+
+      criteria.map(criterion=>'<li><b>'+safe(criterion.label)+'</b><br>'+criterion.forms.filter(Boolean).slice(0,3).map(safe).join('، ')+'</li>').join('')+'</ul>':'')+
+    (parts?'<h4>نقاط المطالب المستقلة</h4><ul class="guide-list">'+parts+'</ul>':'')+
+    (scoring?'<h4>درجات التصحيح</h4><ul class="guide-list">'+scoring+'</ul>':'')+
+    (rubric?.wrong?.some(Boolean)?'<h4>أمثلة لأخطاء محتملة</h4><ul class="guide-list">'+rubric.wrong.filter(Boolean).map(form=>'<li>'+safe(form)+'</li>').join('')+'</ul>':'')+
+    '</details>';
+}
+
 function assessmentNumericTerm(value) {
   return math4Rational(value) || (/^[\d+*/−×÷⁄().\s-]+$/.test(value) && !/\d\s+\d/.test(value)
     ? math4Linear(value,'س',false)?.[1] : null);
@@ -9120,8 +9139,9 @@ function assessmentQuestionDetails(q,prefix='',index=0) {
       ${assessmentCompound(q)?.parts.some(part=>part.comparison||part.options)?assessmentPaperParts(q,true):''}
       ${q.type === 'written' ? (openRubrics[q.id]?.model || q.modelAnswer?`<p>${math4Safe(openRubrics[q.id]?.model || q.modelAnswer)}</p>`:'') : `<p>${q.options || q.answerRule?qabasAnswerKey(q):`<strong>${q.correctAnswer || ''}</strong>`}</p>`}
       ${q.explanation?`<p>${q.explanation}</p>`:''}
-      ${q.rubric ? `<ul class="guide-list">${q.rubric.map(([score, criterion]) =>
+      ${q.rubric && QabasRoles.role!=='teacher' ? `<ul class="guide-list">${q.rubric.map(([score, criterion]) =>
         `<li><strong>${arNum(score)} من ${arNum(q.rubric[0][0])}</strong> | ${criterion}</li>`).join('')}</ul>` : ''}
+      ${QabasRoles.role==='teacher'?assessmentRubricDetails(q,false):''}
     </details></details>`;
 }
 document.addEventListener('toggle',event=>{
@@ -10894,7 +10914,7 @@ function qbRecord(path,q,value,origin,date=Date.now(),hint=false,evaluation=null
   const text=empty?'':q.answerRule || open ? String(value) : String(q.options[value] ?? '');
   const grade=evaluation || open;
   const row={path,item:base.id,skill:QabasMastery.skill(base),date,origin,hint:Boolean(hint),hints:Number(hint)||0,correct:grade?grade.status==='correct':math4Correct(q,value),
-    response:text.slice(0,120),...(empty?{empty:true}:grade?{points:grade.points,max:grade.max}:{})};
+    response:text.slice(0,120),...(empty?{empty:true,...(grade?.max>0?{points:0,max:grade.max}:{})}:grade?{points:grade.points,max:grade.max}:{})};
   const prior=qbStoredEvidence();
   if (prior.some(entry=>entry.path===path && entry.item===row.item && entry.date===date && entry.origin===origin)) return;
   if (qbWrite('evidence',[row,...prior]) && !empty && (row.correct||!grade||grade.status==='wrong'||
@@ -12522,11 +12542,16 @@ function qbImportedQuestion(path,id,inferenceDomain,activity,promptKey) {
     const aliases=[...new Set([...QabasMastery.aliases(question),...QabasMastery.aliases(source)])];
     const type=assessmentTypeLabels[assessmentQuestionType(question)]||question.type;
     const empty=diagItem(question,undefined,0);
+    const misconceptionEntries=Object.entries(question.possibleMisconceptions||{}).flatMap(([key,label])=>{
+      const option=question.options?.[question.optionIds?.indexOf(key)??-1];
+      return [[key,label],...(typeof option==='string'?[[option,label]]:[])];
+    });
     return {id:source.id,aliases,canonical:aliases[0]||question.id,skill:question.primarySkillName||question.skill||question.lesson,
       skillKey:QabasDiagnostics.skill(question).primary,lessonKey:QabasMastery.skill(question),difficulty:question.level,
       type,max:empty?.max,term:question.semester,
       content:QabasMastery.framework[path].content.some(([name])=>name===content)?content:'',
-      cognition:QabasMastery.cognitive(question),unit:question.chapter,lesson:question.lesson};
+      cognition:QabasMastery.cognitive(question),unit:question.chapter,lesson:question.lesson,
+      misconceptions:Object.fromEntries(misconceptionEntries.map(([key,label])=>[arNum(key),label]))};
   }
   if(id.startsWith('lab:')){
     const [,lab,part]=id.split(':');
@@ -17191,7 +17216,7 @@ function diagQuestion(row) {
       <div class="qreport-answer">${diagnosticLines(row).filter(([,value])=>value).map(([label,value,partStatus,detail])=>{
         const style=label==='إجابة الطالب'?(partStatus || row.status):['الإجابة الصحيحة','الإجابة النموذجية','التفسير النموذجي'].includes(label)?'correct':'';
         return `<p${style?` class="qprint-state-line ${style}"`:label==='التغذية الراجعة'?' class="qprint-feedback"':''}><b>${label}:</b> ${comparisonDiagnosticValue(detail,partStatus) || assessmentChoiceDetail(detail) || qabasReportedChoice(row.question,row.selected,label) || diagText(value)}</p>`;
-      }).join('')}</div></div></section>`;
+      }).join('')}</div>${QabasRoles.role==='teacher'?assessmentRubricDetails(row.question):''}</div></section>`;
 }
 function diagHistoryView(history) {
   if (!history || !history.prior) return '<p>تظهر المقارنة بعد حفظ محاولتين مستقلتين بأسئلة مختلفة ومواصفات متقاربة.</p>';
