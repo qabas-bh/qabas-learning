@@ -7,6 +7,7 @@ const vm=require('node:vm');
 test('installed apps store each file once and serve registered aliases offline',async()=>{
   const scope='https://example.test/qabas-learning/';
   const handlers={};
+  const source=fs.readFileSync(path.join(__dirname,'..','service-worker.js'),'utf8');
   const stored=new Map();
   const downloaded=new Set();
   const self={registration:{scope},addEventListener(name,callback){handlers[name]=callback;}};
@@ -21,14 +22,16 @@ test('installed apps store each file once and serve registered aliases offline',
   const fetch=async request=>{
     assert(network,'Offline assets must be served by the installed worker');
     assert.equal(request.cache,'reload');
+    if(request.url===new URL('service-worker.js',scope).href)return new Response(source);
     assert(!downloaded.has(request.url));
     downloaded.add(request.url);
     return new Response('asset');
   };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','service-worker.js'),'utf8'),{self,caches,URL,Request,fetch});
+  vm.runInNewContext(source,{self,caches,URL,Request,fetch});
   await new Promise((resolve,reject)=>handlers.install({waitUntil(promise){promise.then(resolve,reject);}}));
   assert.equal(downloaded.size,stored.size);
   assert(stored.has(new URL('qabas-navigation.js',scope).href));
+  assert(stored.has(new URL('qabas-pwa-update.js',scope).href));
   assert(!stored.has(new URL('qabas-navigation.js?v=quality-v5',scope).href));
   assert(!stored.has(new URL('index.html',scope).href));
   const graphDirectory=path.join(__dirname,'..','assets','assessment-questions');
@@ -46,4 +49,46 @@ test('installed apps store each file once and serve registered aliases offline',
     }));
     assert(response?.ok,entry);
   }
+});
+
+test('an install discards its incomplete cache if deployment changes during download',async()=>{
+  const source=fs.readFileSync(path.join(__dirname,'..','service-worker.js'),'utf8');
+  const scope='https://example.test/qabas-learning/';
+  const handlers={},deleted=[];
+  const self={registration:{scope},addEventListener(name,callback){handlers[name]=callback;}};
+  const caches={open:async()=>({put:async()=>{}}),delete:async name=>deleted.push(name)};
+  const fetch=async request=>new Response(request.url===new URL('service-worker.js',scope).href?"const version='another-deployment';":'asset');
+  vm.runInNewContext(source,{self,caches,URL,Request,fetch});
+  await assert.rejects(new Promise((resolve,reject)=>handlers.install({waitUntil(promise){promise.then(resolve,reject);}})),/release changed/);
+  assert.deepEqual(deleted,['qabas:'+scope+':'+/^const version='([^']+)'/m.exec(source)[1]]);
+});
+
+test('a waiting worker activates only with consent from every platform window',async()=>{
+  const scope='https://example.test/qabas-learning/';
+  const source=fs.readFileSync(path.join(__dirname,'..','service-worker.js'),'utf8');
+  async function attempt({busy=false,newWindow=false,legacy=false}={}){
+    const handlers={},messages=[];let activated=0,queries=0;
+    const client=(id,ready)=>({id,url:scope+id,postMessage(message,ports){
+      messages.push([id,message.type]);
+      if(ports){ports[0].postMessage(ready);ports[0].close();}
+    }});
+    const first=client('first',true), second=client('second',!busy);
+    const self={registration:{scope},addEventListener(name,callback){handlers[name]=callback;},
+      clients:{async matchAll(){return newWindow&&++queries>1?[first,second,client('new',true)]:[first,second];}},
+      async skipWaiting(){activated++;}};
+    vm.runInNewContext(source,{self,URL,MessageChannel,setTimeout,clearTimeout});
+    await new Promise((resolve,reject)=>handlers.message({source:first,
+      data:legacy?'QB_ACTIVATE':{type:'QB_UPDATE_REQUEST'},waitUntil(promise){promise.then(resolve,reject);}}));
+    return {activated,messages};
+  }
+  const safe=await attempt();
+  assert.equal(safe.activated,1);
+  assert.equal(safe.messages.filter(([,type])=>type==='QB_UPDATE_COMMIT').length,2);
+  const busy=await attempt({busy:true});
+  assert.equal(busy.activated,0);
+  assert(!busy.messages.some(([,type])=>type==='QB_UPDATE_PREPARE'));
+  const arrival=await attempt({newWindow:true});
+  assert.equal(arrival.activated,0);
+  assert.equal(arrival.messages.filter(([,type])=>type==='QB_UPDATE_RELEASE').length,2);
+  assert.equal((await attempt({legacy:true})).activated,0);
 });
