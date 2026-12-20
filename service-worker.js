@@ -1,4 +1,4 @@
-const version='qabas-v3-shared-field-kit-footer';
+const version='qabas-v3-automatic-safe-update';
 // Question diagrams are needed by the assessment engine even on the first offline attempt.
 const assessmentQuestionGraphs=[
   'timss4math-source-ch1-19-graph.webp',
@@ -446,6 +446,7 @@ for(const file of ['bacteria','archaea','protist','fungi','plant','animal','root
   assets.add(new URL('visual-lessons/science-photos/'+file+'.webp',self.registration.scope).href);
 }
 assets.add(new URL('visual-lessons/science-photo-credits.html',self.registration.scope).href);
+assets.add(new URL('qabas-pwa-update.js',self.registration.scope).href);
 const staticFiles=new Map();
 const cacheKeys=new Map();
 const indexPage=new URL('index.html',self.registration.scope).href;
@@ -463,13 +464,22 @@ self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(cacheName);
     const bundles=[...staticFiles.entries()];
-    for(let index=0;index<bundles.length;index+=16){
-      await Promise.all(bundles.slice(index,index+16).map(async ([key,href])=>{
-        const request=new Request(href,{cache:'reload'});
-        const response=await fetch(request);
-        if(!response.ok)throw new Error('Cannot precache '+request.url+': '+response.status);
-        await cache.put(new Request(key),response);
-      }));
+    try {
+      for(let index=0;index<bundles.length;index+=16){
+        await Promise.all(bundles.slice(index,index+16).map(async ([key,href])=>{
+          const request=new Request(href,{cache:'reload'});
+          const response=await fetch(request);
+          if(!response.ok)throw new Error('Cannot precache '+request.url+': '+response.status);
+          await cache.put(new Request(key),response);
+        }));
+      }
+      // A deployment can change while the files are downloading. Never activate such a bundle.
+      const response=await fetch(new Request(new URL('service-worker.js',self.registration.scope),{cache:'reload'}));
+      const published=response.ok && /^const version='([^']+)'/m.exec(await response.text())?.[1];
+      if(published!==version)throw new Error('The release changed while preparing its offline files');
+    }catch(error){
+      await caches.delete(cacheName);
+      throw error;
     }
   })());
 });
@@ -490,8 +500,60 @@ self.addEventListener('activate',event=>{
     await self.clients.claim();
   })());
 });
+// A waiting worker may take control only when every open platform window is safe.
+const updateClients=async()=> (await self.clients.matchAll({type:'window',includeUncontrolled:true}))
+  .filter(client=>client.url.startsWith(self.registration.scope));
+let activationAttempt=null;
+let lastActivationAttempt=0;
+
+function requestClientConsent(client,id,type) {
+  return new Promise(resolve=>{
+    const channel=new MessageChannel();
+    const finish=ready=>{
+      clearTimeout(timeout);
+      channel.port1.close();
+      resolve(ready);
+    };
+    const timeout=setTimeout(()=>finish(false),1500);
+    channel.port1.onmessage=event=>finish(event.data===true);
+    try { client.postMessage({type,id},[channel.port2]); }
+    catch { finish(false); }
+  });
+}
+
+async function activateWhenSafe() {
+  const clients=await updateClients();
+  const id=String(Date.now())+'-'+Math.random();
+  let committed=false;
+  try {
+    const answers=await Promise.all(clients.map(client=>requestClientConsent(client,id,'QB_UPDATE_CHECK')));
+    if (!answers.every(Boolean)) return;
+    const prepared=await Promise.all(clients.map(client=>requestClientConsent(client,id,'QB_UPDATE_PREPARE')));
+    if (!prepared.every(Boolean)) return;
+    const current=await updateClients();
+    if (current.length!==clients.length || current.some(client=>!clients.some(original=>original.id===client.id))) return;
+    for (const client of clients) client.postMessage({type:'QB_UPDATE_COMMIT',id});
+    await self.skipWaiting();
+    committed=true;
+  } finally {
+    if (!committed) for (const client of clients) client.postMessage({type:'QB_UPDATE_RELEASE',id});
+  }
+}
+
 self.addEventListener('message',event=>{
-  if (event.data==='QB_ACTIVATE') event.waitUntil(self.skipWaiting());
+  if (event.data?.type==='QB_UPDATE_REQUEST') {
+    if (!activationAttempt && Date.now()-lastActivationAttempt>=3000) {
+      lastActivationAttempt=Date.now();
+      activationAttempt=activateWhenSafe().catch(()=>{}).finally(()=>{activationAttempt=null;});
+    }
+    if (activationAttempt) event.waitUntil(activationAttempt);
+  } else if (event.data==='QB_ACTIVATE') {
+    // Migration from the earlier manual-update UI. Do not force other old tabs to update.
+    event.waitUntil((async()=>{
+      const clients=await updateClients();
+      if (clients.length===1 && clients[0].id===event.source?.id) await self.skipWaiting();
+    })());
+  }
 });
 self.addEventListener('fetch',event=>{
   const request=event.request, url=new URL(request.url);

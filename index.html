@@ -849,7 +849,7 @@ body:not(.entry-mode) .interior-brand {
   @media(max-width:620px) { .qb-cards { grid-template-columns:1fr; } }
   .qb-key-heading { display:none; }
   @media print {
-    .qb-print :is(header,.interior-brand,.qabas-site-footer,.qb-no-print,#qbUpdate) { display:none !important; }
+    .qb-print :is(header,.interior-brand,.qabas-site-footer,.qb-no-print) { display:none !important; }
     .qb-print :is(.learning-box,.qb-skill) { box-shadow:none; background:white; break-inside:avoid; }
     .qb-report-print .qb-class-report:not(.qb-selected-report) { display:none !important; }
     .print-worksheet.qb-key-only .worksheet-page { display:none !important; }
@@ -866,7 +866,6 @@ body:not(.entry-mode) .interior-brand {
   .qb-teacher select[data-mark="absent"] { background:#e6e9ec; color:#344752; }
   .qb-scroll { overflow-x:auto; margin-block:.65rem; }
   .qb-teacher textarea { display:block; width:100%; }
-  #qbUpdate { background:#f9edcb; color:#153e45; text-align:center; padding:.5rem; }
   .math4-visual { margin:.4rem auto; max-width:22rem; }
   .math4-visual svg { display:block; width:100%; height:auto; color:#143e45; direction:ltr; font-size:12px; fill:currentColor; }
   .math4-column { display:grid; grid-template-columns:max-content 1ch; width:max-content; gap:0 .35ch;
@@ -1347,6 +1346,7 @@ body:not(.entry-mode) .interior-brand {
 <link rel="stylesheet" href="./qabas-learn-master.css?v=visual-curriculum">
 <script src="./qabas-learn-master-lessons.js?v=lesson-library-batch-06"></script><script src="./qabas-learn-master.js?v=visual-v3"></script>
 <link rel="stylesheet" href="./qabas-print.css?v=journey-report"><link rel="stylesheet" href="./qabas-footer.css?v=footer-report"><script src="./qabas-footer.js?v=educational-output"></script>
+<script defer src="./qabas-pwa-update.js"></script>
 <script src="./qabas-text.js?v=numeric-grading"></script>
 <link rel="stylesheet" href="./qabas-visual-v2.css?v=learning-v4"><script src="./qabas-visual-v2.js?v=visual-v3"></script>
 <script src="./qabas-roles.js?v=quality-v8"></script><script src="./qabas-role-ui.js?v=readiness-v6"></script>
@@ -13031,33 +13031,6 @@ async function qbImportRoster(file) {
   }
 }
 
-function qbConnectPwa() {
-  if (!('serviceWorker' in navigator) || !window.isSecureContext || !/^https?:$/.test(location.protocol)) return;
-  navigator.serviceWorker.register('./service-worker.js').then(registration=>{
-    const offer=()=>{
-      if (!navigator.serviceWorker.controller || !registration.waiting || document.getElementById('qbUpdate')) return;
-      const notice=document.createElement('aside');
-      notice.id='qbUpdate';
-      notice.setAttribute('aria-label','تحديث قَبَس');
-      notice.textContent='يتوفر إصدار جديد. ';
-      const button=document.createElement('button');
-      button.type='button'; button.className='btn secondary'; button.textContent='حدّث قَبَس الآن';
-      button.onclick=()=>{
-        navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
-        registration.waiting?.postMessage('QB_ACTIVATE');
-        button.disabled=true;
-      };
-      notice.append(button);
-      document.body.prepend(notice);
-    };
-    offer();
-    registration.addEventListener('updatefound',()=>{
-      registration.installing?.addEventListener('statechange',offer);
-    });
-  }).catch(()=>{ /* The online site remains available without an installed worker. */ });
-}
-
-
 function shuffled(items) {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {
@@ -18823,7 +18796,10 @@ qbApplyAccess();
 document.getElementById('homeLink').addEventListener('click',goHome);
 connectPlatformSearch();
 window.setInterval(() => { qbTick(); qbClassTick(); },1000);
-qbConnectPwa();
+window.QabasPwaActivityBusy=()=>Boolean(
+  (document.querySelector('#challengeBody')?.hasChildNodes() && challengeState) ||
+  (document.querySelector('#qbStudy') && qbStudy && !qbStudy.done) || qbClassEnd>Date.now()
+);
 QabasReport.configure(qabasReportPage);
 QabasPrivacyData.onReset(scope=>{
   QabasNavigation.reset();
