@@ -45,6 +45,9 @@
     inline-size:calc((100% - var(--q-phone-card-gap)) / 2);
     justify-self:center;
   }
+  #homeView #qabasGuideCards[data-role="teacher"] > [data-home-tier="primary"] > .home-card:first-child {
+    grid-column:1 / -1;
+  }
   #detailView :is(.qabas-route-cards,.game-card-grid) > :only-child { grid-column: 1 / -1; }
 
   :is(#homeView #qabasGuideCards,#detailView .qabas-route-cards) .home-card {

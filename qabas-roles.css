@@ -219,19 +219,23 @@ body:is(.qprint-active,.print-worksheet) .qabas-student-profile:not([hidden]) { 
 @media (max-width:39rem) {
   #homeView #qabasGuideCards[data-role="parent"] > [data-home-tier="primary"] { grid-template-columns:minmax(0,1fr); }
 }
-#homeView #qabasGuideCards [data-home-tier="primary"] > .home-card {
+#homeView #qabasGuideCards [data-home-tier] > .home-card {
   border-color:var(--interior-line,#dfcda1); background:var(--interior-ivory,#fff8e7);
 }
 #homeView #qabasGuideCards [data-home-tier="primary"] > .home-card .icon { inline-size:clamp(3.1rem,8vw,4.4rem); block-size:clamp(3.1rem,8vw,4.4rem); }
 #homeView #qabasGuideCards [data-home-tier="learning"] > .home-card .icon { inline-size:3.4rem; block-size:3.4rem; }
-#homeView #qabasGuideCards [data-home-tier="services"] > .home-card { padding-block: .6rem 1.35rem; }
-#homeView #qabasGuideCards [data-home-tier="services"] > .home-card .icon { inline-size:2.65rem; block-size:2.65rem; font-size:1.4rem; }
-#homeView #qabasGuideCards [data-home-tier="services"] > .home-card h3 { font-size:clamp(.88rem,1.4vw,1.03rem); }
+.qabas-guide-services { text-align:start; padding:.35rem .8rem; border:1px solid var(--q-ui-line); border-radius:var(--q-ui-panel-radius); background:var(--q-ui-ivory); }
+.qabas-guide-services > summary { min-block-size:44px; align-content:center; cursor:pointer; color:var(--q-ui-ink); font-weight:600; }
+.qabas-guide-service-links { display:flex; flex-wrap:wrap; gap:.5rem; padding-block:.35rem .65rem; }
+.qabas-guide-service-links > .qabas-guide-service { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; margin:0; min-block-size:44px; text-decoration:none; }
+.qabas-guide-service :is(svg,img) { inline-size:1.35rem; block-size:1.35rem; object-fit:contain; flex:none; }
+@media (max-width:780px), (pointer:coarse) and (max-height:500px) and (max-width:950px) {
+  #qabasGuideCards > .qabas-guide-services { display:none; }
+}
 @media (hover:hover) {
   #homeView #qabasGuideCards [data-home-tier="primary"] > .home-card:hover { border-color:var(--q-gold,#c99c48); }
 }
 .qabas-guide .qb-toolbar { justify-content: center; }
-#qabasGuideResume:empty { display: none; }
 body.entry-mode:has(.qabas-guide) .role-switch [data-role-map] { display: none; }
 .qabas-journey-subjects > section { min-inline-size: 0; }
 
@@ -398,7 +402,6 @@ body.entry-mode:has(.qabas-guide) .role-switch [data-role-map] { display: none; 
   #homeView #qabasGuideCards:is([data-role="student"],[data-role="parent"]) > [data-home-tier="primary"] { --home-cols:2; }
 }
 @media (min-width:1100px) {
-  #homeView #qabasGuideCards > [data-home-tier="learning"],
-  #homeView #qabasGuideCards > [data-home-tier="services"] { --home-cols:4; }
+  #homeView #qabasGuideCards > [data-home-tier="learning"] { --home-cols:4; }
   #homeView #qabasGuideCards > [data-home-tier="learning"]:has(> .home-card:nth-child(5):last-child) { --home-cols:3; }
 }

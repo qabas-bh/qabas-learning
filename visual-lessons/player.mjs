@@ -308,7 +308,7 @@ export function mountVisualLesson(host,path,skill,{focusMode=false,resume,onProg
  const check=el('section','learning-box qvl-check');
  const scrollArea=focusMode?el('div','qvl-focus-scroll'):null,nav=focusMode?el('div','qvl-focus-nav'):null;
  let feedback=null,answerButtons=[],answerMarks=[],retry=null,chosen=null;
- function saveProgress(){onProgress?.({version,index,checking,chosen});}
+ function saveProgress(){onProgress?.({version,index,total:pilot.steps.length,checking,chosen,complete:attempted});}
  if(pilot.question){
    const {prompt,choices,correct,explanation}=pilot.question;
    feedback=el('p','qvl-feedback');feedback.setAttribute('role','status');

@@ -248,7 +248,7 @@ async function verifyEstimationJourney(open,go) {
     // Keep assessment evidence earlier than the fixed plan creation date.
     await page.clock.setFixedTime(new Date('2026-12-10T10:00:00Z'));
     await go(page,'qabas-guide');
-    assert.match(await page.locator('#qabasGuideNext').innerText(),/أدلة غير كافية/);
+    assert.match(await page.locator('#qabasGuideNext').innerText(),/لنكتشف ما تعرفه/);
     const diagnostic=await page.evaluate(({path,skill})=>QabasDiagnostics.route(path,[skill],'run',{per:6}),{path,skill});
     await go(page,diagnostic);
     const choice=page.locator('#challengeBody .qb-choice-card');

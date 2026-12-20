@@ -17,9 +17,9 @@ const server=http.createServer((req,res)=>{
   fs.createReadStream(file).pipe(res);
 });
 const roles={
-  student:[['تعلّم وأتقن','learning-hub~learn'],['الألعاب','games'],['ملفي','progress']],
-  teacher:[['رفيق المعلم','teachers'],['التقويم','learning-hub~assessment-tools'],['التقارير','qb-teacher~class']],
-  parent:[['رحلة ابني','progress'],['دعم ابني','guide']]
+  student:[['أتعلّم','learning-hub~learn'],['الألعاب','games'],['ملفي','progress']],
+  teacher:[['دليل المعلم','teachers'],['التقويم','learning-hub~assessment-tools'],['التقارير','qb-teacher~class']],
+  parent:[['رحلة ابني','progress'],['مساندة ابني','guide']]
 };
 const sizes=[[320,568],[390,844],[412,915],[768,1024],[844,390],[1366,768]];
 const shotDir=process.env.QABAS_NAV_SHOTS;
@@ -65,7 +65,7 @@ async function checkRole(browser,base,engine,role,theme,width,height){
     if (role==='student') {
       await page.evaluate(()=>goPage('qb-lessons-timss8science'));
       await page.waitForFunction(()=>location.hash==='#qb-lessons-timss8science'&&
-        document.querySelector('.qabas-mobile-tabs [aria-current]')?.textContent==='تعلّم وأتقن');
+        document.querySelector('.qabas-mobile-tabs [aria-current]')?.textContent==='أتعلّم');
       await tabs.getByRole('button',{name:'الألعاب',exact:true}).click();
       await page.goBack();
       await page.waitForURL('**/#qb-lessons-timss8science');

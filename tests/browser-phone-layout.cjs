@@ -103,18 +103,20 @@ async function state(page,role,theme) {
   },{role,theme});
 }
 
-async function checkPairs(page,selector,stacked=false) {
+async function checkPairs(page,selector,stacked=false,featured=false) {
   const group=page.locator(selector).first();
   await group.waitFor();
-  const geometry=await group.evaluate((el,stacked)=>{
+  const geometry=await group.evaluate((el,{stacked,featured})=>{
     const cards=[...el.children].filter(node=>node.getClientRects().length);
-    const [right,left]=cards.map(card=>card.getBoundingClientRect());
+    const boxes=cards.map(card=>card.getBoundingClientRect());
+    const [right,left]=featured?boxes.slice(1):boxes;
+    const leading=!featured||boxes[0].width>=right.width+left.width-2&&boxes[0].bottom<=right.top;
     return {count:cards.length,pair:right&&left&&Math.abs(right.width-left.width)<2&&
-      (stacked?right.bottom<=left.top:Math.abs(right.top-left.top)<2&&left.right<=right.left&&Math.abs(right.height-left.height)<2),
+      leading&&(stacked?right.bottom<=left.top:Math.abs(right.top-left.top)<2&&left.right<=right.left&&Math.abs(right.height-left.height)<2),
       wraps:cards.every(card=>card.clientWidth+2>=card.scrollWidth),
       sizes:cards.every(card=>card.offsetHeight>=44&&card.getBoundingClientRect().width>=44),
       frames:cards.every(card=>getComputedStyle(card).borderTopWidth!=='0px'&&getComputedStyle(card).backgroundColor!=='rgba(0, 0, 0, 0)')};
-  },stacked);
+  },{stacked,featured});
   assert.ok(geometry.count>1&&geometry.pair&&geometry.wraps&&geometry.sizes&&geometry.frames,
     selector+' '+page.url()+' '+JSON.stringify(geometry));
 }
@@ -134,7 +136,7 @@ async function checkPhone(browser,base,width,height,theme) {
       await state(page,role,theme);
       await page.goto(base+'#qabas-guide');
       await page.reload();
-      await checkPairs(page,'#qabasGuideCards [data-home-tier="primary"]',role==='parent'&&width<624);
+      await checkPairs(page,'#qabasGuideCards [data-home-tier="primary"]',role==='parent'&&width<624,role==='teacher');
       const reference=await checkRoleRow(page,role,true);
       assert.ok(await noHorizontal(page));
       if(width===390) await capture(page,'after',width+'x'+height+'-'+theme+'-'+role);

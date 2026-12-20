@@ -34,7 +34,7 @@ const guideRoutes={
   teacher:['qb-teacher','learning-hub~assessment-tools','qb-teacher-worksheet','learning-hub~banks','qb-teacher~import',
     'qb-teacher~class','qb-teacher~interventions','timss4','timss8','games','learning-hub~labs','teachers',
     'timss','progress-transfer','story','install','privacy','qb-settings'],
-  parent:['progress','guide','progress~reports','timss4','timss8','progress-transfer','timss','story','install','privacy','qb-settings']
+  parent:['progress','guide','timss4','timss8','progress-transfer','timss','story','install','privacy','qb-settings']
 };
 
 function cases(role){
@@ -95,7 +95,11 @@ async function verifyHomeLinks(page,base,role){
     await page.goto(base+'index.html#qabas-guide');
     const card=home.locator('[data-qabas-destination="'+route+'"]');
     assert.ok(await card.getAttribute('aria-label'));
-    await card.click();
+    if(await card.isVisible())await card.click();
+    else {
+      await page.locator('.qabas-mobile-tabs').getByRole('button',{name:'المزيد'}).click();
+      await page.locator('#qabasMobileMore [data-more-destination="'+route+'"]').click();
+    }
     if(route==='install'){
       await page.locator('.qabas-install-guide[open]').waitFor();
       await page.getByRole('button',{name:'إغلاق دليل التثبيت',exact:true}).click();
@@ -344,11 +348,13 @@ async function inspectRole(browser,base,role,theme){
       await page.locator('[data-role-map]:visible,.qabas-mobile-tabs button:first-child:visible').click();
       const guide=page.locator('.qabas-guide:visible');
       await guide.waitFor();
-      const cards=guide.locator('nav [data-qabas-destination]');
+      const cards=guide.locator('nav .home-card[data-qabas-destination]');
       assert.equal(await page.locator('#homeView .entry-brand').count(),0);
-      assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(node=>node.dataset.qabasDestination)),guideRoutes[role]);
+      const primaryCount={student:9,teacher:12,parent:6}[role];
+      assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(node=>node.dataset.qabasDestination)),guideRoutes[role].slice(0,primaryCount));
+      assert.deepEqual(await guide.locator('.qabas-guide-services [data-qabas-destination]').evaluateAll(nodes=>nodes.map(node=>node.dataset.qabasDestination)),[...guideRoutes[role].slice(primaryCount),'school-help']);
       assert.deepEqual(await guide.locator('[data-home-tier]').evaluateAll(nodes=>nodes.map(node=>node.children.length)),
-        {student:[2,7,5],teacher:[7,5,6],parent:[3,4,4]}[role]);
+        {student:[2,7],teacher:[7,5],parent:[2,4]}[role]);
       assert.equal(await guide.locator('[data-qabas-destination="institution"],a[href*="institution.html"]').count(),0);
       assert.equal(await cards.locator('.icon:empty').count(),0);
       assert.equal(await page.locator('.role-map-dialog').count(),0);

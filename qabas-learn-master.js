@@ -579,7 +579,8 @@
     const save=()=>{
       if(owner!==qbLessonProfileSuffix())return;
       qbWrite(storage,{...state,version,attempt});
-      qbSaveLessonResume({path,skill,tool:'learn'});
+      qbSaveLessonResume({path,skill,tool:'learn',progress:{index:state.phase,total:phases.length},
+        complete:state.phase===phases.length-1&&state.question===data.practice.length-1&&attempt.correct===true});
     };
     save();
     const label=qbEscape(course.chapter)+' · '+(data.term===1?'الفصل الدراسي الأول':'الفصل الدراسي الثاني');

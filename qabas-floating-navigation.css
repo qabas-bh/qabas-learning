@@ -232,6 +232,9 @@ html[data-qabas-standalone="game"] body:has(:is(#dive,#play):not(.hidden)) > qab
   }
   .qabas-mobile-more-grid button { justify-content:flex-start;text-align:start }
   .qabas-mobile-more-themes .qabas-mobile-icon { inline-size:20px;block-size:20px }
+  .qabas-mobile-more-shortcuts { margin-block-start:.6rem; border-block-start:1px solid var(--q-ui-line); }
+  .qabas-mobile-more-shortcuts > summary { min-block-size:44px; align-content:center; cursor:pointer; font-weight:600; }
+  .qabas-mobile-more-shortcuts[open] > summary { margin-block-end:.35rem; }
 }
 @media screen and (max-width:520px) {
   body:has(> qabas-floating-navigation):not(:has(#challengeBody[data-floating-activity])) .worksheet-page {

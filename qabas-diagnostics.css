@@ -376,6 +376,37 @@ summary.q-workspace-tile-head::-webkit-details-marker { display:none; }
 .qperf-next h3 { display:flex; align-items:center; gap:.5rem; }
 .qperf-next details { margin-block-start:.5rem; }
 .qperf-next summary,.qb-review-states summary { cursor:pointer; min-block-size:44px; align-content:center; }
+@media screen {
+  #qabasGuideNext { max-inline-size:40rem; margin-inline:auto; margin-block-end:.75rem; }
+  .qperf-next.qperf-next-compact,
+  #detailView .qb-journey > .qperf-next.qperf-next-compact {
+    display:flex; align-items:flex-start; gap:.6rem; padding:.7rem .85rem;
+    margin-block:.55rem; text-align:start; min-inline-size:0; background:var(--q-ui-ivory);
+    border-color:var(--q-ui-line); border-inline-start:2px solid var(--q-ui-accent);
+  }
+  .qperf-next.qperf-next-compact > .qv3-pose,
+  #detailView .qb-journey > .qperf-next.qperf-next-compact > .qv3-pose {
+    float:none; flex:none; margin:0; inline-size:clamp(2.8rem,7vw,4rem); block-size:auto;
+  }
+  .qperf-next-compact:has(> .qv3-pose)::after { display:none; content:none; }
+  .qperf-next-compact .qperf-next-copy { flex:1; min-inline-size:0; }
+  .qperf-next-compact .qperf-next-copy h3 { margin:0 0 .25rem; line-height:1.4; font-size:1.06rem; }
+  .qperf-next-compact .qperf-next-copy p { margin:.15rem 0; line-height:1.5; }
+  .qperf-next-main,.qperf-next-choose { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.45rem .8rem; }
+  .qperf-next-main > div { flex:1 1 14rem; min-inline-size:0; }
+  .qperf-next-compact .btn { margin:0; min-block-size:44px; max-inline-size:100%; white-space:normal; }
+  .qperf-next-compact .qperf-next-time { color:var(--q-ui-muted); font-size:.86rem; }
+  .qperf-next-compact details { margin-block-start:.15rem; }
+  .qperf-next-compact details > summary { min-block-size:44px; align-content:center; font-size:.88rem; }
+  .qperf-next-choose label { flex:1 1 13rem; min-inline-size:0; font-size:.86rem; }
+  .qperf-next-choose select { display:block; inline-size:100%; min-block-size:44px; margin-block-start:.2rem;
+    padding:.4rem .65rem; border:1px solid var(--q-ui-line); border-radius:.6rem;
+    background:var(--q-ui-paper); color:var(--q-ui-ink); font:inherit; }
+  @media (max-width:520px) {
+    .qperf-next-main > .btn,.qperf-next-choose > .btn { inline-size:100%; }
+    .qperf-next-main > div,.qperf-next-choose label { flex-basis:100%; }
+  }
+}
 .qb-review-states { display:grid; gap:var(--q-ui-gap); }
 .qb-review-states .learning-box > details { border-block-start:1px solid var(--q-ui-line); }
 

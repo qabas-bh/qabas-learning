@@ -1,0 +1,442 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "role": "student",
+    "cards": [
+      {
+        "route": "timss4",
+        "label": "الصف الرابع الابتدائي"
+      },
+      {
+        "route": "timss8",
+        "label": "الصف الثامن"
+      },
+      {
+        "route": "learning-hub~learn",
+        "label": "أتعلّم وأتدرّب"
+      },
+      {
+        "route": "games",
+        "label": "الألعاب التعليمية"
+      },
+      {
+        "route": "learning-hub~test",
+        "label": "أختبر نفسي"
+      },
+      {
+        "route": "learning-hub~labs",
+        "label": "مختبرات قَبَس"
+      },
+      {
+        "route": "daily",
+        "label": "تحدّي اليوم"
+      },
+      {
+        "route": "mastery",
+        "label": "خطواتي نحو الإتقان"
+      },
+      {
+        "route": "timss",
+        "label": "رحلة TIMSS 2027"
+      },
+      {
+        "route": "progress-transfer",
+        "label": "نقل تقدّمي التعليمي"
+      },
+      {
+        "route": "story",
+        "label": "رؤيتنا ورسالتنا"
+      },
+      {
+        "route": "install",
+        "label": "تثبيت تطبيق قَبَس"
+      },
+      {
+        "route": "privacy",
+        "label": "الخصوصية والأمان"
+      },
+      {
+        "route": "qb-settings",
+        "label": "إعدادات القراءة"
+      }
+    ],
+    "overflow": 0,
+    "more": [
+      "الصف الرابع الابتدائي",
+      "الصف الثامن",
+      "أختبر نفسي",
+      "مختبرات قَبَس",
+      "تحدّي اليوم",
+      "خطواتي نحو الإتقان",
+      "رحلة TIMSS 2027",
+      "نقل تقدّمي التعليمي",
+      "تثبيت تطبيق قَبَس",
+      "الخصوصية والأمان",
+      "إعدادات القراءة",
+      "البحث في المنصة",
+      "مساعدة قَبَس",
+      "عن قَبَس",
+      "تغيير المسار"
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "role": "teacher",
+    "cards": [
+      {
+        "route": "qb-teacher",
+        "label": "صفوفي"
+      },
+      {
+        "route": "learning-hub~assessment-tools",
+        "label": "أدوات التقويم"
+      },
+      {
+        "route": "qb-teacher-worksheet",
+        "label": "إعداد الاختبار الورقي"
+      },
+      {
+        "route": "learning-hub~banks",
+        "label": "بنوك الأسئلة"
+      },
+      {
+        "route": "qb-teacher~import",
+        "label": "استيراد تقارير الطلبة"
+      },
+      {
+        "route": "qb-teacher~class",
+        "label": "التقارير والتحليل"
+      },
+      {
+        "route": "qb-teacher~interventions",
+        "label": "التدخلات التعليمية"
+      },
+      {
+        "route": "timss4",
+        "label": "الصف الرابع الابتدائي"
+      },
+      {
+        "route": "timss8",
+        "label": "الصف الثامن"
+      },
+      {
+        "route": "games",
+        "label": "الألعاب التعليمية"
+      },
+      {
+        "route": "learning-hub~labs",
+        "label": "مختبرات قَبَس"
+      },
+      {
+        "route": "teachers",
+        "label": "دليل المعلم"
+      },
+      {
+        "route": "timss",
+        "label": "رحلة TIMSS 2027"
+      },
+      {
+        "route": "progress-transfer",
+        "label": "نقل التقدّم"
+      },
+      {
+        "route": "story",
+        "label": "رؤيتنا ورسالتنا"
+      },
+      {
+        "route": "install",
+        "label": "تثبيت تطبيق قَبَس"
+      },
+      {
+        "route": "privacy",
+        "label": "الخصوصية والأمان"
+      },
+      {
+        "route": "qb-settings",
+        "label": "إعدادات القراءة"
+      }
+    ],
+    "overflow": 0,
+    "more": [
+      "صفوفي",
+      "إعداد الاختبار الورقي",
+      "بنوك الأسئلة",
+      "استيراد تقارير الطلبة",
+      "التدخلات التعليمية",
+      "الصف الرابع الابتدائي",
+      "الصف الثامن",
+      "الألعاب التعليمية",
+      "مختبرات قَبَس",
+      "رحلة TIMSS 2027",
+      "نقل التقدّم",
+      "تثبيت تطبيق قَبَس",
+      "الخصوصية والأمان",
+      "إعدادات القراءة",
+      "البحث في المنصة",
+      "مساعدة قَبَس",
+      "عن قَبَس",
+      "تغيير المسار"
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "role": "parent",
+    "cards": [
+      {
+        "route": "progress",
+        "label": "رحلة ابني التعليمية"
+      },
+      {
+        "route": "guide",
+        "label": "مساندة التعلّم في المنزل"
+      },
+      {
+        "route": "timss4",
+        "label": "الصف الرابع الابتدائي"
+      },
+      {
+        "route": "timss8",
+        "label": "الصف الثامن"
+      },
+      {
+        "route": "progress-transfer",
+        "label": "نقل تقدّم ابني"
+      },
+      {
+        "route": "timss",
+        "label": "رحلة TIMSS 2027"
+      },
+      {
+        "route": "story",
+        "label": "رؤيتنا ورسالتنا"
+      },
+      {
+        "route": "install",
+        "label": "تثبيت تطبيق قَبَس"
+      },
+      {
+        "route": "privacy",
+        "label": "الخصوصية والأمان"
+      },
+      {
+        "route": "qb-settings",
+        "label": "إعدادات القراءة"
+      }
+    ],
+    "overflow": 0,
+    "more": [
+      "الصف الرابع الابتدائي",
+      "الصف الثامن",
+      "نقل تقدّم ابني",
+      "رحلة TIMSS 2027",
+      "تثبيت تطبيق قَبَس",
+      "الخصوصية والأمان",
+      "إعدادات القراءة",
+      "البحث في المنصة",
+      "مساعدة قَبَس",
+      "عن قَبَس",
+      "تغيير المسار"
+    ],
+    "errors": []
+  },
+  {
+    "width": 1363,
+    "height": 936,
+    "role": "student",
+    "cards": [
+      {
+        "route": "timss4",
+        "label": "الصف الرابع الابتدائي"
+      },
+      {
+        "route": "timss8",
+        "label": "الصف الثامن"
+      },
+      {
+        "route": "learning-hub~learn",
+        "label": "أتعلّم وأتدرّب"
+      },
+      {
+        "route": "games",
+        "label": "الألعاب التعليمية"
+      },
+      {
+        "route": "learning-hub~test",
+        "label": "أختبر نفسي"
+      },
+      {
+        "route": "learning-hub~labs",
+        "label": "مختبرات قَبَس"
+      },
+      {
+        "route": "daily",
+        "label": "تحدّي اليوم"
+      },
+      {
+        "route": "mastery",
+        "label": "خطواتي نحو الإتقان"
+      },
+      {
+        "route": "timss",
+        "label": "رحلة TIMSS 2027"
+      },
+      {
+        "route": "progress-transfer",
+        "label": "نقل تقدّمي التعليمي"
+      },
+      {
+        "route": "story",
+        "label": "رؤيتنا ورسالتنا"
+      },
+      {
+        "route": "install",
+        "label": "تثبيت تطبيق قَبَس"
+      },
+      {
+        "route": "privacy",
+        "label": "الخصوصية والأمان"
+      },
+      {
+        "route": "qb-settings",
+        "label": "إعدادات القراءة"
+      }
+    ],
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "width": 1363,
+    "height": 936,
+    "role": "teacher",
+    "cards": [
+      {
+        "route": "qb-teacher",
+        "label": "صفوفي"
+      },
+      {
+        "route": "learning-hub~assessment-tools",
+        "label": "أدوات التقويم"
+      },
+      {
+        "route": "qb-teacher-worksheet",
+        "label": "إعداد الاختبار الورقي"
+      },
+      {
+        "route": "learning-hub~banks",
+        "label": "بنوك الأسئلة"
+      },
+      {
+        "route": "qb-teacher~import",
+        "label": "استيراد تقارير الطلبة"
+      },
+      {
+        "route": "qb-teacher~class",
+        "label": "التقارير والتحليل"
+      },
+      {
+        "route": "qb-teacher~interventions",
+        "label": "التدخلات التعليمية"
+      },
+      {
+        "route": "timss4",
+        "label": "الصف الرابع الابتدائي"
+      },
+      {
+        "route": "timss8",
+        "label": "الصف الثامن"
+      },
+      {
+        "route": "games",
+        "label": "الألعاب التعليمية"
+      },
+      {
+        "route": "learning-hub~labs",
+        "label": "مختبرات قَبَس"
+      },
+      {
+        "route": "teachers",
+        "label": "دليل المعلم"
+      },
+      {
+        "route": "timss",
+        "label": "رحلة TIMSS 2027"
+      },
+      {
+        "route": "progress-transfer",
+        "label": "نقل التقدّم"
+      },
+      {
+        "route": "story",
+        "label": "رؤيتنا ورسالتنا"
+      },
+      {
+        "route": "install",
+        "label": "تثبيت تطبيق قَبَس"
+      },
+      {
+        "route": "privacy",
+        "label": "الخصوصية والأمان"
+      },
+      {
+        "route": "qb-settings",
+        "label": "إعدادات القراءة"
+      }
+    ],
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "width": 1363,
+    "height": 936,
+    "role": "parent",
+    "cards": [
+      {
+        "route": "progress",
+        "label": "رحلة ابني التعليمية"
+      },
+      {
+        "route": "guide",
+        "label": "مساندة التعلّم في المنزل"
+      },
+      {
+        "route": "timss4",
+        "label": "الصف الرابع الابتدائي"
+      },
+      {
+        "route": "timss8",
+        "label": "الصف الثامن"
+      },
+      {
+        "route": "progress-transfer",
+        "label": "نقل تقدّم ابني"
+      },
+      {
+        "route": "timss",
+        "label": "رحلة TIMSS 2027"
+      },
+      {
+        "route": "story",
+        "label": "رؤيتنا ورسالتنا"
+      },
+      {
+        "route": "install",
+        "label": "تثبيت تطبيق قَبَس"
+      },
+      {
+        "route": "privacy",
+        "label": "الخصوصية والأمان"
+      },
+      {
+        "route": "qb-settings",
+        "label": "إعدادات القراءة"
+      }
+    ],
+    "overflow": 0,
+    "errors": []
+  }
+]

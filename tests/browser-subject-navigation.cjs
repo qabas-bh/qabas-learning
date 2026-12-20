@@ -55,7 +55,7 @@ async function main(){
             await landing.waitFor();
             assert.equal(await page.evaluate(()=>location.hash),'#'+id);
             assert.match(await page.locator('.qpath-heading h2').textContent(),subject==='math'?/^الرياضيات/:/^العلوم/);
-            assert.equal(await landing.locator('[data-subject-resume]').count(),0);
+            assert.equal(await landing.locator('[data-next-activity=resume],[data-next-activity=lesson-resume]').count(),0);
             assert.equal(await landing.locator('.qabas-route-cards img').count(),0);
             assert.equal(await landing.locator('[href*="qb-daily"]').count(),role==='student'?1:0);
             const cards=landing.locator('.qabas-route-cards > a');
@@ -117,7 +117,7 @@ async function main(){
           await menu.locator('[data-companion-lesson]:visible').nth(1).click();
           const selected=await page.locator('#qbJourney').getAttribute('data-skill');
           await go('timss4math');
-          await page.locator('[data-subject-resume]').getByText('تابع درسَك',{exact:true}).click();
+          await page.locator('[data-next-activity=lesson-resume]').getByText('متابعة الدرس',{exact:true}).click();
           assert.equal(await page.locator('#qbJourney').getAttribute('data-skill'),selected);
           await page.locator('.qb-companion-settings summary').click();
           await page.locator('.qb-settings').waitFor();
@@ -133,9 +133,9 @@ async function main(){
           await go('timss8science');
           await page.getByRole('button',{name:'مغادرة الاختبار',exact:true}).click();
           await page.locator('.qpath').waitFor();
-          assert.equal(await page.locator('[data-subject-resume]').count(),0);
+          assert.equal(await page.locator('[data-next-activity=resume]').count(),0);
           await go('timss4science');
-          await page.locator('[data-subject-resume]').getByText('استأنف الاختبار الإلكتروني',{exact:true}).click();
+          await page.locator('[data-next-activity=resume]').getByText('استأنف الاختبار الإلكتروني',{exact:true}).click();
           await page.locator('#challengeBody .challenge-counter').waitFor();
           assert.equal(await page.locator('#challengeBody .challenge-counter').textContent(),saved);
           await go('timss-about');
