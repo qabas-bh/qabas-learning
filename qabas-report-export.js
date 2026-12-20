@@ -31,7 +31,7 @@
       comparable:row.comparisonSession?.signature,comparisonPoints:row.comparisonSession?.points,comparisonPossible:row.comparisonSession?.possible,
       items:evidence.map(item=>{
         const points=item.points??Number(item.correct),possible=item.max??1;
-        return {id:item.item,status:item.correct?'correct':points>0?'partial':'wrong',points,possible,
+        return {id:item.item,status:String(item.item).startsWith('qabas-digital-')&&item.empty?'empty':item.correct?'correct':points>0?'partial':'wrong',points,possible,
           hints:item.hints??Number(!!item.hint)};
       })};
   }
@@ -71,11 +71,12 @@
       return saved(row,relevant);
     });
     for(const item of data.evidence||[]){
-      if(consumed.has(item)||!matches(item.path)||!['bank','independent','practice','lesson','remedial','enrichment'].includes(item.origin))continue;
+      const digitalActivity=String(item.item).startsWith('qabas-digital-')&&['guided','reasoning','review','daily'].includes(item.origin);
+      if(consumed.has(item)||!matches(item.path)||!digitalActivity&&!['bank','independent','practice','lesson','remedial','enrichment'].includes(item.origin))continue;
       attempts.push({kind:'practice',activity:'question:'+item.item,id:attemptId('practice',item.path,item.date,item.item),
         familyKey:'exercise:'+item.date+':'+item.item,
         path:item.path,date:item.date,title:'تدريب تفاعلي',total:1,correct:Number(item.correct),items:[{
-          id:item.item,status:item.correct?'correct':'wrong',points:item.points??Number(item.correct),possible:item.max??1,
+          id:item.item,status:item.correct?'correct':String(item.item).startsWith('qabas-digital-')&&item.points>0?'partial':'wrong',points:item.points??Number(item.correct),possible:item.max??1,
           hints:item.hints??Number(!!item.hint)}]});
     }
     for(const [activity,entry] of Object.entries(data.games||{})){

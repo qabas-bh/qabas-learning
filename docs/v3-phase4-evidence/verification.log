@@ -1,0 +1,145 @@
+
+### units-polish.log
+ℹ tests 147
+ℹ suites 0
+ℹ pass 147
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2713.263
+
+### browser-phase4-matrix-final.log
+CATALOG: 28 items; curriculum, source, exact full/partial/empty grading, diagnostics, report and game exclusion
+BANK 390 light: 28 real item controls, confirmation and grading passed
+BANK 320 dark: 7 real item controls, confirmation and grading passed
+BANK 768 dark: 7 real item controls, confirmation and grading passed
+BANK 1363 light: 7 real item controls, confirmation and grading passed
+
+### browser-phase4-flow-final.log
+CATALOG: 28 items; curriculum, source, exact full/partial/empty grading, diagnostics, report and game exclusion
+SIMULATION: filtered selection, no hints, draft resume, previous, submission, partial scores, review, parent report and imported teacher evidence passed
+LEARNING: first wrong hint, saved response, resume, independent grading and skill diagnostic selection passed
+PAPER: six digital families, static response areas and answer keys generated and printed
+OFFLINE: new cached scripts and reused lab model answer successfully without connection
+
+### pdf-render-verified.log
+paper-qabas-digital-m4-reading-teams.pdf 1 pages rendered
+paper-qabas-digital-m4-ruler.pdf 1 pages rendered
+paper-qabas-digital-m8-angle.pdf 1 pages rendered
+
+### browser-phase1.log
+quiz, tailored hints, resume and concentration evidence verified at 390 light
+quiz, tailored hints, resume and concentration evidence verified at 820 dark
+quiz, tailored hints, resume and concentration evidence verified at 1366 light
+
+### browser-phase2.log
+setup remembered and started 4 math
+setup remembered and started 4 science
+setup remembered and started 8 math
+setup remembered and started 8 science
+profile-specific preferences and privacy reset passed
+320 568 light {"bottom":579.40625,"viewport":568,"overflow":0,"scroll":1024}
+320 568 dark {"bottom":579.40625,"viewport":568,"overflow":0,"scroll":1024}
+360 740 light {"bottom":576.90625,"viewport":740,"overflow":0,"scroll":1021}
+360 740 dark {"bottom":576.90625,"viewport":740,"overflow":0,"scroll":1021}
+390 844 light {"bottom":594.8125,"viewport":844,"overflow":0,"scroll":1039}
+390 844 dark {"bottom":594.8125,"viewport":844,"overflow":0,"scroll":1039}
+412 915 light {"bottom":607.9375,"viewport":915,"overflow":0,"scroll":1052}
+412 915 dark {"bottom":607.9375,"viewport":915,"overflow":0,"scroll":1052}
+768 1024 light {"bottom":670.546875,"viewport":1024,"overflow":0,"scroll":1024}
+768 1024 dark {"bottom":670.546875,"viewport":1024,"overflow":0,"scroll":1024}
+1024 768 light {"bottom":366.234375,"viewport":768,"overflow":0,"scroll":768}
+1024 768 dark {"bottom":366.234375,"viewport":768,"overflow":0,"scroll":768}
+1363 936 light {"bottom":365.046875,"viewport":936,"overflow":0,"scroll":936}
+1363 936 dark {"bottom":365.046875,"viewport":936,"overflow":0,"scroll":936}
+1440 900 light {"bottom":365.96875,"viewport":900,"overflow":0,"scroll":900}
+1440 900 dark {"bottom":365.96875,"viewport":900,"overflow":0,"scroll":900}
+
+### browser-phase3.log
+layout student 320 568 light 9
+layout teacher 320 568 light 12
+layout parent 320 568 light 6
+layout student 320 568 dark 9
+layout teacher 320 568 dark 12
+layout parent 320 568 dark 6
+student phone all 15 destinations
+layout student 390 844 light 9
+teacher phone all 19 destinations
+layout teacher 390 844 light 12
+parent phone all 11 destinations
+layout parent 390 844 light 6
+layout student 390 844 dark 9
+layout teacher 390 844 dark 12
+layout parent 390 844 dark 6
+layout student 768 1024 light 9
+layout teacher 768 1024 light 12
+layout parent 768 1024 light 6
+layout student 768 1024 dark 9
+layout teacher 768 1024 dark 12
+layout parent 768 1024 dark 6
+layout student 1363 936 light 9
+layout teacher 1363 936 light 12
+layout parent 1363 936 light 6
+student desktop all 15 destinations
+layout student 1363 936 dark 9
+teacher desktop all 19 destinations
+layout teacher 1363 936 dark 12
+parent desktop all 11 destinations
+layout parent 1363 936 dark 6
+learner priority, completion, actual resume, review, support and role isolation 390
+learner priority, completion, actual resume, review, support and role isolation 1363
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert((await page.evaluate(()=>caches.keys())).some(key=>key.endsWith('qabas-v3-phase3-navigation')))
+
+    at offline (tests\browser-v3-phase3.cjs:244:5)
+    at async tests\browser-v3-phase3.cjs:272:5 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+### browser-phase3-final.log
+learner priority, completion, actual resume, review, support and role isolation 390
+learner priority, completion, actual resume, review, support and role isolation 1363
+Service Worker, offline More services, and offline lesson position retained
+
+### browser-question-sources.log
+390 dark: all four banks, filters, practice badges, exams and paper keys
+768 light: all four banks, filters, practice badges, exams and paper keys
+1366 light: all four banks, filters, practice badges, exams and paper keys
+updated source classification and bank hierarchy loaded offline
+
+### browser-games.log
+bahrain-knowledge-drive.html: HUD, controls, pause, scoring, three returns, rescue, and responsive layout passed.
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+2 !== 1
+
+    at answerCycle (tests\browser-game-controls.cjs:118:10)
+    at async main (tests\browser-game-controls.cjs:184:38) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+### browser-games-final.log
+bahrain-knowledge-drive.html: HUD, controls, pause, scoring, three returns, rescue, and responsive layout passed.
+number-treasures.html: HUD, controls, pause, scoring, three returns, rescue, and responsive layout passed.
+Standalone movement, touch release, centered game directories, adventure and lab links, and all four star-round routes passed.
+
+Notes: the initial Phase 3 regression stopped on a hardcoded previous Service Worker version after its layout and role flow checks passed; the assertion now reads the version from the worker and the rerun passed. The first game-control run encountered a timing failure in the standalone treasures game; the isolated rerun passed all game checks with no game files modified.
+
+### browser-learning-integration.log
+Guided practice completion survives reload and plan edits without adding assessment evidence
+Earlier review remains complete after a new mistake starts a new review cycle
+390 light · plan, map, estimation, prism, focus, exam and lab errors, skips and 3-step review passed
+768 dark · plan, map, estimation, prism, focus, exam and lab errors, skips and 3-step review passed
+1366 light · plan, map, estimation, prism, focus, exam and lab errors, skips and 3-step review passed

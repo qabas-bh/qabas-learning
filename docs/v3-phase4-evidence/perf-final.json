@@ -1,0 +1,135 @@
+{
+  "method": "Three alternating cold local HTTP runs per version and viewport, service workers blocked; median readiness and raw responses",
+  "summary": [
+    {
+      "version": "before",
+      "width": 390,
+      "readyMs": 788,
+      "domMs": 672,
+      "bytes": 6225990,
+      "requests": 123
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "readyMs": 813,
+      "domMs": 671,
+      "bytes": 6291382,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 1363,
+      "readyMs": 820,
+      "domMs": 722,
+      "bytes": 6225990,
+      "requests": 123
+    },
+    {
+      "version": "after",
+      "width": 1363,
+      "readyMs": 826,
+      "domMs": 713,
+      "bytes": 6291382,
+      "requests": 126
+    }
+  ],
+  "results": [
+    {
+      "version": "before",
+      "width": 390,
+      "dom": 738,
+      "ready": 845,
+      "bytes": 6392556,
+      "requests": 124
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "dom": 665,
+      "ready": 804,
+      "bytes": 6291382,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "dom": 671,
+      "ready": 813,
+      "bytes": 6291382,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 390,
+      "dom": 672,
+      "ready": 759,
+      "bytes": 6225990,
+      "requests": 123
+    },
+    {
+      "version": "before",
+      "width": 390,
+      "dom": 646,
+      "ready": 788,
+      "bytes": 6225990,
+      "requests": 123
+    },
+    {
+      "version": "after",
+      "width": 390,
+      "dom": 686,
+      "ready": 838,
+      "bytes": 6457948,
+      "requests": 127
+    },
+    {
+      "version": "before",
+      "width": 1363,
+      "dom": 722,
+      "ready": 810,
+      "bytes": 6225990,
+      "requests": 123
+    },
+    {
+      "version": "after",
+      "width": 1363,
+      "dom": 713,
+      "ready": 826,
+      "bytes": 6291382,
+      "requests": 126
+    },
+    {
+      "version": "after",
+      "width": 1363,
+      "dom": 725,
+      "ready": 853,
+      "bytes": 6291382,
+      "requests": 126
+    },
+    {
+      "version": "before",
+      "width": 1363,
+      "dom": 703,
+      "ready": 820,
+      "bytes": 6225990,
+      "requests": 123
+    },
+    {
+      "version": "before",
+      "width": 1363,
+      "dom": 798,
+      "ready": 902,
+      "bytes": 6225990,
+      "requests": 123
+    },
+    {
+      "version": "after",
+      "width": 1363,
+      "dom": 680,
+      "ready": 815,
+      "bytes": 6291382,
+      "requests": 126
+    }
+  ]
+}

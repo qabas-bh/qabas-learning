@@ -56,3 +56,4 @@ jobs:
       - run: node tests/browser-game-controls.cjs
       - run: node tests/browser-v3-phase2.cjs
       - run: node tests/browser-v3-phase3.cjs
+      - run: node tests/browser-v3-phase4.cjs

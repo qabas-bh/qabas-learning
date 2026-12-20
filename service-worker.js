@@ -1,4 +1,4 @@
-const version='qabas-v3-phase3-navigation';
+const version='qabas-v3-phase4-digital-assessment';
 // Question diagrams are needed by the assessment engine even on the first offline attempt.
 const assessmentQuestionGraphs=[
   'timss4math-source-ch1-19-graph.webp',
@@ -394,6 +394,7 @@ paths.push('./qabas-curriculum-directory.js?v=visual-system','./qabas-curriculum
 paths.push('./qabas-curriculum-directory.js','./qabas-curriculum-directory.css','./qabas-diagnostics.css?v=shared-directory',
   './qabas-action-dialog.js?v=shared-directory','./labs/review.css?v=shared-directory','./labs/review.mjs?v=shared-directory');
 paths.push('./qabas-phone-layout.css');
+paths.push('./qabas-digital-assessment.css','./qabas-digital-assessment.js','./qabas-digital-items.js');
 paths.push('./qabas-bahrain-welcome.css','./assets/visual-v2/welcome/pearling-coast.webp',
   './assets/visual-v2/welcome/pearling-panorama.webp','./assets/visual-v2/welcome/manama-panorama.webp',
   './assets/visual-v2/welcome/muharraq-panorama.webp');
