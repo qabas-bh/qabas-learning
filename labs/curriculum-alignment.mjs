@@ -4823,3 +4823,98 @@ export const alignment = {
     ]
   ]
 };
+
+// Supplementary evidence from inquiry-review.csv, distinct from teacher guide pages.
+export const partialEvidence = {
+  "surface-friction": {
+    "note": "تقارن المذكرة قوة الاحتكاك على سطح خشن وآخر أملس وتسأل عن القوة التي توقف الجسم. لم يثبت قياس مسافة التوقف على سطحين عند ثبات سرعة البداية. استُبعد تغيير ارتفاع المنحدر لأنه يغيّر شروط الانطلاق.",
+    "sources": [
+      [
+        "مكتبتي الرقمية · مذكرة العلوم · مدرسة سند · ٢٠٢٥–٢٠٢٦",
+        [
+          [
+            "ص ٢٩ (ملف ٢٩)، ملاحظات مهمة",
+            "https://moedu.gov.bh/MyDigitalLibrary/e_content/SchoolsUpload/1219/level_1/stage_4/subject_ID_5/Part_2/scince/scince.pdf#page=29"
+          ],
+          [
+            "ص ٣١ (ملف ٣٣)، س٦",
+            "https://moedu.gov.bh/MyDigitalLibrary/e_content/SchoolsUpload/1219/level_1/stage_4/subject_ID_5/Part_2/scince/scince.pdf#page=33"
+          ]
+        ]
+      ]
+    ]
+  },
+  "lens-focus": {
+    "note": "يُظهر الكتاب البؤرة، وتطلب المذكرة رسم مسار الأشعة بعد عبورها العدستين المحدبة والمقعرة. لا يثبت الرسم وحده قياس المسافة من مركز العدسة إلى البؤرة بتحريك شاشة حتى تتجمع الأشعة المتوازية.",
+    "sources": [
+      [
+        "مكتبتي الرقمية · مذكرة العلوم · مدرسة سند · ٢٠٢٥–٢٠٢٦",
+        [
+          [
+            "ص ٤١ (ملف ٤٣)، تقييم الهدف الثاني",
+            "https://moedu.gov.bh/MyDigitalLibrary/e_content/SchoolsUpload/1219/level_1/stage_4/subject_ID_5/Part_2/scince/scince.pdf#page=43"
+          ]
+        ]
+      ]
+    ]
+  },
+  "matter-properties": {
+    "note": "يطلب السؤال الثالث في النشاط الأول مقارنة الكتل بالموازين. يشترط النشاط الثاني تساوي الحجم صراحة، ويسأل عن الوزن من سلوك الأجسام في الماء. لا يقيس كتل عيّنتين مختلفتي المادة بميزان عند ثبات الحجم. لا يُستدل على تساوي الحجم من شكل الصناديق.",
+    "sources": [
+      [
+        "مكتبتي الرقمية · مدرسة السهلة · خواص المادة · ٢٠٢٣",
+        [
+          [
+            "نشاط ١، ملف ١، س٣",
+            "https://moedu.gov.bh/MyDigitalLibrary/e_content/SchoolsUpload/1276/level_1/stage_4/subject_ID_5/Part_2/SciencesPart7/SciencesPart7.pdf#page=1"
+          ],
+          [
+            "نشاط ٢، ملف ١، س١ وس٣",
+            "https://moedu.gov.bh/MyDigitalLibrary/e_content/SchoolsUpload/1276/level_1/stage_4/subject_ID_5/Part_2/SciencesPart8/SciencesPart8.pdf#page=1"
+          ]
+        ]
+      ]
+    ]
+  },
+  "work-energy": {
+    "note": "يربط النشاط الشغل بتحريك الجسم مسافة، ويطلب تحديد متى يُبذل شغل ومتى ينعدم، مثل دفع حائط ثابت. لا يطلب حساب الشغل بالجول من حاصل ضرب القوة الموازية للإزاحة في المسافة.",
+    "sources": [
+      [
+        "مكتبتي الرقمية · مذكرة العلوم · مدرسة سند · ٢٠٢٥–٢٠٢٦",
+        [
+          [
+            "ص ٣٠ (ملف ٣٢)، نشاط ١، س١ وس٣",
+            "https://moedu.gov.bh/MyDigitalLibrary/e_content/SchoolsUpload/1219/level_1/stage_4/subject_ID_5/Part_2/scince/scince.pdf#page=32"
+          ]
+        ]
+      ]
+    ]
+  },
+  "light-years": {
+    "note": "تضع الكراسة السنة الضوئية ضمن وحدات الطول وتبيّن قيمتها بالكيلومترات. يربط الكتاب مسافة الشمس بزمن وصول ضوئها، ويطلب حساب زمن وصول إشارة راديوية من المريخ بالدقائق من مسافة بالكيلومترات. لم يثبت تحويل بُعد نجم بالسنوات الضوئية إلى زمن بالسنوات صراحة.",
+    "sources": [
+      [
+        "كراسة التجارب العملية · ج١ · ٢٠٢٠",
+        [
+          [
+            "ص ٩ (العارض ١١)، الجدول ١، الطول",
+            "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_1/e_books/SCGr8WB/SCGr8WB/index.html#p=11"
+          ]
+        ]
+      ],
+      [
+        "كتاب الطالب · ج٢ · ٢٠٢٠",
+        [
+          [
+            "ص ٢٦ (العارض ٢٨)، سرعة الضوء",
+            "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_2/e_books/Science-G8-P2--2020/Science%20G8%20P2%20%202020/index.html#p=28"
+          ],
+          [
+            "ص ٣٧ (العارض ٣٩)، س٢٠",
+            "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_2/e_books/Science-G8-P2--2020/Science%20G8%20P2%20%202020/index.html#p=39"
+          ]
+        ]
+      ]
+    ]
+  }
+};
