@@ -96,7 +96,23 @@ async function run(){
       assert.equal(await root.locator('[data-motion-timeline]').getAttribute('data-motion-time'),frozen);
 
       await open('timss8science','wave');
-      if(width<=640 || touch) assert(await page.locator('qabas-floating-navigation').isHidden());
+      if(width<=640 || touch){
+        // The current mobile tabs stay available outside fullscreen. They must not block the controls.
+        const button=root.locator('[data-wave-play]');
+        await button.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        await button.click({trial:true});
+        assert(await button.evaluate(el=>{
+          const b=el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2));
+        }));
+        const full=root.locator('[data-full]');
+        if(await full.isVisible()){
+          await full.click();
+          await page.waitForFunction(()=>Boolean(document.fullscreenElement));
+          await page.locator('qabas-floating-navigation').waitFor({state:'hidden'});
+          await page.evaluate(()=>document.exitFullscreen());
+        }
+      }
       const curve=root.locator('[data-wave-trace]');
       const original=await curve.getAttribute('d');
       await root.locator('[data-wave-play]').click();

@@ -75,7 +75,11 @@ async function run(){
    assert.equal(await control(0).inputValue(),'10');
    await open('timss4math','coordinate-point');
    const coordinate=page.locator('[data-direct-pair]');
-   await coordinate.scrollIntoViewIfNeeded();
+   await coordinate.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   assert(await coordinate.evaluate(el=>{
+     const b=el.getBoundingClientRect();
+     return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+   }));
    await drag(await axes(coordinate,143,108),await axes(coordinate,183,78));
    assert.equal(await control(0).inputValue(),'6');
    assert.equal(await control(1).inputValue(),'5');

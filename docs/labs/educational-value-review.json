@@ -1554,8 +1554,8 @@
       "term": 1,
       "unit": "الأعداد الحقيقية ونظرية فيثاغورس",
       "lesson": "الجذور التربيعية",
-      "objective": "هل يتضاعف ضلع المربع حين تتضاعف مساحته؟",
-      "skill": "هل يتضاعف ضلع المربع حين تتضاعف مساحته؟",
+      "objective": "كيف تتغيّر مساحة المربّع إذا ضاعفنا طول ضلعه؟",
+      "skill": "كيف تتغيّر مساحة المربّع إذا ضاعفنا طول ضلعه؟",
       "vocabulary": [
         "الجذور التربيعية"
       ],
@@ -1588,13 +1588,13 @@
         "record": "expansion-validation.md",
         "references": []
       },
-      "benefit": "هل يتضاعف ضلع المربع حين تتضاعف مساحته؟",
+      "benefit": "كيف تتغيّر مساحة المربّع إذا ضاعفنا طول ضلعه؟",
       "addresses": [
         "",
         "استعمل مربع عدد بدل قسمة المساحة على اثنين.",
         "استعمل مربع عدد بدل قسمة المساحة على اثنين."
       ],
-      "whatStudentDoes": "غيّر الضلع وقارن عدد مربعات الوحدة مع قراءة الجذر.",
+      "whatStudentDoes": "ضاعف طول الضلع، وقارن عدد مربعات الوحدة والجذر التربيعي للمساحة في الحالتين.",
       "assessmentDomain": "التطبيق",
       "assessmentBrief": "ما طول ضلع مربع مساحته ٤٩ سم²؟",
       "tools": [
@@ -1707,8 +1707,8 @@
       "term": 1,
       "unit": "النسبة المئوية",
       "lesson": "النسبة المئوية للتغير",
-      "objective": "هل فرق ٢٠ يعطي نسبة التغير نفسها في كل موقف؟",
-      "skill": "هل فرق ٢٠ يعطي نسبة التغير نفسها في كل موقف؟",
+      "objective": "هل تعطي الزيادة نفسها النسبة المئوية نفسها عند اختلاف القيمة الأصلية؟",
+      "skill": "هل تعطي الزيادة نفسها النسبة المئوية نفسها عند اختلاف القيمة الأصلية؟",
       "vocabulary": [
         "النسبة المئوية للتغير"
       ],
@@ -1741,13 +1741,13 @@
         "record": "expansion-validation.md",
         "references": []
       },
-      "benefit": "هل فرق ٢٠ يعطي نسبة التغير نفسها في كل موقف؟",
+      "benefit": "هل تعطي الزيادة نفسها النسبة المئوية نفسها عند اختلاف القيمة الأصلية؟",
       "addresses": [
         "حدّد الأصل قبل القسمة، وانتبه إلى إشارة الفرق.",
         "",
         "حدّد الأصل قبل القسمة، وانتبه إلى إشارة الفرق."
       ],
-      "whatStudentDoes": "غيّر الأصل والجديد وقارن العمودين ونسبة التغير.",
+      "whatStudentDoes": "اختر قيمتين أصليتين مختلفتين وأضف المقدار نفسه إلى كل منهما، ثم قارن نسبتي التغيّر.",
       "assessmentDomain": "الاستدلال",
       "assessmentBrief": "من ٦٠ إلى ٩٠، ما التغير؟",
       "tools": [
@@ -7135,8 +7135,8 @@
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
           "pages": [
             {
-              "label": "الصفحة 77",
-              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=77"
+              "label": "صفحة الملف 112",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=112"
             }
           ],
           "status": "صفحة دليل مساندة مثبتة"
@@ -7210,8 +7210,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 112",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=112"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -7249,7 +7254,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -8911,8 +8915,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 155",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=155"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -8949,7 +8958,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -8983,8 +8991,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 24",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=24"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -9023,7 +9036,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا وتُسجّل القراءة عند الاستقرار",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -9134,8 +9146,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 50",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=50"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -9174,7 +9191,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا وتُسجّل القراءة عند الاستقرار",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -9208,8 +9224,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 120",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=120"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -9247,7 +9268,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -9434,8 +9454,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 232",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=232"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -9472,7 +9497,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -10122,8 +10146,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 67",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=67"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -10161,7 +10190,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -10504,8 +10532,21 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 179",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf#page=179"
+            },
+            {
+              "label": "صفحة الملف 180",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf#page=180"
+            },
+            {
+              "label": "صفحة الملف 181",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf#page=181"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -10548,7 +10589,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -10582,8 +10622,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 187",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf#page=187"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -10620,7 +10665,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -10898,8 +10942,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_2/e_books/SC-G4-P2-TG/SC-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 166",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_2/e_books/SC-G4-P2-TG/SC-G4-P2-TG.pdf#page=166"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -10941,7 +10990,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -11137,8 +11185,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_2/e_books/SC-G8-P2-TG/SC-G8-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 87",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_2/e_books/SC-G8-P2-TG/SC-G8-P2-TG.pdf#page=87"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -11175,7 +11228,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -12666,8 +12718,17 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 200",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=200"
+            },
+            {
+              "label": "صفحة الملف 203",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=203"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -12705,7 +12766,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا وتُسجّل القراءة عند الاستقرار",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -13201,8 +13261,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 206",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=206"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -13241,7 +13306,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا وتُسجّل القراءة عند الاستقرار",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -13349,8 +13413,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 185",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=185"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -13389,7 +13458,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -13577,8 +13645,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 252",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=252"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -13617,7 +13690,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا وتُسجّل القراءة عند الاستقرار",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -13805,8 +13877,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 284",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=284"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -13844,7 +13921,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا وتُسجّل القراءة عند الاستقرار",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -13955,8 +14031,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 36",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=36"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -13994,7 +14075,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا وتُسجّل القراءة عند الاستقرار",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -14028,8 +14108,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 45",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=45"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -14068,7 +14153,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا وتُسجّل القراءة عند الاستقرار",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -14702,8 +14786,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 73",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=73"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -14740,7 +14829,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -14924,8 +15012,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 156",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=156"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -14964,7 +15057,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -14998,8 +15090,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 198",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=198"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -15037,7 +15134,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -15071,8 +15167,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 205",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=205"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -15110,7 +15211,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا وتُسجّل القراءة عند الاستقرار",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -15221,8 +15321,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 211",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=211"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -15260,7 +15365,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -15294,8 +15398,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 241",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=241"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -15332,7 +15441,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -15517,8 +15625,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 43",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=43"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -15557,7 +15670,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -15591,8 +15703,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 66",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=66"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -15630,7 +15747,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -15664,8 +15780,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 87",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=87"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -15704,7 +15825,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا وتُسجّل القراءة عند الاستقرار",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -15738,8 +15858,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 128",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=128"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -15777,7 +15902,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -15811,8 +15935,17 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 177",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=177"
+            },
+            {
+              "label": "صفحة الملف 180",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=180"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -15850,7 +15983,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -15884,8 +16016,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 223",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=223"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -15924,7 +16061,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -15958,8 +16094,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 244",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=244"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -15998,7 +16139,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -16032,8 +16172,17 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 275",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=275"
+            },
+            {
+              "label": "صفحة الملف 276",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=276"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -16071,7 +16220,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -16105,8 +16253,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 29",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=29"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -16144,7 +16297,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -16178,8 +16330,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 44",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=44"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -16217,7 +16374,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -16251,8 +16407,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 76",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=76"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -16289,7 +16450,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -16323,8 +16483,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 116",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=116"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -16361,7 +16526,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -16395,8 +16559,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 173",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=173"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -16434,7 +16603,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -16468,8 +16636,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 204",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=204"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -16507,7 +16680,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -16541,8 +16713,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 232",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=232"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -16580,7 +16757,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -16614,8 +16790,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 258",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=258"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -16653,7 +16834,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -16687,8 +16867,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 29",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=29"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -16726,7 +16911,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -16760,8 +16944,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 112",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=112"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -16799,7 +16988,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -16833,8 +17021,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 188",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=188"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -16871,7 +17064,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -16905,8 +17097,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 216",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=216"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -16943,7 +17140,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
@@ -16977,8 +17173,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 294",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=294"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scientific": {
@@ -17015,7 +17216,6 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "صفحة الدليل غير مثبتة",
         "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"

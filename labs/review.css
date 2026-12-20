@@ -580,7 +580,9 @@
 @media(prefers-reduced-motion:reduce){ .q-fungal-probe svg circle { transition:none; } }
 
 @media (max-width:640px), (pointer:coarse) {
-  body:where(:has(#qabasLabReview [data-panel="1"]:not([hidden]))) > qabas-floating-navigation { display:none; }
+  body:has(#qabasLabReview [data-panel="1"]:not([hidden])) > qabas-floating-navigation:not([data-mobile-ready]) { display:none; }
+  html:has(#qabasLabReview [data-experiment]) { scroll-padding-block-end:calc(70px + env(safe-area-inset-bottom,0px)); }
+  .q-lab :is(button,select,input,[data-direct-pair],[data-direct-axis]) { scroll-margin-block: .75rem; }
 }
 
 .q-motion-scale { font-size:.85rem; margin:0; }
@@ -700,3 +702,38 @@ html[data-theme="dark"] .q-lab {
   block-size: clamp(2.45rem,7cqi,3.15rem);
   flex-shrink: 0;
 }
+
+.q-lab [data-comparison-results]:not(:empty) {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.65rem; margin-block-start:.6rem;
+}
+.q-lab [data-comparison-results] > strong {grid-column:1/-1}
+.q-lab [data-comparison-results] > div {overflow-wrap:anywhere}
+.q-lab [data-comparison-results] b {display:block}
+.q-lab [data-comparison-results] div[aria-hidden] {
+  background:var(--line); border-radius:.25rem; overflow:hidden; margin-block-end:.25rem;
+}
+.q-lab [data-comparison-results] div[aria-hidden] span {
+  display:block; height:.6rem; background:currentColor;
+}
+
+.q-lab .q-flow-link {stroke:currentColor;stroke-width:1.5}
+.q-lab .q-flow-link.current {stroke:var(--q-green);stroke-width:3}
+.q-lab .q-flow-pulse {fill:currentColor;stroke:none}
+.q-lab .q-lab-timeline {
+  display:flex;align-items:center;justify-content:center;gap:.35rem;
+  padding:0;list-style:none;margin:0;flex-wrap:wrap;
+}
+.q-lab .q-lab-timeline li {display:flex;align-items:center;gap:.35rem}
+.q-lab .q-lab-timeline li+li:before {content:"←"}
+.q-lab .q-lab-timeline [aria-pressed="true"] {outline:2px solid var(--q-green)}
+@media(max-width:640px){
+  .q-lab [data-comparison-results]:not(:empty) {grid-template-columns:1fr}
+  .q-lab .q-lab-timeline,.q-lab .q-lab-timeline li {flex-direction:column;gap:.1rem}
+  .q-lab .q-lab-timeline li+li:before {content:"↓"}
+}
+@media(prefers-reduced-motion:no-preference){
+  .q-lab .q-flow-pulse {animation:q-flow-travel 1.4s linear 2}
+  .q-lab .q-lab-timeline [aria-pressed="true"] {transition:background-color .18s}
+}
+@keyframes q-flow-travel {to {transform:translateX(56px)}}

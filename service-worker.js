@@ -1,4 +1,4 @@
-const version='qabas-v3-automatic-safe-update-r2';
+const version='qabas-v3-lab-inquiry';
 // Question diagrams are needed by the assessment engine even on the first offline attempt.
 const assessmentQuestionGraphs=[
   'timss4math-source-ch1-19-graph.webp',
@@ -287,7 +287,7 @@ const paths=["./qabas-visual-v2.css?v=1","./qabas-visual-v2.js?v=1","./qabas-rol
   './icons/map-teacher-tools.svg','./icons/map-vision.svg','./icons/map-grade-four.svg',
   './icons/map-timss.svg','./icons/map-grade-eight.svg','./icons/map-teacher-guide.svg',
   './games/bahrain-knowledge-drive.html','./qabas-icons.js?v=drive-resume','./games/drive-audio.js?v=drive-resume','./games/drive-session.js?v=drive-resume','./qabas-science-games.js?v=drive-resume','./qabas-progress-data.js?v=drive-resume','./qabas-install.js?v=card-layout','./qabas-install.css',
-  './docs/curriculum-icon-gallery.html','./docs/curriculum-icon-audit.json','./labs/identity.js','./labs/models.mjs','./labs/catalog.mjs','./labs/evidence.mjs','./labs/review.mjs?v=game-classification','./labs/report.mjs?v=axes','./labs/report-model.mjs','./labs/report.css?v=live-labs','./labs/visuals.mjs','./labs/prism.mjs','./labs/learn.mjs','./labs/expansion-content.mjs','./labs/expansion-lessons.mjs','./labs/expansion-models.mjs','./labs/expansion-visuals.mjs','./labs/review.css','./labs/spatial-models.mjs','./labs/spatial-view.mjs','./labs/spatial-renderer.mjs','./labs/spatial-turtle.mjs','./labs/oxygen-route.mjs',
+  './docs/curriculum-icon-gallery.html','./docs/curriculum-icon-audit.json','./labs/identity.js','./labs/models.mjs','./labs/catalog.mjs','./labs/comparison.mjs','./labs/evidence.mjs','./labs/review.mjs?v=game-classification','./labs/report.mjs?v=axes','./labs/report-model.mjs','./labs/report.css?v=live-labs','./labs/visuals.mjs','./labs/prism.mjs','./labs/learn.mjs','./labs/expansion-content.mjs','./labs/expansion-lessons.mjs','./labs/expansion-models.mjs','./labs/expansion-visuals.mjs','./labs/review.css','./labs/spatial-models.mjs','./labs/spatial-view.mjs','./labs/spatial-renderer.mjs','./labs/spatial-turtle.mjs','./labs/oxygen-route.mjs',
   './labs/science-photos/marsh.webp','./labs/science-photos/turtle.webp','./labs/science-photos/seastar.webp','./labs/science-photos/mushroom.webp','./labs/science-photos/fossil.webp','./labs/anatomy/digestive.webp','./labs/cell-photos/leaf.webp','./labs/cell-photos/cheek.webp',
   './labs/science-photos/meniscus.webp','./labs/science-photos/indicator.webp','./labs/science-photos/convex.webp',
   './labs/planet-photos/sun.webp','./labs/planet-photos/mercury.webp','./labs/planet-photos/venus.webp','./labs/planet-photos/earth.webp','./labs/planet-photos/mars.webp','./labs/planet-photos/jupiter.webp','./labs/planet-photos/saturn.webp','./labs/planet-photos/uranus.webp','./labs/planet-photos/neptune.webp',
