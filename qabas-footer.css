@@ -33,8 +33,12 @@
   border: 0;
   color: var(--qabas-footer-gold);
 }
-body.entry-mode:has(#homeView:not(.hide, [hidden]) .entry-credits) > .qabas-site-footer {
+body[data-qabas-welcome]:has(#welcomeView:not([hidden]) .entry-credits) > .qabas-site-footer {
   display: none;
+}
+#welcomeView .entry-credits {
+  grid-column: 1 / -1;
+  margin-block-start: .75rem;
 }
 @media screen {
   :root[data-theme="dark"] .qabas-site-footer {
