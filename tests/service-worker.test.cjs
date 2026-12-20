@@ -96,3 +96,36 @@ test('a waiting worker activates only with consent from every platform window',a
   assert.equal(arrival.messages.filter(([,type])=>type==='QB_UPDATE_RELEASE').length,2);
   assert.equal((await attempt({legacy:true})).activated,0);
 });
+
+test('a transient download is retried without downloading the entire release again',async()=>{
+  const source=fs.readFileSync(path.join(__dirname,'..','service-worker.js'),'utf8');
+  const scope='https://example.test/qabas-learning/';
+  const failing=new URL('qabas-pwa-update.js',scope).href;
+  for(const persistent of [false,true]){
+    const handlers={},attempts=new Map(),deleted=[],writes=[];
+    const self={registration:{scope},addEventListener(name,callback){handlers[name]=callback;}};
+    const caches={
+      open:async()=>({put:async request=>{assert.equal(deleted.length,0);writes.push(request.url);}}),
+      delete:async key=>deleted.push(key)
+    };
+    const fetch=async request=>{
+      const count=(attempts.get(request.url)||0)+1;
+      attempts.set(request.url,count);
+      if(request.url===failing && (persistent||count===1))return new Response('',{status:503});
+      return new Response(request.url===new URL('service-worker.js',scope).href?source:'asset');
+    };
+    vm.runInNewContext(source,{self,caches,URL,Request,fetch,setTimeout:callback=>queueMicrotask(callback)});
+    const installed=new Promise((resolve,reject)=>handlers.install({waitUntil(task){task.then(resolve,reject);}}));
+    if(persistent){
+      await assert.rejects(installed,/Cannot precache/);
+      assert.equal(attempts.get(failing),3);
+      assert.deepEqual(deleted,['qabas:'+scope+':'+source.match(/^const version='([^']+)'/)[1]]);
+    }else{
+      await installed;
+      assert.equal(attempts.get(failing),2);
+      assert.equal(writes.filter(key=>key===failing).length,1);
+      assert.equal(deleted.length,0);
+    }
+    for(const [url,count] of attempts)if(url!==failing)assert.equal(count,1,url);
+  }
+});

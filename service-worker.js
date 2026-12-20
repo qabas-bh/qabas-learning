@@ -1,4 +1,4 @@
-const version='qabas-auto-check-a0f488c';
+const version='qabas-auto-resilient-20261220';
 // Question diagrams are needed by the assessment engine even on the first offline attempt.
 const assessmentQuestionGraphs=[
   'timss4math-source-ch1-19-graph.webp',
@@ -465,14 +465,34 @@ self.addEventListener('install',event=>{
     const cache=await caches.open(cacheName);
     const bundles=[...staticFiles.entries()];
     try {
-      for(let index=0;index<bundles.length;index+=16){
-        await Promise.all(bundles.slice(index,index+16).map(async ([key,href])=>{
-          const request=new Request(href,{cache:'reload'});
-          const response=await fetch(request);
-          if(!response.ok)throw new Error('Cannot precache '+request.url+': '+response.status);
-          await cache.put(new Request(key),response);
-        }));
+      // Keep up to 16 transfers in flight without blocking behind each slow file.
+      // Retry a transient failure locally, then abandon the whole candidate if
+      // it still cannot be completed. Never write to the active release.
+      const queue=bundles.values();
+      let failed;
+      async function download(){
+        for(const [key,href] of queue){
+          if(failed)return;
+          for(let attempt=0;attempt<3;attempt++){
+            try{
+              const request=new Request(href,{cache:'reload',signal:globalThis.AbortSignal?.timeout?.(45000)});
+              const response=await fetch(request);
+              if(!response.ok)throw new Error('Cannot precache '+request.url+': '+response.status);
+              await cache.put(new Request(key),response);
+              break;
+            }catch(error){
+              if(attempt===2 || error.name==='QuotaExceededError'){
+                failed=error;
+                return;
+              }
+              if(failed)return;
+              await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
+            }
+          }
+        }
       }
+      await Promise.all(Array.from({length:16},download));
+      if(failed)throw failed;
       // A deployment can change while the files are downloading. Never activate such a bundle.
       const response=await fetch(new Request(new URL('service-worker.js',self.registration.scope),{cache:'no-store'}));
       const published=response.ok && /^const version='([^']+)'/m.exec(await response.text())?.[1];
