@@ -38,6 +38,10 @@ export const editions = {
   "timss8science-2-guide1": [
     "طبعة 2020",
     "طبعة 2014 · الجزء الأول"
+  ],
+  "timss8math-1-guide2": [
+    "طبعة 2026",
+    "طبعة 2014 · الجزء الثاني"
   ]
 };
 
@@ -4158,7 +4162,7 @@ export const alignment = {
     [
       "خطة حل المسألة (الحل العكسي)"
     ],
-    "timss8math-1",
+    "timss8math-1-guide2",
     [
       [
         "صفحة العارض 88",
@@ -4167,8 +4171,16 @@ export const alignment = {
     ],
     [
       [
-        "سند جزئي · ص ٤٢ (ملف ٦٧)",
-        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=67"
+        "ص ٦٣ (ملف ٩٢)",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=92"
+      ],
+      [
+        "ص ٦٤ (ملف ٩٣)",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=93"
+      ],
+      [
+        "ص ٦٦ (ملف ٩٥)",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=95"
       ]
     ]
   ],

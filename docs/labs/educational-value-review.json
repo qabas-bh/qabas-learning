@@ -14947,15 +14947,23 @@
           ]
         },
         "teacher": {
-          "edition": "طبعة 2014",
-          "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
+          "edition": "طبعة 2014 · الجزء الثاني",
+          "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf",
           "pages": [
             {
-              "label": "سند جزئي · ص ٤٢ (ملف ٦٧)",
-              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=67"
+              "label": "ص ٦٣ (ملف ٩٢)",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=92"
+            },
+            {
+              "label": "ص ٦٤ (ملف ٩٣)",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=93"
+            },
+            {
+              "label": "ص ٦٦ (ملف ٩٥)",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=95"
             }
           ],
-          "status": "سند جزئي · ينطلق المعلم من حل معلوم لتكوين معادلة. لم تثبت خطة عكس عمليتين بالترتيب المعاكس ثم إعادة تطبيقهما للتحقق."
+          "status": "سند مباشر · تقدّم ص ٦٣ المسألة، وتوضح ص ٦٤ التحقق بالتعويض. يطلب السؤال ٣٢ في ص ٦٦ عكس العمليات بالترتيب المعاكس. الدليل من الجزء الثاني والدرس في الفصل الأول."
         }
       },
       "scientific": {
@@ -14993,8 +15001,7 @@
       "deviceReview": "جولة استقصاء في Chromium ولقطات المقاسات الثلاثة",
       "ease": "تبدأ المحاكاة فورًا مع أداة تسجيل",
       "openIssues": [
-        "اختبار ميداني على جهاز فعلي قيد المراجعة",
-        "تحتاج بقية المهارة إلى إحالة من الدليل."
+        "اختبار ميداني على جهاز فعلي قيد المراجعة"
       ],
       "stage": "فرع المراجعة، اعتماد تعليمي ميداني قيد الانتظار"
     },
