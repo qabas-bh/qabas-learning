@@ -339,11 +339,18 @@ test('curriculum references distinguish textbook and guide evidence for every le
   const {alignment,editions}=await import('../labs/curriculum-alignment.mjs');
   assert.equal(curriculum.labs.length,coverage.length);
   assert.equal(curriculum.classic.length,2);
+  assert.equal(curriculum.coverage.teacher,curriculum.labs.filter(r=>r.references.teacher.pages.length).length);
   for(const row of curriculum.labs){
     const entry=alignment[row.id];
     assert(coverage.some(lesson=>lesson.lab===row.id&&lesson.term===row.term&&lesson.title===row.lesson));
     assert(entry&&editions[entry[4]]&&row.references.student.pages.length>0);
-    assert.equal(entry[6].length,row.references.teacher.pages.length);
+    const guide=row.references.teacher;
+    assert.deepEqual(entry[6],guide.pages.map(({label,url})=>[label,url]),row.id);
+    assert.equal(editions[entry[4]][1],guide.edition,row.id);
+    if(guide.status.startsWith('سند جزئي')){
+      assert(guide.pages.length>0 && guide.pages.every(page=>page.label.includes('سند جزئي')),row.id);
+    }
+    if(guide.status.startsWith('تعذّر التوثيق'))assert.equal(guide.pages.length,0,row.id);
     const sourcePath=source=>decodeURIComponent(new URL(source).pathname);
     const chapterRoot=sourcePath(row.references.student.url).replace(/index\.html$/,'');
     for(const page of row.references.student.pages)assert(sourcePath(page.url).startsWith(chapterRoot));

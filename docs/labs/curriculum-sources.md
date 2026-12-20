@@ -12,3 +12,12 @@
 | 8 | الرياضيات | 2 | [طبعة 2014](https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-2014%281%29/Maths%20G8%20P2%202014/index.html) | [طبعة 2014](https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf) |
 | 8 | العلوم | 1 | [طبعة 2020](https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_1/e_books/SCGr8SB/SCGr8SB/index.html) | [طبعة 2014](https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_1/e_books/SC-G8-P1-TG/SC-G8-P1-TG.pdf) |
 | 8 | العلوم | 2 | [طبعة 2020](https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_2/e_books/Science-G8-P2--2020/Science%20G8%20P2%20%202020/index.html) | [طبعة 2014](https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_2/e_books/SC-G8-P2-TG/SC-G8-P2-TG.pdf) |
+
+## أدلة وحدات العمل
+
+استُخدمت [وحدات العمل في الاستراتيجية العددية للبحرين](teacher-guide-followup.md) في متابعة الحالات المفتوحة. أرقام صفحاتها مستقلة عن أرقام دليل الرياضيات الأساسي. لم نستنتج سنة الطبعة من اسم الملف.
+
+| الصف | الجزء الأول | الجزء الثاني |
+|---|---|---|
+| الرابع | [وحدات العمل](https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-NS-G4-P1-TG-2015/Maths-NS-G4-P1-TG-2015.pdf) | [وحدات العمل](https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-NS-G4-P2-TG/Maths-NS-G4-P2-TG.pdf) |
+| الثامن | [وحدات العمل](https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-NS-G8-P1-TG/Maths-NS-G8-P1-TG.pdf) | [وحدات العمل](https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-NS-G8-P2-TG/Maths-NS-G8-P2-TG.pdf) |
