@@ -30,6 +30,14 @@ export const editions = {
   "timss8science-2": [
     "طبعة 2020",
     "طبعة 2014"
+  ],
+  "timss4math-1-ns": [
+    "طبعة 2024",
+    "وحدات العمل في الاستراتيجية العددية للبحرين · الجزء الأول"
+  ],
+  "timss8science-2-guide1": [
+    "طبعة 2020",
+    "طبعة 2014 · الجزء الأول"
   ]
 };
 
@@ -181,7 +189,20 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SCGr4SB/SCGr4SB/files/basic-html/page73.html"
       ]
     ],
-    []
+    [
+      [
+        "سند جزئي · ص م٨ (ملف ٩)",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf#page=9"
+      ],
+      [
+        "سند جزئي · ص ١٢٢ (ملف ١٥٣)",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf#page=153"
+      ],
+      [
+        "سند جزئي · ص ١٣١ (ملف ١٦٢)",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf#page=162"
+      ]
+    ]
   ],
   "digestion": [
     "الجهاز الهضمي والتغذية",
@@ -1913,14 +1934,23 @@ export const alignment = {
     [
       "التمثيل بالخطوط"
     ],
-    "timss4math-1",
+    "timss4math-1-ns",
     [
       [
         "صفحة العارض 83",
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/MathGr4SB/MathGr4SB/files/thumb/83.jpg"
       ]
     ],
-    []
+    [
+      [
+        "ص ٧٨ (ملف ٨٣)",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-NS-G4-P1-TG-2015/Maths-NS-G4-P1-TG-2015.pdf#page=83"
+      ],
+      [
+        "ص ٧٩ (ملف ٨٤)",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-NS-G4-P1-TG-2015/Maths-NS-G4-P1-TG-2015.pdf#page=84"
+      ]
+    ]
   ],
   "addition-function": [
     "جداول الدوال: جداول الجمع والطرح",
@@ -1971,14 +2001,23 @@ export const alignment = {
     [
       "معادلات الجمع والطرح"
     ],
-    "timss4math-1",
+    "timss4math-1-ns",
     [
       [
         "صفحة العارض 124",
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/MathGr4SB/MathGr4SB/files/thumb/124.jpg"
       ]
     ],
-    []
+    [
+      [
+        "سند جزئي · ص ٣٦ (ملف ٤١)",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-NS-G4-P1-TG-2015/Maths-NS-G4-P1-TG-2015.pdf#page=41"
+      ],
+      [
+        "سند جزئي · ص ٤٠ (ملف ٤٥)",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-NS-G4-P1-TG-2015/Maths-NS-G4-P1-TG-2015.pdf#page=45"
+      ]
+    ]
   ],
   "coordinate-point": [
     "المستوى الإحداثي",
@@ -2143,7 +2182,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SCGr4SB/SCGr4SB/files/thumb/62.jpg"
       ]
     ],
-    []
+    [
+      [
+        "سند جزئي · ص م١٤ (ملف ١٥)",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf#page=15"
+      ]
+    ]
   ],
   "work-energy": [
     "الشغل والطاقة",
@@ -2216,14 +2260,27 @@ export const alignment = {
     [
       "الغلاف الجوي والطقس"
     ],
-    "timss8science-2",
+    "timss8science-2-guide1",
     [
       [
         "صفحة العارض 112",
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_2/e_books/Science-G8-P2--2020/Science%20G8%20P2%20%202020/files/thumb/112.jpg"
       ]
     ],
-    []
+    [
+      [
+        "ص ١٠٧ (ملف ١٣٦)",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_1/e_books/SC-G8-P1-TG/SC-G8-P1-TG.pdf#page=136"
+      ],
+      [
+        "ص ١٠٨ (ملف ١٣٧)",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_1/e_books/SC-G8-P1-TG/SC-G8-P1-TG.pdf#page=137"
+      ],
+      [
+        "ص ١١٢ (ملف ١٤١)",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_1/e_books/SC-G8-P1-TG/SC-G8-P1-TG.pdf#page=141"
+      ]
+    ]
   ],
   "kite-diagonals": [
     "مساحة المعين والطائرة الورقية",
@@ -3300,7 +3357,16 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-2025/Maths%20G4%20P2%202025/files/thumb/89.jpg"
       ]
     ],
-    []
+    [
+      [
+        "سند جزئي · ص ٥٣ (ملف ٨٩)",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=89"
+      ],
+      [
+        "سند جزئي · ص ٥٥ (ملف ٩١)",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=91"
+      ]
+    ]
   ],
   "construct-rectangle": [
     "إنشاءات هندسية: رسم المستطيل",
@@ -3316,7 +3382,16 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-2025/Maths%20G4%20P2%202025/files/thumb/90.jpg"
       ]
     ],
-    []
+    [
+      [
+        "سند جزئي · ص ٥٣ (ملف ٨٩)",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=89"
+      ],
+      [
+        "سند جزئي · ص ٥٥ (ملف ٩١)",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=91"
+      ]
+    ]
   ],
   "build-two-step": [
     "كتابة معادلات ذات خطوتين",
@@ -3672,7 +3747,16 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/MathGr4SB/MathGr4SB/files/thumb/127.jpg"
       ]
     ],
-    []
+    [
+      [
+        "سند جزئي · ص ١١٢ (ملف ١٩٨)",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=198"
+      ],
+      [
+        "سند جزئي · ص ١١٣ (ملف ١٩٩)",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=199"
+      ]
+    ]
   ],
   "table-rule": [
     "اكتشاف قاعدة من جدول",
@@ -3998,7 +4082,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/MATHGr8Student/MATHGr8Student/files/thumb/21.jpg"
       ]
     ],
-    []
+    [
+      [
+        "سند جزئي · ص ٦٦أ (ملف ١٠٠)",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=100"
+      ]
+    ]
   ],
   "set-difference": [
     "مجموعة الفرق والمجموعة المتممة",
@@ -4030,7 +4119,16 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/MATHGr8Student/MATHGr8Student/files/thumb/35.jpg"
       ]
     ],
-    []
+    [
+      [
+        "ص ٦٤ (ملف ٩٨)",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=98"
+      ],
+      [
+        "ص ٦٥ (ملف ٩٩)",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=99"
+      ]
+    ]
   ],
   "number-pattern-plan": [
     "خطة حل المسألة (البحث عن نمط)",
@@ -4067,7 +4165,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/MATHGr8Student/MATHGr8Student/files/thumb/88.jpg"
       ]
     ],
-    []
+    [
+      [
+        "سند جزئي · ص ٤٢ (ملف ٦٧)",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=67"
+      ]
+    ]
   ],
   "linear-relation": [
     "العلاقة الخطية",
@@ -4230,7 +4333,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/MATHGr8Student/MATHGr8Student/files/thumb/187.jpg"
       ]
     ],
-    []
+    [
+      [
+        "سند جزئي · ص ١٨٢ (ملف ٢٥١)",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=251"
+      ]
+    ]
   ],
   "congruent-polygons": [
     "المضلعات المتطابقة",
