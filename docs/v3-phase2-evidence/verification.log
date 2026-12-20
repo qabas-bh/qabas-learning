@@ -1,0 +1,165 @@
+Phase 2 local verification | Chromium on Windows
+Base: 559d25b21c520b20b89dd4c75d53772806c5d9ca
+
+node --test tests/*.test.cjs
+ℹ tests 144
+ℹ suites 0
+ℹ pass 144
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5542.2237
+
+browser-v3-phase2-profile
+setup remembered and started 4 math
+setup remembered and started 4 science
+setup remembered and started 8 math
+setup remembered and started 8 science
+profile-specific preferences and privacy reset passed
+320 568 light {"bottom":579.40625,"viewport":568,"overflow":0,"scroll":1024}
+320 568 dark {"bottom":579.40625,"viewport":568,"overflow":0,"scroll":1024}
+360 740 light {"bottom":576.90625,"viewport":740,"overflow":0,"scroll":1021}
+360 740 dark {"bottom":576.90625,"viewport":740,"overflow":0,"scroll":1021}
+390 844 light {"bottom":594.8125,"viewport":844,"overflow":0,"scroll":1039}
+390 844 dark {"bottom":594.8125,"viewport":844,"overflow":0,"scroll":1039}
+412 915 light {"bottom":607.9375,"viewport":915,"overflow":0,"scroll":1052}
+412 915 dark {"bottom":607.9375,"viewport":915,"overflow":0,"scroll":1052}
+768 1024 light {"bottom":670.546875,"viewport":1024,"overflow":0,"scroll":1024}
+768 1024 dark {"bottom":670.546875,"viewport":1024,"overflow":0,"scroll":1024}
+1024 768 light {"bottom":366.234375,"viewport":768,"overflow":0,"scroll":768}
+1024 768 dark {"bottom":366.234375,"viewport":768,"overflow":0,"scroll":768}
+1363 936 light {"bottom":365.046875,"viewport":936,"overflow":0,"scroll":936}
+1363 936 dark {"bottom":365.046875,"viewport":936,"overflow":0,"scroll":936}
+1440 900 light {"bottom":365.96875,"viewport":900,"overflow":0,"scroll":900}
+1440 900 dark {"bottom":365.96875,"viewport":900,"overflow":0,"scroll":900}
+
+browser-v3-phase1-current
+quiz, tailored hints, resume and concentration evidence verified at 390 light
+quiz, tailored hints, resume and concentration evidence verified at 820 dark
+quiz, tailored hints, resume and concentration evidence verified at 1366 light
+
+browser-functional-actions
+320 light timss4math: timed=true, RTL order, diagnostic and practice restart, and safe dismissal
+320 dark timss8math: timed=true, RTL order, diagnostic and practice restart, and safe dismissal
+390 light timss4math: timed=true, RTL order, diagnostic and practice restart, and safe dismissal
+390 dark timss8math: timed=true, RTL order, diagnostic and practice restart, and safe dismissal
+820 light timss4math: timed=false, RTL order, diagnostic and practice restart, and safe dismissal
+820 dark timss8math: timed=false, RTL order, diagnostic and practice restart, and safe dismissal
+1366 light timss4math: timed=true, RTL order, diagnostic and practice restart, and safe dismissal
+1366 dark timss8math: timed=true, RTL order, diagnostic and practice restart, and safe dismissal
+
+browser-bank-hierarchy-rerun
+390x844 student dark · four banks
+390x844 student light · four banks
+768x1024 parent light · four banks
+768x1024 parent dark · four banks
+1280x900 teacher dark · four banks
+1280x900 teacher light · four banks
+320x700 teacher light · four banks
+844x390 parent dark · four banks
+1920x1080 student light · four banks
+[{"id":"timss4math","semester":1,"failures":[],"chapters":6,"lessons":46},{"id":"timss4math","semester":2,"failures":[],"chapters":6,"lessons":53},{"id":"timss4science","semester":1,"failures":[],"chapters":5,"lessons":10},{"id":"timss4science","semester":2,"failures":[],"chapters":5,"lessons":10},{"id":"timss8math","semester":1,"failures":[],"chapters":6,"lessons":41},{"id":"timss8math","semester":2,"failures":[],"chapters":5,"lessons":42},{"id":"timss8science","semester":1,"failures":[],"chapters":5,"lessons":10},{"id":"timss8science","semester":2,"failures":[],"chapters":5,"lessons":10}]
+
+browser-navigation-restoration-rerun
+student 390x740 passed
+a newly focused control keeps focus while a history entry restores
+teacher 1366x820 passed
+parent 768x800 passed
+offline app shell 760x450 passed
+
+browser-learning-integration-rerun
+Guided practice completion survives reload and plan edits without adding assessment evidence
+Earlier review remains complete after a new mistake starts a new review cycle
+390 light · plan, map, estimation, prism, focus, exam and lab errors, skips and 3-step review passed
+768 dark · plan, map, estimation, prism, focus, exam and lab errors, skips and 3-step review passed
+1366 light · plan, map, estimation, prism, focus, exam and lab errors, skips and 3-step review passed
+
+browser-subject-navigation-rerun
+36 subject views, 18 grade pickers and 72 feature openings passed across all roles.
+
+browser-answer-slots
+320 dark: bank, worksheet and electronic assessment slots passed
+768 light: bank, worksheet and electronic assessment slots passed
+1366 light: bank, worksheet and electronic assessment slots passed
+
+browser-question-sources
+390 dark: all four banks, filters, practice badges, exams and paper keys
+768 light: all four banks, filters, practice badges, exams and paper keys
+1366 light: all four banks, filters, practice badges, exams and paper keys
+updated source classification and bank hierarchy loaded offline
+
+browser-game-controls-rerun
+bahrain-knowledge-drive.html: HUD, controls, pause, scoring, three returns, rescue, and responsive layout passed.
+number-treasures.html: HUD, controls, pause, scoring, three returns, rescue, and responsive layout passed.
+Standalone movement, touch release, centered game directories, adventure and lab links, and all four star-round routes passed.
+
+browser-mobile-navigation-rerun
+chromium 320 568 light student
+chromium 320 568 light teacher
+chromium 320 568 light parent
+chromium 320 568 dark student
+chromium 320 568 dark teacher
+chromium 320 568 dark parent
+chromium 390 844 light student
+chromium 390 844 light teacher
+chromium 390 844 light parent
+chromium 390 844 dark student
+chromium 390 844 dark teacher
+chromium 390 844 dark parent
+chromium 412 915 light student
+chromium 412 915 light teacher
+chromium 412 915 light parent
+chromium 412 915 dark student
+chromium 412 915 dark teacher
+chromium 412 915 dark parent
+chromium 768 1024 light student
+chromium 768 1024 light teacher
+chromium 768 1024 light parent
+chromium 768 1024 dark student
+chromium 768 1024 dark teacher
+chromium 768 1024 dark parent
+chromium 844 390 light student
+chromium 844 390 light teacher
+chromium 844 390 light parent
+chromium 844 390 dark student
+chromium 844 390 dark teacher
+chromium 844 390 dark parent
+chromium 1366 768 light student
+chromium 1366 768 light teacher
+chromium 1366 768 light parent
+chromium 1366 768 dark student
+chromium 1366 768 dark teacher
+chromium 1366 768 dark parent
+chromium focused activities
+chromium offline service worker and navigation
+
+browser-school-readiness
+student onboarding, local privacy, guide, screenshot and help verified
+teacher onboarding, local privacy, guide, screenshot and help verified
+parent onboarding, local privacy, guide, screenshot and help verified
+
+browser-pwa-upgrade-v8
+V9 → V10 keeps progress and saved lesson JSON/PDF. Waiting update keeps documents and scripts together.
+
+browser-family-units-rerun
+360 light three domains, four pathways, both terms, unit artwork and keyboard navigation passed
+768 dark three domains, four pathways, both terms, unit artwork and keyboard navigation passed
+1366 light three domains, four pathways, both terms, unit artwork and keyboard navigation passed
+
+browser-field-pilot-v9-rerun
+student 390 light · local pilot checks passed
+parent 820 dark · local pilot checks passed
+teacher 1366 light · local pilot checks passed
+
+browser-mastery-current
+Four banks, 10×3 allocation, shortage, pause/resume, real grading, statistics filters, printable agreement, cancelled activity, duplicate import, pathway/role separation and offline passed.
+
+Existing teacher intervention check — separate baseline reproduction
+browser-intervention-v7.cjs reported timeout waiting for saved-plan confirmation on both baseline and Phase 2.
+Instrumentation of the baseline/current showed an empty confirmation, valid filled form controls, teacher role, and no saved intervention.
+Baseline and current reproduced the same symptom; no intervention production module was changed.
+The targeted estimation journey passed after fixing the test clock prior to assessment evidence creation.
+
+browser-mastery-fixed-full — final deterministic fixture
+Four banks, 10×3 allocation, shortage, pause/resume, real grading, statistics filters, printable agreement, cancelled activity, duplicate import, pathway/role separation and offline passed.

@@ -148,7 +148,7 @@ async function assessmentActions(page,id) {
   await primary.locator('[id$=Lesson]').selectOption(selection.lesson);
   assert.equal(await primary.locator('[id$=Chapter]').inputValue(),selection.chapter);
   const customization=page.locator('.assessment-customization');
-  await customization.locator('summary').click();
+  await customization.locator(':scope > summary').click();
   await page.locator('#grade4QuestionLimit').selectOption('1');
   const actions=page.locator('.grade4-scope-actions');
   for(const [label,mode] of [['الاختبار الورقي','test'],['إنشاء ورقة عمل','practice'],['الاختبار الإلكتروني','simulation']]){
@@ -197,7 +197,7 @@ async function main(){
         assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
         const customization=page.locator('.assessment-customization');
         assert.equal(await customization.getAttribute('open'),null);
-        assert.equal(await customization.locator('select').count(),3);
+        assert.equal(await customization.locator('.assessment-question-fields select').count(),3);
         assert.deepEqual(await primary.locator('label').evaluateAll(labels=>labels.map(label=>label.firstChild.textContent.trim())),
           ['الفصل الدراسي','الفصل في الكتاب','الدرس','البحث في الأسئلة']);
         assert.equal(await page.locator('.grade4-scope-actions > button').count(),3);
@@ -209,7 +209,7 @@ async function main(){
             const result=await auditCurriculum(page,id,semester);
             audits.push({id,semester,...result});
             if(semester===1){
-              await customization.locator('summary').click();
+              await customization.locator(':scope > summary').click();
               await customization.locator('[id$=Cognitive]').selectOption('المعرفة');
               await customization.locator('[data-assessment-filter=origin]').selectOption('practice');
               await primary.locator('input').fill('qabas-no-match-012345');

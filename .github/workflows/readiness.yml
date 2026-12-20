@@ -54,3 +54,4 @@ jobs:
       - run: node tests/browser-answer-slots.cjs
       - run: node tests/browser-question-sources.cjs
       - run: node tests/browser-game-controls.cjs
+      - run: node tests/browser-v3-phase2.cjs

@@ -78,7 +78,7 @@ async function main(){
             if(width===768){
               for(const [href,marker] of [
                 ['qb-lessons-'+id,'.qb-companion-picker'],
-                ['grade'+grade+'-'+subject+'-bank~intent=simulation','.assessment-intent'],
+                ['grade'+grade+'-'+subject+'-bank~intent=simulation',role==='student'?'.assessment-simplified':'.assessment-intent'],
                 ['grade'+grade+'-'+subject+'-bank~intent=worksheet','.assessment-intent'],
                 ['qb-games-'+id,'a[href="#games-'+id+'"]'],
                 ['qb-labs-'+id,'#qabasLabReview nav'],

@@ -147,6 +147,7 @@ async function checkActivities(browser,base) {
     await page.locator('#challengeBody[data-floating-activity="simulation"]').waitFor();
     await tabs.waitFor({state:'hidden'});
     assert.equal(await page.locator('[data-student-profile]').isVisible(),false);
+    await page.locator('.exam-options > summary').click();
     await page.locator('.exam-cancel-trigger').click();
     await page.locator('.exam-cancel-confirm').click();
     await bank.waitFor();

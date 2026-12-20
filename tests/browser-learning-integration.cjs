@@ -345,7 +345,7 @@ async function run(){
       },course);
       await page.goto(base+'#'+route);
       const field=page.locator('.assessment-bank [data-assessment-filter=domain]');
-      await field.waitFor();
+      await field.waitFor({state:'attached'});
       assert.equal(await field.inputValue(),domain);
     }
   }

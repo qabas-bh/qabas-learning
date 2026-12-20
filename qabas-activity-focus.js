@@ -8,7 +8,8 @@
       control.querySelector('span:last-child').textContent=enabled?'إنهاء التركيز':'وضع التركيز';
     }
     if(enabled){
-      button.scrollIntoView({block:'nearest',behavior:'instant'});
+      if(button.closest('#challengeBody[data-floating-activity="simulation"]'))scrollTo({top:0,behavior:'instant'});
+      else button.scrollIntoView({block:'nearest',behavior:'instant'});
     }else if(origin){
       scrollTo({top:origin.y,behavior:'instant'});
       origin=null;
@@ -33,5 +34,5 @@
     origin=null;
     toggle(null,false);
   });
-  globalThis.QabasActivityFocus=Object.freeze({markup});
+  globalThis.QabasActivityFocus=Object.freeze({markup,exit(){if(document.body.hasAttribute('data-activity-focused'))toggle(null,false)}});
 })();

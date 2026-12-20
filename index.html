@@ -118,7 +118,6 @@ body{background:#effaff;color:#123e64}body::before{background:radial-gradient(el
 @media(max-width:640px){.challenge-footer[data-exam-actions]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.challenge-footer[data-exam-actions] > button{padding-inline:.45rem;gap:.35em}}
 .exam-finish-trigger .qabas-art,.exam-finish-dialog .qabas-art{inline-size:1.45rem;block-size:1.45rem;flex:none}
-.exam-cancel-row{display:flex;justify-content:flex-start;border-block-start:1px solid var(--line);margin-block-start:1rem;padding-block-start:.85rem}
 .exam-cancel-trigger,.qdoc-dialog .exam-cancel-confirm{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-block-size:44px;padding:.6rem .95rem;border:1px solid #c88c87;border-radius:14px;background:#fff0ed;color:#8b3935;font-weight:700}
 .exam-cancel-trigger:hover,.qdoc-dialog .exam-cancel-confirm:hover{background:#f5d9d5}
 .exam-cancel-trigger svg,.exam-cancel-dialog h2 svg{inline-size:1.25rem;block-size:1.25rem;flex:none}
@@ -126,7 +125,7 @@ body{background:#effaff;color:#123e64}body::before{background:radial-gradient(el
 .exam-cancel-notice{padding:.7rem 1rem;margin-block:0 1rem;border:1px solid var(--line);border-radius:14px;background:var(--interior-paper,var(--panel));color:var(--text,var(--navy))}
 [data-theme="dark"] .exam-cancel-trigger,[data-theme="dark"] .qdoc-dialog .exam-cancel-confirm{background:#402829;border-color:#ad7774;color:#ffd3cd}
 [data-theme="dark"] .exam-cancel-trigger:hover,[data-theme="dark"] .qdoc-dialog .exam-cancel-confirm:hover{background:#593433}
-@media(max-width:430px){.exam-cancel-row>button,.exam-cancel-dialog .qdoc-actions>button{inline-size:100%}}
+@media(max-width:430px){.exam-cancel-dialog .qdoc-actions>button{inline-size:100%}}
 
 .home-focus{display:grid;grid-template-columns:1.02fr .98fr;gap:18px;align-items:start;margin:20px 0}
 .compact-banner{margin:0;min-height:100%}
@@ -10608,11 +10607,11 @@ function math8GameHint(button) {
 function math8Calculator() {
   return `<details class="assessment-advanced-filters math8-calculator"><summary>آلة حاسبة</summary>
     <form class="science4-filter-controls" onsubmit="return math8Calculate(event)">
-      <label>العدد الأول<input name="left" inputmode="decimal" maxlength="24"></label>
+      <label>العدد الأول<input name="left" inputmode="text" dir="ltr" autocomplete="off" maxlength="24"></label>
       <label>العملية<select name="operation" onchange="this.form.elements.right.disabled=this.value==='root'">
         <option value="add">جمع (+)</option><option value="subtract">طرح (−)</option><option value="multiply">ضرب (×)</option>
         <option value="divide">قسمة (÷)</option><option value="root">جذر تربيعي (√)</option>
-      </select></label><label>العدد الثاني<input name="right" inputmode="decimal" maxlength="24"></label>
+      </select></label><label>العدد الثاني<input name="right" inputmode="text" dir="ltr" autocomplete="off" maxlength="24"></label>
       <button class="btn secondary" type="submit">احسب</button><output name="result" aria-live="polite"></output>
     </form></details>`;
 }
@@ -13102,7 +13101,7 @@ function lessonPickerField(label,id,options='',attributes='') {
 }
 function syncLessonPicker(select,path) {
   const reference=new Map(qbCurriculum(path).lessons.map(lesson=>[lesson.id,lesson]));
-  if (select.closest('.assessment-bank-primary')) {
+  if (select.closest('.assessment-bank')) {
     for (const option of select.options) {
       const {number,page}=lessonRowMetadata(reference?.get(option.value));
       option.label=[number,option.textContent,page?'ص '+arNum(page):''].filter(Boolean).join(' · ');
@@ -13786,8 +13785,35 @@ function assessmentScopedForm(scope,mode) {
   lastForms.set(key,questions.map(q=>q.id));
   return questions;
 }
+function studentExamSetup() {
+  return QabasRoles.role==='student'&&assessmentBankIntent()==='simulation';
+}
+function examPreferenceKey(path) {
+  return 'assessment-preferences:'+path+qbLessonProfileSuffix();
+}
+function rememberExamScope(scope) {
+  if(QabasRoles.role==='student')qbWrite(examPreferenceKey(scope.path),{
+    semester:scope.semester,query:assessmentScopeKey(scope)
+  });
+}
+function previousExamScope(scope) {
+  if(!studentExamSetup()||/-s[12]~/.test(location.hash))return scope;
+  const params=new URLSearchParams(location.hash.split('~')[1]||'');
+  if([...params.keys()].some(key=>key!=='intent'))return scope;
+  const saved=qbRead(examPreferenceKey(scope.path),null);
+  return saved&&[0,1,2].includes(saved.semester)&&typeof saved.query==='string'?
+    assessmentReadScope(saved.semester,saved.query,scope.path):scope;
+}
+function resetAssessmentBank(path) {
+  if(studentExamSetup())qbWrite(examPreferenceKey(path),null);
+  goPage(assessmentBankEntry(assessmentScopeBankRoute({path,semester:0}),assessmentBankIntent()));
+}
+function examScopeSummary(scope) {
+  return 'نطاق الاختبار · '+(assessmentScopeLabel(scope)||'جميع الفصول والدروس');
+}
 function openAssessmentSelection(path,mode) {
   const scope=assessmentScopeFromFields(path);
+  if(mode==='simulation')rememberExamScope(scope);
   const query=assessmentScopeKey(scope);
   const params=new URLSearchParams(query || 'term='+scope.semester);
   if(mode==='practice') params.set('document','practice');
@@ -13834,7 +13860,11 @@ function assessmentScopedActions(scope,pool) {
   const hint=!count?emptyMessage : electronic<count
     ? `المتاح للاختبار الإلكتروني ${arNum(electronic)} من الأسئلة المحددة. يتوفر الاختيار كاملًا في الاختبار الورقي.`:'';
   const intent=assessmentBankIntent();
-  const modes=intent==='worksheet'?['worksheet','simulation']:['simulation','worksheet'];
+  if(studentExamSetup())return assessmentAction('simulation',{
+    primary:true,label:'ابدأ الاختبار',onClick:`openAssessmentSelection('${scope.path}','simulation')`,disabled:!electronic
+  })+(hint?`<p role="status">${hint}</p>`:'');
+  const modes=QabasRoles.role==='student'&&intent==='worksheet'?['worksheet']:
+    intent==='worksheet'?['worksheet','simulation']:['simulation','worksheet'];
   return `
     ${intent?'<p class="assessment-intent">اختيارك: '+assessmentDisplay[intent].title+'</p>':''}
     ${modes.filter(mode=>QabasRoles.allowed(mode+'-'+scope.path)).map(mode=>assessmentAction(mode,{primary:mode===intent,
@@ -13893,9 +13923,10 @@ function assessmentAdvancedPanel(prefix,scope,items,update) {
   </details>`;
 }
 function updateAssessmentBankActions(actions,scope,pool) {
-  scope.count=assessmentSyncCount(pool);
+  const selectedPool=studentExamSetup()?pool.filter(assessmentCanGrade):pool;
+  scope.count=assessmentSyncCount(selectedPool);
   const count=document.querySelector('[data-assessment-selection-count]');
-  const text=assessmentSelectionText(scope.count,pool);
+  const text=assessmentSelectionText(scope.count,selectedPool);
   if (count.textContent!==text) count.textContent=text;
   document.getElementById(actions).innerHTML=assessmentScopedActions(scope,pool);
   const status=document.querySelector('[data-assessment-filter-status]');
@@ -13943,46 +13974,57 @@ function assessmentBankHeader(scope,pool) {
   const change=field=>`updateAssessmentBank('${scope.path}','${field}')`;
   const chapters=assessmentBankOptions(assessmentBankChapters(scope),scope.chapter,'كل الفصول',
     chapter=>arNum(chapter.printed??chapter.id)+'. '+chapter.title);
-  return `<section class="training-banner science4-filter assessment-bank" data-bank-path="${scope.path}" aria-label="خيارات بنك الأسئلة">
+  const simplified=studentExamSetup();
+  const termPicker=`<label>الفصل الدراسي<select id="${prefix}Semester" onchange="${change('semester')}">
+    ${['الفصلان الدراسيان','الأول','الثاني'].map((label,term)=>`<option value="${term}"${term===scope.semester?' selected':''}>${label}</option>`).join('')}
+    </select></label>`;
+  const scopePickers=`<label>الفصل في الكتاب<select id="${prefix}Chapter" onchange="${change('chapter')}">${chapters}</select></label>
+    <label>الدرس<select id="${prefix}Lesson" onchange="${change('lesson')}">${assessmentBankLessonOptions(scope)}</select></label>
+    ${QabasCurriculumDirectory.search({label:'البحث في الأسئلة',placeholder:'ابحث في الأسئلة',visibleLabel:true,maxlength:70,value:scope.search,attribute:'id="'+prefix+'Search" oninput="'+update+'"'})}`;
+  const selectedPool=simplified?pool.filter(assessmentCanGrade):pool;
+  const countPicker=assessmentCountPicker(scope.count,`updateAssessmentBank('${scope.path}','count')`,selectedPool);
+  const active=scope.domain||scope.cognitive||scope.level||scope.type;
+  const advanced=QabasRoles.advanced||scope.level||scope.type?
+    assessmentAdvancedPanel(advancedPrefix,scope,assessmentScopedPool({path:scope.path,semester:scope.semester}),update):'';
+  return `<section class="training-banner science4-filter assessment-bank${simplified?' assessment-simplified':''}" data-bank-path="${scope.path}" aria-label="${simplified?'إعداد الاختبار':'خيارات بنك الأسئلة'}">
+    ${simplified?'<p class="assessment-current-scope" data-exam-scope>'+math4Safe(examScopeSummary(scope))+'</p>':''}
     <div class="science4-filter-controls assessment-bank-primary">
-      <label>الفصل الدراسي<select id="${prefix}Semester" onchange="${change('semester')}">
-        ${['الفصلان الدراسيان','الأول','الثاني'].map((label,term)=>`<option value="${term}"${term===scope.semester?' selected':''}>${label}</option>`).join('')}
-      </select></label>
-      <label>الفصل في الكتاب<select id="${prefix}Chapter" onchange="${change('chapter')}">${chapters}</select></label>
-      <label>الدرس<select id="${prefix}Lesson" onchange="${change('lesson')}">${assessmentBankLessonOptions(scope)}</select></label>
-      ${QabasCurriculumDirectory.search({label:'البحث في الأسئلة',placeholder:'ابحث في الأسئلة',visibleLabel:true,maxlength:70,value:scope.search,attribute:'id="'+prefix+'Search" oninput="'+update+'"'})}
+      ${termPicker}${simplified?countPicker:scopePickers}
     </div>
-    <details class="assessment-customization"${scope.domain||scope.cognitive?' open':''}><summary>تخصيص الأسئلة</summary>
+    ${simplified?'<div id="'+actions+'" class="grade4-scope-actions">'+assessmentScopedActions(scope,pool)+'</div>':''}
+    <details class="assessment-customization"${!simplified&&active?' open':''}><summary>تخصيص الأسئلة</summary>
       <div class="science4-filter-controls assessment-question-fields">
+        ${simplified?scopePickers:''}
         ${scope.domain?'<label>مجال المحتوى<select data-assessment-filter="domain" onchange="'+update+'">'+
           assessmentBankOptions([{id:scope.domain,title:scope.domain}],scope.domain,'كل المجالات',item=>item.title)+'</select></label>':''}
         <label>المجال المعرفي<select id="${prefix}Cognitive" onchange="${update}">
           <option value="">الكل</option>${cognitiveOrder.map(title=>`<option${title===scope.cognitive?' selected':''}>${title}</option>`).join('')}
         </select></label>
         ${QabasQuestionSources.field(prefix+'Origin',scope.origin,`data-assessment-filter="origin" onchange="${update}"`)}
-        ${assessmentCountPicker(scope.count,`updateAssessmentBank('${scope.path}','count')`,pool)}
+        ${simplified?'':countPicker}
       </div>
+      ${advanced}
+      ${simplified?'<button type="button" class="btn secondary assessment-reset" onclick="resetAssessmentBank(&quot;'+scope.path+'&quot;)">إعادة ضبط التخصيص</button>':''}
     </details>
-    ${QabasRoles.advanced||scope.level||scope.type?assessmentAdvancedPanel(advancedPrefix,scope,assessmentScopedPool({path:scope.path,semester:scope.semester}),update):''}
-    <p class="assessment-selection-count" data-assessment-selection-count role="status">${assessmentSelectionText(assessmentScopeCount(pool,scope.count),pool)}</p>
-    <div id="${actions}" class="grade4-scope-actions">${assessmentScopedActions(scope,pool)}</div>
-    <div class="qb-toolbar assessment-bank-tools">
-      <button type="button" class="btn secondary assessment-reset" onclick="goPage('${assessmentBankEntry(assessmentScopeBankRoute({path:scope.path,semester:0}),assessmentBankIntent())}')">${QabasIcons.action('restart')} إعادة ضبط البحث</button>
-      ${actionButton('qb-diagnostic-'+scope.path,'تشخيص مهارة أو عدة مهارات','diagnostic')}
-    </div>
+    <p class="assessment-selection-count" data-assessment-selection-count role="status">${assessmentSelectionText(assessmentScopeCount(selectedPool,scope.count),selectedPool)}</p>
+    ${simplified?'':'<div id="'+actions+'" class="grade4-scope-actions">'+assessmentScopedActions(scope,pool)+'</div>'}
+    ${simplified?'<a class="btn secondary assessment-browse" href="#'+assessmentScopeBankRoute({path:scope.path,semester:0})+'">تصفّح بنك الأسئلة</a>':
+      '<div class="qb-toolbar assessment-bank-tools"><button type="button" class="btn secondary assessment-reset" onclick="resetAssessmentBank(&quot;'+scope.path+'&quot;)">'+QabasIcons.action('restart')+' إعادة ضبط البحث</button>'+
+      (QabasRoles.role==='student'&&assessmentBankIntent()?'':actionButton('qb-diagnostic-'+scope.path,'تشخيص مهارة أو عدة مهارات','diagnostic'))+'</div>'}
   </section>`;
 }
 function showAssessmentBank(id,scope) {
   const bank=QabasNavigation.state?.bank;
   if(bank?.path===scope.path) scope={...scope,...bank};
+  scope=previousExamScope(scope);
   assessmentNormalizeBankScope(scope);
   const {subject,grade}=routesData[scope.path];
   const pool=assessmentScopedPool(scope);
   showLearningPage(id,`${assessmentBankHeader(scope,pool)}
-    <section id="science4Questions" class="q-lab-directory" aria-label="فصول الكتاب والدروس"></section>
-    ${actionButton(scope.path,'العودة إلى مسار المادة')}`,`بنك أسئلة ${subject} الصف ${grade}`);
+    <section id="science4Questions" class="q-lab-directory" aria-label="فصول الكتاب والدروس"${studentExamSetup()?' hidden':''}></section>
+    ${actionButton(scope.path,'العودة إلى مسار المادة')}`,`${studentExamSetup()?'الاختبار الإلكتروني · ':'بنك أسئلة '}${subject} الصف ${grade}`);
   syncLessonPicker(document.getElementById(assessmentBankFields[scope.path][0]+'Lesson'),scope.path);
-  renderAssessmentBankHierarchy(scope,pool);
+  if(!studentExamSetup())renderAssessmentBankHierarchy(scope,pool);
 }
 function updateAssessmentBank(path,changed='') {
   const [prefix,actions]=assessmentBankFields[path];
@@ -13990,6 +14032,7 @@ function updateAssessmentBank(path,changed='') {
   if (changed==='semester') {
     if (scope.chapter&&!assessmentBankChapters(scope).some(chapter=>String(chapter.id)===scope.chapter)) scope.lesson='';
     assessmentNormalizeBankScope(scope);
+    if(studentExamSetup())rememberExamScope(scope);
     goPage(assessmentBankEntry(assessmentScopeBankRoute(scope),assessmentBankIntent()));
     return;
   }
@@ -14002,8 +14045,12 @@ function updateAssessmentBank(path,changed='') {
     syncLessonPicker(lesson,path);
   }
   const pool=assessmentScopedPool(scope);
+  if(studentExamSetup())rememberExamScope(scope);
   updateAssessmentBankActions(actions,scope,pool);
-  if (changed!=='count') renderAssessmentBankHierarchy(scope,pool);
+  if(studentExamSetup()){
+    const label=document.querySelector('[data-exam-scope]');
+    if(label)label.textContent=examScopeSummary(scope);
+  }else if(changed!=='count')renderAssessmentBankHierarchy(scope,pool);
 }
 function assessmentBankTopics(path,pool) {
   const groups=Map.groupBy(pool,q=>q.lessonId || q.skill);
@@ -14309,13 +14356,14 @@ function renderStarRoundIntro(id,semester,kind='short',scope=null) {
 function renderActivity(mode, id, semester = 1, kind = 'short', resume = false, scope = null) {
   const auditedMath = id === 'timss4math' && mode === 'simulation';
   showLearningPage(mode, `${mode==='daily'?'<p>'+qbDailyScheduleText()+'</p>':''}<div class="challenge"><div id="challengeBody"></div></div>
+    ${mode==='simulation'?'<div data-exam-follow-up hidden>':''}
     ${scope?`<p>${math4Safe(assessmentScopeLabel(scope))}</p>`:''}
     <div class="learning-grid">${learningBox('تابع التدريب', actionButton(mode, 'اختيار مسار آخر') +
       (scope?.skills?QabasDiagnostics.link(id,scope.skills,'setup','إعداد المهارات',scope):scope?`<a class="btn secondary" data-qabas-back href="#${assessmentBankEntry(assessmentScopeBankRoute(scope),mode)}">تعديل الاختيار</a>`
         : auditedMath ? actionButton(math4BankRoute(semester),'العودة إلى بنك الأسئلة')
         : id.startsWith('timss8') ? actionButton(assessmentScopeBankRoute({path:id}),'العودة إلى بنك الأسئلة')
         : semester === 2 ? actionButton('grade4-science-bank-s2','العودة إلى بنك الأسئلة') : '') +
-      actionButton(id,'مسار المادة') + actionButton('progress','رحلة تقدمي'))}</div>`,
+      actionButton(id,'مسار المادة') + actionButton('progress','رحلة تقدمي'))}</div>${mode==='simulation'?'</div>':''}`,
     `${activityTitle(mode,kind)} • ${subjectTitle(id)}${auditedMath || scope?.semester ? ' | '+math4Term(semester) : semester === 2 ? ' | الفصل الدراسي الثاني' : ''}`);
   const saved=mode==='simulation'||kind==='skills-games'?qbRestoreDraft(id,mode,semester,kind,scope):null;
   const draft=resume?saved:null;
@@ -14431,10 +14479,16 @@ function saveAttempt(st) {
   }
 }
 
+function examReviewMetadata(q) {
+  const page=q.textbookPage?'ص '+arNum(q.textbookPage):
+    q.textbookPageRange?'ص '+q.textbookPageRange.map(arNum).join('–'):'';
+  const fields=[q.contentDomain||q.domain,q.cognitive,q.level,q.lesson||q.skill,page].filter(Boolean);
+  return fields.length?'<p class="exam-review-metadata"><small>'+fields.map(math4Safe).join(' · ')+'</small></p>':'';
+}
 function reviewAnswers(st) {
   if (st.mode === 'simulation') {
     return `<ol class="guide-list">${resultReportRows(st).map(row => `<li>${QabasQuestionView.number(row.number)} <strong>${row.skill}.</strong> ${assessmentOriginBadge(row.question)} ${row.status?QabasPrint.status(row.status):''}
-      <p>${row.prompt}</p>
+      <p>${row.prompt}</p>${examReviewMetadata(row.question)}
       ${assessmentInstructionMarkup(row.question,'report')}${questionDataTable(row.question,true)}
       ${resultAnswerLines(row).map(([label,value,status,detail]) => `<p><strong>${label}:</strong>
         ${comparisonDiagnosticValue(detail,status) || assessmentChoiceDetail(detail) || qabasReportedChoice(row.question,row.selected,label) || math4Safe(value)}</p>`).join('')}
@@ -17633,6 +17687,16 @@ function resultPdfOptions(state,student) {
   return {type,...pdfPathParts(state.id),scope:pdfScope(state.scope||savedScope,state.semester),student,dated:true};
 }
 
+function examQuestionPanel(q) {
+  const text=`<div class="exam-question-copy"><p class="challenge-question">${assessmentInteractivePrompt(q)} ${assessmentOriginBadge(q)}</p>${assessmentInstructionMarkup(q)}</div>`;
+  const visual=questionDataTable(q,true);
+  const response=math4Interaction(q,'chooseChallenge','math4SetChallengeAnswer()');
+  const canSplit=visual&&q.options&&!assessmentCompound(q)&&!q.selection&&!q.answerRule;
+  const smallVisual=canSplit&&q.sourceGraph&&/data-media-role="(?:reference|decorative)"/.test(visual);
+  return `<div class="exam-question-layout${canSplit?' exam-question-with-visual':''}${smallVisual?' exam-question-compact-visual':''}">${text}
+    ${visual?'<div class="exam-question-visual">'+visual+'</div>':''}
+    <div class="exam-question-response">${response}</div></div>`;
+}
 function challengeQuestionPanel(q) {
   const text=`<p class="challenge-question">${assessmentInteractivePrompt(q)} ${assessmentOriginBadge(q)}</p>${assessmentInstructionMarkup(q)}`;
   const visual=questionDataTable(q,true);
@@ -17654,7 +17718,10 @@ function drawChallenge(moveFocus = false) {
     window.removeEventListener('beforeunload',warnUnfinishedSimulation);
   }
   const mode = modes[st.mode];
+  const followUp=document.querySelector('[data-exam-follow-up]');
+  if(followUp&&st.mode==='simulation')followUp.hidden=!st.finished;
   if (st.finished) {
+    if(st.mode==='simulation')QabasActivityFocus.exit();
     const written=st.questions.some(assessmentRequiresReview);
     const unverified=st.evaluations?.filter(row=>row?.status==='unverified').length || 0;
     const report=st.mode==='simulation'?buildResultReport(st):null;
@@ -17680,7 +17747,7 @@ function drawChallenge(moveFocus = false) {
     const q = st.recovering ? primary.equivalent : primary;
     const submit = st.mode === 'simulation';
     const confirmsAnswer=submit || st.mode==='games' || Boolean(assessmentCompound(q) || q.answerRule || !q.options);
-    const title = `<h3 tabindex="-1">${activityTitle(st.mode,st.kind)}</h3>`;
+    const title = `<h3 tabindex="-1">${activityTitle(st.mode,st.kind)}${submit?'<small class="exam-subject">'+math4Safe(subjectTitle(st.id))+'</small>':''}</h3>`;
     const starRoundHeader = st.mode === 'games';
     el.innerHTML = `<div class="challenge-top${starRoundHeader ? ' qabas-game-header' : ''}">
       ${starRoundHeader ? `<div class="brand">
@@ -17696,9 +17763,7 @@ function drawChallenge(moveFocus = false) {
         ${st.mode === 'games' ? ` | نجوم الجولة: ${arNum(st.stars)}` : ''}</p>
       ${st.limit ? '<p id="qbTime" role="timer"></p>' : ''}
       <div class="progress-track" aria-hidden="true"><i style="width:${st.i/st.questions.length*100}%"></i></div>
-      <p><small>${[q.domain,q.cognitive,q.level,q.lesson].filter(Boolean).join(' | ')}</small></p>
-      ${challengeQuestionPanel(q)}
-      ${math4Interaction(q,'chooseChallenge','math4SetChallengeAnswer()')}
+      ${submit?examQuestionPanel(q):`<p><small>${[q.domain,q.cognitive,q.level,q.lesson].filter(Boolean).join(' | ')}</small></p>${challengeQuestionPanel(q)}${math4Interaction(q,'chooseChallenge','math4SetChallengeAnswer()')}`}
       ${st.id==='timss8math' && submit && !['diagnostic','skills'].includes(st.kind)?math8Calculator():''}
       ${st.kind==='skills'?'<button type="button" class="btn secondary" onclick="pauseSkillDiagnostic()">'+QabasIcons.action('save')+' احفظ الجلسة وأكمل لاحقًا</button>':''}
       ${st.mode==='games' && (st.id==='timss8math' || st.kind==='skills-games')?`<button class="btn secondary" type="button" data-game-hint data-step="${st.hints?.[st.i]||0}"
@@ -17710,10 +17775,12 @@ function drawChallenge(moveFocus = false) {
           : `<button type="button" id="nextChallenge" disabled onclick="advanceChallenge()">${st.i + 1 === st.questions.length ? 'عرض النتيجة' : 'السؤال التالي'}</button>`}
         ${submit ? `<button type="button" onclick="requestSkipQuestion(this)">${QabasIcons.action('skip')}تخطَّ السؤال</button>
           <button type="button" class="exam-finish-trigger" data-action-kind="submit" data-action-priority="secondary" onclick="requestFinishExam(this)">تسليم الاختبار</button>` : ''}
-        <button type="button" data-action-kind="restart" data-action-intent="danger" onclick="${submit?'requestExamDiscard(this,true)':'requestActivityRestart(this)'}">ابدأ من جديد</button>
+        ${submit&&st.i>0?'<button type="button" class="btn secondary challenge-previous" onclick="previousChallengeQuestion()">السؤال السابق</button>':''}
+        ${submit?'':'<button type="button" data-action-kind="restart" data-action-intent="danger" onclick="requestActivityRestart(this)">ابدأ من جديد</button>'}
       </div>
-      ${submit && st.i>0 ? '<button type="button" class="btn secondary challenge-previous" onclick="previousChallengeQuestion()">السؤال السابق</button>' : ''}
-      ${submit?`<div class="exam-cancel-row"><button type="button" class="exam-cancel-trigger" onclick="requestExamDiscard(this)">${QabasIcons.action('cancel')}إلغاء الاختبار</button></div>`:''}`;
+      ${submit?`<details class="exam-options"><summary>${QabasIcons.action('settings')} خيارات الاختبار</summary>
+        <div class="exam-options-actions"><button type="button" class="btn secondary" data-action-kind="restart" data-action-intent="danger" onclick="requestExamDiscard(this,true)">ابدأ من جديد</button>
+        <button type="button" class="btn secondary exam-cancel-trigger" onclick="requestExamDiscard(this)">${QabasIcons.action('cancel')} إلغاء الاختبار</button></div></details>`:''}`;
     if (submit) qbFillInput(el,q,st.answers[st.i], 'nextChallenge');
   }
   qbTick();

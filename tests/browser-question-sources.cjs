@@ -38,7 +38,7 @@ async function main(){
         await field.waitFor({state:'attached',timeout:8000}).catch(error=>{ throw Error(pathId+': '+page.url()+' '+errors.join(' ')+' '+error.message); });
         const options=page.locator('.assessment-customization');
         assert.equal(await options.getAttribute('open'),null);
-        await options.locator('summary').click();
+        await options.locator(':scope > summary').click();
         assert.deepEqual(await field.locator('option').allTextContents(),['جميع الأسئلة','الأسئلة الأصلية','الأسئلة التدريبية']);
         for (const category of ['original','practice','']) {
           await field.selectOption(category);
