@@ -31,10 +31,15 @@ test('installed apps store each file once and serve registered aliases offline',
   assert(stored.has(new URL('qabas-navigation.js',scope).href));
   assert(!stored.has(new URL('qabas-navigation.js?v=quality-v5',scope).href));
   assert(!stored.has(new URL('index.html',scope).href));
+  const graphDirectory=path.join(__dirname,'..','assets','assessment-questions');
+  const graphs=fs.readdirSync(graphDirectory).filter(file=>/-graph(?:-display)?\.webp$/.test(file));
+  assert(graphs.length>0,'Assessment graph inventory must be present');
+  for(const graph of graphs)assert(stored.has(new URL('assets/assessment-questions/'+graph,scope).href),graph);
   network=false;
   for(const entry of ['index.html','qabas-navigation.js?v=quality-v5','qabas-class-report-ui.js?v=quality-v5',
     'games/bahrain-knowledge-drive.html','games/number-treasures.html','games/play-runtime.js','games/play-runtime.css?v=touch-guide',
-    'qabas-science-games.js?v=play-repair','games/science.css?v=play-repair']){
+    'qabas-science-games.js?v=play-repair','games/science.css?v=play-repair',
+    'assets/assessment-questions/timss8math-source-g8-digital-137-17-graph.webp']){
     const response=await new Promise((resolve,reject)=>handlers.fetch({
       request:new Request(new URL(entry,scope)),
       respondWith(promise){promise.then(resolve,reject);}
