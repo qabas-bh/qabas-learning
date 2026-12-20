@@ -27,6 +27,7 @@
   font: 400 clamp(.6875rem, 3.5vw, .875rem)/1.4 "IBM Plex Sans Arabic", Tahoma, sans-serif;
 }
 .qabas-site-footer .qabas-credit { display: inline-block; white-space: nowrap; }
+.qabas-document-print-credit { display: none; }
 .qabas-site-footer .qabas-credit-divider {
   inline-size: auto;
   block-size: auto;
@@ -77,6 +78,8 @@ body[data-qabas-welcome]:has(#welcomeView:not([hidden]) .entry-credits) > .qabas
 }
 @media print {
   .qabas-site-footer { background: white; color: #526671; break-inside: avoid; }
+  .qabas-site-footer[data-qabas-document-footer] > .qabas-credit { display: none; }
+  .qabas-document-print-credit { display: inline; }
   .qprint-credit-fallback {
     border-block-start: .45pt solid #c99c48;
     padding-block-start: 1.4mm;

@@ -36,6 +36,25 @@ test('uses the concise approved preparation text in the site footer',()=>{
   assert.equal(inline.textContent,'');
 });
 
+test('field kits use the shared screen footer and preserve the institutional print credit',()=>{
+  const fragments={};
+  let init;
+  const element={hasAttribute:name=>name==='data-qabas-document-footer',
+    insertAdjacentHTML(position,html){fragments[position]=html;}};
+  const document={createElement:()=>({}),head:{append(){}},body:{classList:{add(){}}},
+    addEventListener(name,callback){if(name==='DOMContentLoaded')init=callback;},
+    querySelector:()=>element,querySelectorAll:()=>[]};
+  vm.runInNewContext(source,{document});init();
+  assert.equal(fragments.afterbegin.replace(/<[^>]*>/g,''),'إعداد معلم مادة الرياضيات: أ. خليل إبراهيم إسماعيل');
+  assert.equal(fragments.beforeend.replace(/<[^>]*>/g,''),footer().credit);
+  for(const file of ['qabas-v7-field-kit.html','qabas-v9-field-kit.html']){
+    const html=fs.readFileSync(path.join(__dirname,'../docs',file),'utf8');
+    assert.match(html,/href="\.\.\/qabas-footer\.css\?/);
+    assert.match(html,/src="\.\.\/qabas-footer\.js\?/);
+    assert.match(html,/<footer class="qabas-site-footer" data-qabas-document-footer><\/footer>/);
+  }
+});
+
 test('positions the institutional credit and the folio independently on an A4 export',()=>{
   const rules=footer();
   const calls=[];
