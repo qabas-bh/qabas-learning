@@ -139,7 +139,7 @@
       '<details><summary>'+escape(unit)+'</summary><div class="qcp-table">'+table(columns,rows)+'</div></details>').join('')||
         '<p>لا تتوفر أسئلة موثّقة لهذا النطاق.</p>';
   }
-  function support(view,path,practice,{print=false,roster}={}){
+  function support(view,path,practice,{print=false,roster,detailed=false}={}){
     const students=view.students?[...view.students]:[[null,view]];
     const results=model.summaries(view,'skill',path,mastery).map(skill=>{
       const items=students.flatMap(([id,student])=>{
@@ -152,18 +152,27 @@
         enrichment:items.filter(item=>item.kind==='extend').map(item=>item.id),
         qualified:items.filter(item=>item.kind!=='explore').length};
     });
-    const review=results.filter(row=>row.repeated.length).sort((a,b)=>b.repeated.length-a.repeated.length).slice(0,4);
-    const enrich=results.filter(row=>row.enrichment.length).sort((a,b)=>b.enrichment.length-a.enrichment.length).slice(0,3);
+    const review=results.filter(row=>row.repeated.length).sort((a,b)=>b.repeated.length-a.repeated.length).slice(0,print&&!detailed?1:4);
+    const enrich=results.filter(row=>row.enrichment.length).sort((a,b)=>b.enrichment.length-a.enrichment.length).slice(0,print&&!detailed?(review.length?0:1):3);
     const make=(row,ids,review=false)=>{
       const link=!print&&practice?.(path,row.lesson||row.key);
       const names=!print&&roster?ids.map(id=>roster.get(id)?.name).filter(Boolean):[];
       const scope=!review?'فرصة إثراء':ids.length===1?'متابعة فردية':ids.length===students.length?'متابعة جماعية':'متابعة مجموعة';
       const group=view.students?' · '+scope+' · '+n(ids.length)+' من '+n(students.length)+' من الطلبة':'';
-      return '<li>'+escape(row.label)+group+(link?' · <a href="'+escape(link)+'">افتح التدريب المرتبط</a>':'')+
+      const evidence=students.filter(([id])=>ids.includes(id)).flatMap(([,student])=>student.observed.filter(item=>item.path===path&&item.skill===row.key));
+      const pattern=review&&[...new Set(evidence.map(item=>item.error).filter(Boolean))].find(error=>mastery.mistakePattern(evidence,error));
+      const lesson=review&&row.lesson&&globalThis.QabasLearnMaster?.lesson(path,row.lesson);
+      const explanation=lesson&&!print?'#'+QabasLearnMaster.route(path,row.lesson,'learn'):'';
+      const overview=escape(row.label)+group+
         ' · '+n(row.questions)+' من الأدلة المستقلة'+
         (review?' · رُصدت إجابات مستقلة تحتاج إلى مراجعة هذه المهارة.':'')+
-        (row.date?' · آخر قياس '+date(row.date):'')+
-        (names.length?'<details><summary>أسماء الطلبة</summary><ul>'+names.map(name=>'<li>'+escape(name)+'</li>').join('')+'</ul></details>':'')+'</li>';
+        (row.date?' · آخر قياس '+date(row.date):'');
+      const action=(review?'<p><strong>الصعوبة المحتملة</strong> '+(pattern?escape(pattern):'لم يتضح نمط محدد للخطأ من الإجابات المتاحة.')+'</p>':'')+
+        '<p><strong>التدخل المقترح</strong> '+(review?'راجع مثالًا مشروحًا في المهارة ثم استخدم أسئلة مستقلة مكافئة لإعادة القياس.':'اطلب تطبيق المهارة في سياق جديد.')+'</p>'+
+        (explanation?'<a class="btn secondary" href="'+escape(explanation)+'">افتح الشرح المرتبط</a> ':'')+
+        (link?'<a class="btn secondary" href="'+escape(link)+'">افتح التدريب المرتبط</a>':'')+
+        (names.length?'<details><summary>أسماء الطلبة</summary><ul>'+names.map(name=>'<li>'+escape(name)+'</li>').join('')+'</ul></details>':'');
+      return '<li>'+overview+(print?action:'<details><summary>التدخل التعليمي المقترح</summary>'+action+'</details>')+'</li>';
     };
     const missing=model.summaries(view,'cognition',path,mastery).filter(row=>row.current===null).map(row=>row.label);
     const insufficient=results.filter(row=>!row.qualified).slice(0,6).map(row=>escape(row.label));

@@ -394,6 +394,14 @@ async function main(){
       assert.match(await page.locator('[data-cr-content] .qcr-counts').first().innerText(),/٢٥/u);
       assert.match(await page.locator('[data-cr-content] .qcp-scope').first().innerText(),/٤ من الطلبة/u);
       if(output)await page.screenshot({path:path.join(output,pathName+'-class-overview.png'),fullPage:true});
+      const suggestion=page.getByText('التدخل التعليمي المقترح',{exact:true}).first();
+      if(await suggestion.count()){
+        await suggestion.click();
+        const proposed=suggestion.locator('..');
+        assert.match(await proposed.innerText(),/التدخل المقترح/);
+        assert.ok(await proposed.locator('a[href^="#qb-"]').count()>0);
+        if(output)await proposed.screenshot({path:path.join(output,pathName+'-support.png')});
+      }
       await interventionsCard.click();
       assert.equal(await intervention.getByRole('heading').textContent(),'متابعة التدخلات التعليمية');
       assert.match(await intervention.innerText(),/١٠٠ نقطة مئوية.*١ من الطلبة/u);

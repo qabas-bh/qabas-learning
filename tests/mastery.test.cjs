@@ -3,6 +3,18 @@ const assert=require('node:assert/strict');
 require('../qabas-mastery.js');
 const mastery=globalThis.QabasMastery;
 const responses=(...values)=>values.map((correct,i)=>({item:String(i+1),correct,date:i}));
+test('profile priorities require distinct independent evidence and preserve the existing recommendation rules',()=>{
+  const supported=responses(...Array(mastery.minimum).fill(true));
+  const repeated=responses(false,false);
+  const wrongButAssisted=repeated.map(row=>({...row,hint:true}));
+  const rows=[{key:'strong',evidence:supported},{key:'weak',evidence:repeated},
+    {key:'assisted',evidence:wrongButAssisted},{key:'skipped',evidence:[{item:'z',correct:false,empty:true}]},
+    {key:'duplicate',evidence:repeated.map(row=>({...row,aliases:['family:same']}))}];
+  const result=mastery.priorities(rows);
+  assert.equal(result.strength.key,'strong');assert.equal(result.support.key,'weak');
+  const insufficient=mastery.priorities(rows.slice(2));
+  assert.equal(insufficient.strength,undefined);assert.equal(insufficient.support,undefined);
+});
 test('reports a possible misconception only across independent current evidence',()=>{
   const error='الخلط بين القيمتين';
   const [first,second]=responses(false,false).map(row=>({...row,error}));

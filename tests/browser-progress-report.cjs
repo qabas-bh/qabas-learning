@@ -92,9 +92,9 @@ async function main(){
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
       if(out)await journey.screenshot({path:path.join(out,'journey-'+width+'.png'),animations:'disabled'});
 
-      if(labs) assert.ok(await journey.locator('.qperf-next').evaluate(node=>{
-        const title=node.querySelector('h3').getBoundingClientRect(),button=node.querySelector('.btn').getBoundingClientRect();
-        return button.left<title.left&&button.top<node.getBoundingClientRect().bottom;
+      if(labs) assert.ok(await journey.locator('.qperf-next:visible').evaluate(node=>{
+        const title=node.querySelector('h3').getBoundingClientRect(),button=node.querySelector('.btn').getBoundingClientRect(),card=node.getBoundingClientRect();
+        return button.height>=44&&button.top>=title.bottom-1&&button.left>=card.left&&button.right<=card.right&&button.bottom<=card.bottom;
       }));
       await tab('تقاريري');
       const cards=journey.locator('.qprogress-lab-card');

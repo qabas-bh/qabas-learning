@@ -15,6 +15,8 @@
 .family-cards .family-path[aria-current=page] { border-color:var(--interior-line); }
 .family-empty { text-align:center; padding-block:1.5rem; }
 .family-empty .family-actions { justify-content:center; }
+.family-home-action { border-block-start:1px solid var(--interior-line); padding-block-start:.5rem; margin-block-start:.5rem; }
+.family-home-action p { margin-block:.3rem .55rem; }
 .family-guide summary, .family-log-row summary, .family-progress details summary { cursor:pointer; }
 .family-summary, .family-log { grid-column:1/-1; }
 .family-metrics { grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); }

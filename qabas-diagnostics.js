@@ -369,9 +369,9 @@
   function nextActivity(path,rows,parent=false,forReport=false,skill='') {
     return nextCard(nextActivities(path,rows,{parent,forReport,skill}),parent,forReport);
   }
-  function nextCard(tasks,parent=false,forReport=false) {
+  function nextCard(tasks,parent=false,forReport=false,withArt=true) {
     const [task,alternative]=tasks;
-    if(!parent&&!forReport&&QabasRoles.role==='student')return compactNextCard(task,alternative);
+    if(!parent&&!forReport&&QabasRoles.role==='student')return compactNextCard(task,alternative,withArt);
     const purpose={due:'review',review:'review',examples:'explain',explore:'diagnostic',extend:'extend'}[task?.kind];
     const art=forReport||parent?'':globalThis.QabasVisualV2?.pose(purpose)||'';
     return '<section class="'+(forReport?'qreport-keep':'learning-box')+' qperf-next" data-next-activity="'+(task?.kind||'none')+'">'+
@@ -387,9 +387,9 @@
         actionButton(alternative.route,alternative.button,alternative.icon)+'</details>':'')):
       '<p>أدلة غير كافية. لا يتوفر نشاط مناسب لهذا الاختيار حاليًا.</p>')+'</section>';
   }
-  function compactNextCard(task,alternative) {
+  function compactNextCard(task,alternative,withArt=true) {
     const purpose={resume:'think','lesson-resume':'explain',due:'review',review:'review',examples:'explain',explore:'diagnostic',extend:'extend'}[task?.kind];
-    const art=globalThis.QabasVisualV2?.pose(purpose)||'';
+    const art=withArt?globalThis.QabasVisualV2?.pose(purpose)||'':'';
     const reason=entry=>entry.kind==='explore'&&!entry.observed?'لنكتشف ما تعرفه في ٥ دقائق.':entry.reason;
     return '<section class="learning-box qperf-next qperf-next-compact" data-next-activity="'+(task?.kind||'none')+'">'+art+
       '<div class="qperf-next-copy"><h3>خطوتي القادمة</h3>'+
@@ -400,24 +400,25 @@
       actionButton(alternative.route,alternative.button,alternative.icon,'secondary')+'</details>':''):
       '<p>اختر درسًا أو مهارة لتجد النشاط المناسب.</p>')+'</div></section>';
   }
-  function homeNext() {
+  function homeNext(grade='',single=false,withArt=true) {
     const attempts=readAttempts()||[];
     const lastSubject=qbRead('last-subject','');
     const lesson=qbResumeLesson();
-    const ordered=[...new Set([lastSubject,...attempts.map(row=>row.id),...subjects])].filter(path=>subjects.includes(path));
+    const allowed=subjects.filter(path=>!grade||path.startsWith('timss'+grade));
+    const ordered=[...new Set([lastSubject,...attempts.map(row=>row.id),...allowed])].filter(path=>allowed.includes(path));
     const relevant=ordered.filter(path=>path===lastSubject||attempts.some(row=>row.id===path)||
       lesson?.path===path||qbStoredEvidence(path).length||qbResumeActivity(path,true)||
       qbReviewRows(path,false).some(row=>!row.resolved&&row.due<=Date.now()));
     if(relevant.length){
       const tasks=relevant.flatMap(path=>nextActivities(path,qbMapData(path))).sort((a,b)=>priority(a)-priority(b));
       const distinct=[...new Map(tasks.map(task=>[task.route,task])).values()];
-      if(distinct.length)return nextCard(distinct);
+      if(distinct.length)return nextCard(single?distinct.slice(0,1):distinct,false,false,withArt);
     }
     return '<section class="learning-box qperf-next qperf-next-compact" data-next-activity="explore">'+
-      (globalThis.QabasVisualV2?.pose('diagnostic')||'')+'<div class="qperf-next-copy"><h3>خطوتي القادمة</h3>'+
+      (withArt?globalThis.QabasVisualV2?.pose('diagnostic')||'':'')+'<div class="qperf-next-copy"><h3>خطوتي القادمة</h3>'+
       '<p>لنكتشف ما تعرفه في ٥ دقائق.</p><form class="qperf-next-choose" onsubmit="event.preventDefault();goPage(QabasDiagnostics.route(this.elements.subject.value,[],\'setup\'))">'+
       '<label>الصف والمادة<select required name="subject"><option value="">اختر الصف والمادة</option>'+
-      subjects.map(id=>'<option value="'+id+'">'+esc(subjectTitle(id))+'</option>').join('')+'</select></label>'+
+      allowed.map(id=>'<option value="'+id+'">'+esc(subjectTitle(id))+'</option>').join('')+'</select></label>'+
       '<button class="btn primary" data-action-priority="primary" type="submit">'+QabasIcons.html('diagnostic')+' ابدأ التشخيص</button></form></div></section>';
   }
   function facts(row) {

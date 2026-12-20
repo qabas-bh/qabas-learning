@@ -1,0 +1,248 @@
+Qabas 3.0 phase 5 — local Chromium verification; published main retained at 643cd6f.
+Node tests: 149 passed, 0 failed, 0 skipped.
+Prior phase regressions checked again:
+
+--- browser-v3-phase1.log (exit 0) ---
+quiz, tailored hints, resume and concentration evidence verified at 390 light
+quiz, tailored hints, resume and concentration evidence verified at 820 dark
+quiz, tailored hints, resume and concentration evidence verified at 1366 light
+
+--- browser-v3-phase2.log (exit 0) ---
+setup remembered and started 4 math
+setup remembered and started 4 science
+setup remembered and started 8 math
+setup remembered and started 8 science
+profile-specific preferences and privacy reset passed
+320 568 light {"bottom":579.40625,"viewport":568,"overflow":0,"scroll":1024}
+320 568 dark {"bottom":579.40625,"viewport":568,"overflow":0,"scroll":1024}
+360 740 light {"bottom":576.90625,"viewport":740,"overflow":0,"scroll":1021}
+360 740 dark {"bottom":576.90625,"viewport":740,"overflow":0,"scroll":1021}
+390 844 light {"bottom":594.8125,"viewport":844,"overflow":0,"scroll":1039}
+390 844 dark {"bottom":594.8125,"viewport":844,"overflow":0,"scroll":1039}
+412 915 light {"bottom":607.9375,"viewport":915,"overflow":0,"scroll":1052}
+412 915 dark {"bottom":607.9375,"viewport":915,"overflow":0,"scroll":1052}
+768 1024 light {"bottom":670.546875,"viewport":1024,"overflow":0,"scroll":1024}
+768 1024 dark {"bottom":670.546875,"viewport":1024,"overflow":0,"scroll":1024}
+1024 768 light {"bottom":366.234375,"viewport":768,"overflow":0,"scroll":768}
+1024 768 dark {"bottom":366.234375,"viewport":768,"overflow":0,"scroll":768}
+1363 936 light {"bottom":365.046875,"viewport":936,"overflow":0,"scroll":936}
+1363 936 dark {"bottom":365.046875,"viewport":936,"overflow":0,"scroll":936}
+1440 900 light {"bottom":365.96875,"viewport":900,"overflow":0,"scroll":900}
+1440 900 dark {"bottom":365.96875,"viewport":900,"overflow":0,"scroll":900}
+
+--- browser-v3-phase3.log (exit 0) ---
+teacher phone all 19 destinations
+layout teacher 390 844 light 12
+parent phone all 11 destinations
+layout parent 390 844 light 6
+layout student 390 844 dark 9
+layout teacher 390 844 dark 12
+layout parent 390 844 dark 6
+layout student 768 1024 light 9
+layout teacher 768 1024 light 12
+layout parent 768 1024 light 6
+layout student 768 1024 dark 9
+layout teacher 768 1024 dark 12
+layout parent 768 1024 dark 6
+layout student 1363 936 light 9
+layout teacher 1363 936 light 12
+layout parent 1363 936 light 6
+student desktop all 15 destinations
+layout student 1363 936 dark 9
+teacher desktop all 19 destinations
+layout teacher 1363 936 dark 12
+parent desktop all 11 destinations
+layout parent 1363 936 dark 6
+learner priority, completion, actual resume, review, support and role isolation 390
+learner priority, completion, actual resume, review, support and role isolation 1363
+Service Worker, offline More services, and offline lesson position retained
+
+--- browser-v3-phase4.log (exit 0) ---
+CATALOG: 28 items; curriculum, source, exact full/partial/empty grading, diagnostics, report and game exclusion
+BANK 390 light: 28 real item controls, confirmation and grading passed
+BANK 320 dark: 7 real item controls, confirmation and grading passed
+BANK 768 dark: 7 real item controls, confirmation and grading passed
+BANK 1363 light: 7 real item controls, confirmation and grading passed
+SIMULATION: filtered selection, no hints, draft resume, previous, submission, partial scores, review, parent report and imported teacher evidence passed
+LEARNING: first wrong hint, saved response, resume, independent grading and skill diagnostic selection passed
+PAPER: six digital families, static response areas and answer keys generated and printed
+OFFLINE: new cached scripts and reused lab model answer successfully without connection
+
+--- browser-learning-integration.log (exit 0) ---
+Guided practice completion survives reload and plan edits without adding assessment evidence
+Earlier review remains complete after a new mistake starts a new review cycle
+390 light · plan, map, estimation, prism, focus, exam and lab errors, skips and 3-step review passed
+768 dark · plan, map, estimation, prism, focus, exam and lab errors, skips and 3-step review passed
+1366 light · plan, map, estimation, prism, focus, exam and lab errors, skips and 3-step review passed
+
+--- browser-mastery-map.log (exit 0) ---
+student 390x844 light nine destinations, course selection, history and guides passed
+parent 768x960 dark nine destinations, course selection, history and guides passed
+teacher 1366x900 light nine destinations, course selection, history and guides passed
+offline app can open independent practice from the map
+
+--- browser-family-units.log (exit 0) ---
+360 light three domains, four pathways, both terms, unit artwork and keyboard navigation passed
+768 dark three domains, four pathways, both terms, unit artwork and keyboard navigation passed
+1366 light three domains, four pathways, both terms, unit artwork and keyboard navigation passed
+
+--- browser-class-reports.log (exit 0) ---
+Class reports: actual PDF, mixed batch, duplicate, undo, review, reassign, delete, reload, backup, restore, screens and large batch passed.
+
+--- browser-question-sources.log (exit 0) ---
+390 dark: all four banks, filters, practice badges, exams and paper keys
+768 light: all four banks, filters, practice badges, exams and paper keys
+1366 light: all four banks, filters, practice badges, exams and paper keys
+updated source classification and bank hierarchy loaded offline
+
+--- browser-lesson-concepts.log (exit 0) ---
+{"total":222,"totals":[74,74,74],"rejectedCrossLessonAndRetried":true}
+
+--- browser-family-report-final.log (exit 0) ---
+Family dashboard: local roles, cancelled test, both games, repeated practice, lab, filters, PDF/print, backup, repeat import, isolation, responsive and offline passed.
+
+--- browser-progress-report-retry.log (exit 0) ---
+390 dark · 0 labs · journey, PDF, native print and transfer link passed
+768 light · 1 labs · journey, PDF, native print and transfer link passed
+1366 dark · 34 labs · journey, PDF, native print and transfer link passed
+
+--- browser-local-profile-final.log (exit 0) ---
+Pass 320 720 light
+Pass 390 844 dark
+Pass 820 1180 light
+Pass 1366 900 dark
+
+--- browser-game-controls-final.log (exit 0) ---
+bahrain-knowledge-drive.html: HUD, controls, pause, scoring, three returns, rescue, and responsive layout passed.
+number-treasures.html: HUD, controls, pause, scoring, three returns, rescue, and responsive layout passed.
+Standalone movement, touch release, centered game directories, adventure and lab links, and all four star-round routes passed.
+
+--- browser-science-games-retry.log (exit 0) ---
+96 science questions match the approved banks; all eight launch paths, grade/term isolation, hints, persistence, independent scoring, shuffle, transfer, roles, PDFs and offline passed.
+
+--- browser-intervention-v7-final2.log (exit 0) ---
+390 light · plan, scoped comparison, follow-up, backup and reload verified
+820 dark · plan, scoped comparison, follow-up, backup and reload verified
+1366 light · plan, scoped comparison, follow-up, backup and reload verified
+
+--- browser-class-reports-print-final.log (exit 0) ---
+timss4math: authentic parallel forms, 19 imported attempts, four paired learners, +25 group points.
+timss8math: authentic parallel forms, 19 imported attempts, four paired learners, +25 group points.
+timss4science: authentic parallel forms, 19 imported attempts, four paired learners, +25 group points.
+timss8science: authentic parallel forms, 19 imported attempts, four paired learners, +25 group points.
+
+--- browser-subject-navigation-final.log (exit 0) ---
+36 subject views, 18 grade pickers and 72 feature openings passed across all roles.
+
+--- browser-learning-workspaces-final.log (exit 0) ---
+student timss4math 390x844 lesson, planner, history and layout passed
+parent timss4science 768x960 lesson, planner, history and layout passed
+teacher timss8math 1366x900 lesson, planner, history and layout passed
+student timss8science 844x390 lesson, planner, history and layout passed
+
+--- browser-v3-lab-catalog-final.log (exit 0) ---
+Checked 25/222
+Checked 50/222
+Checked 75/222
+Checked 100/222
+Checked 125/222
+Checked 150/222
+Checked 175/222
+Checked 200/222
+{
+  "passed": 222,
+  "failed": 0,
+  "failures": []
+}
+
+--- browser-visual-focus-final.log (exit 0) ---
+Native scene label audit: 0 ink overlaps
+Correct/wrong answers, disabled success, retry and semantic navigation colors verified in light mode
+Fits landscape 1363x936; exact teaching targets, no mascot overlap, stable steps and separate quiz passed
+Correct/wrong answers, disabled success, retry and semantic navigation colors verified in light mode
+Fits landscape 1277x629; exact teaching targets, no mascot overlap, stable steps and separate quiz passed
+Correct/wrong answers, disabled success, retry and semantic navigation colors verified in light mode
+Fits landscape 1024x600; exact teaching targets, no mascot overlap, stable steps and separate quiz passed
+Portrait preserves the scroll position when changing steps
+Correct/wrong answers, disabled success, retry and semantic navigation colors verified in dark mode
+
+--- browser-labs-controls-final.log (exit 0) ---
+phone 1 / 1 · 1 settings
+
+--- browser-phase5-desktop-final.log (exit 0) ---
+PASS 1024 768 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1024 768 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1363 936 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1363 936 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1440 900 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1440 900 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS teacher rubric, digital part points, local misconception mapping and repeated-error qualification
+
+--- upgrade-release-candidate.log (exit 0) ---
+warning: in the working copy of 'QABAS_V3_PROGRESS.md', LF will be replaced by CRLF the next time Git touches it
+WORKER ACTIVE [
+  'qabas:http://127.0.0.1:64397/qabas-learning/:qabas-v3-phase4-digital-assessment'
+]
+registration.update called
+STATE {"installing":"installing","active":"activated","notice":false,"caches":["qabas:http://127.0.0.1:64397/qabas-learning/:qabas-v3-phase4-digital-assessment","qabas:http://127.0.0.1:64397/qabas-learning/:qabas-v3-phase5-smart-reports"]}
+STATE {"installing":"installing","active":"activated","notice":false,"caches":["qabas:http://127.0.0.1:64397/qabas-learning/:qabas-v3-phase4-digital-assessment","qabas:http://127.0.0.1:64397/qabas-learning/:qabas-v3-phase5-smart-reports"]}
+STATE {"waiting":"installed","active":"activated","notice":true,"caches":["qabas:http://127.0.0.1:64397/qabas-learning/:qabas-v3-phase4-digital-assessment","qabas:http://127.0.0.1:64397/qabas-learning/:qabas-v3-phase5-smart-reports"]}
+PASS EXACT PHASE 4 TO 5 UPGRADE saved data, new worker and offline resume
+
+Recovered exceptions during QA:
+Family test still assumed a pre-phase-1 arbitrary lab adjustment and pre-phase-3 card count. It now verifies the approved pair and six visible cards, retaining transfer checks.
+Progress and science-game tests targeted hidden content from a prior interface. They now navigate the current tabs and validate visible controls.
+Game driver initial run lacked its executable override; two game engines and science games passed with the configured local Chromium.
+Teacher plan click did not reach the save control when the viewport moved. Added scoped scroll margin, tested center-point hit target and actual click, and verified save/reload/follow-up at 390, 820 and 1366.
+After visual inspection of a printed support section split across pages, brief support is kept together; re-exported native print verified.
+No teaching/game/lab assets or records were changed in phase 5. All fixtures are synthetic.
+
+Final matrix (18 viewport/theme combinations and actual teacher rubric):
+PASS 320 720 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 320 720 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 360 800 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 360 800 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 390 844 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 390 844 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 412 915 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 412 915 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 768 1024 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 768 1024 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1024 768 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1024 768 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1363 936 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1363 936 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1440 900 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1440 900 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 844 390 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 844 390 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS teacher rubric, digital part points, local misconception mapping and repeated-error qualification
+
+Final selected-grade check, including scoped family grade change without mixing records (exit 0):
+PASS 320 720 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 320 720 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 360 800 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 360 800 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 390 844 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 390 844 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 412 915 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 412 915 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 768 1024 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 768 1024 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1024 768 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1024 768 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1363 936 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1363 936 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1440 900 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 1440 900 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS 844 390 light student, local family, empty scope, evidence, keyboard, skipped export
+PASS 844 390 dark student, local family, empty scope, evidence, keyboard, skipped export
+PASS teacher rubric, digital part points, local misconception mapping and repeated-error qualification
+ℹ tests 149
+ℹ suites 0
+ℹ pass 149
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4483.8107

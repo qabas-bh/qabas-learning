@@ -143,6 +143,11 @@ function badgeProgress(row) {
   return numerals.format(row.count) + ' من ' + numerals.format(row.target);
 }
 
+function nextBadge(model) {
+  return model.badges.filter(row=>!row.earned&&row.id!=='flag')
+    .sort((a,b)=>b.count/b.target-a.count/a.target)[0]||model.badges.find(row=>!row.earned);
+}
+
 function presentBadge(page, row, trigger, celebration = false) {
   const dialog = node('dialog', 'qdoc-dialog qprofile-dialog');
   const heading = node('h2', '', row.label);
@@ -220,21 +225,82 @@ function renderBadges(page, panel, model, parent) {
   const summary = node('section', 'learning-box');
   summary.append(node('h3', '', parent ? 'إنجازات ابني' : 'شاراتي'),
     node('p', '', numerals.format(model.counts.badges) + ' من ٩ شارات مكتسبة'));
+  const next=nextBadge(model);
+  if(next)summary.append(node('p','','الإنجاز التالي: '+next.label+' · '+badgeProgress(next)));
   if (parent) summary.append(node('p', '', 'شجّع ابنك على مواصلة التدريب ومراجعة أخطائه السابقة.'));
   panel.replaceChildren(summary, grid);
 }
 
-function renderOverview(page, panel, model, parent, celebration, openTab) {
+function renderOverview(page, panel, model, parent, celebration, openTab, data, grade, statsPanel, scope) {
   const stats = node('dl', 'qprofile-stats');
   const labels = {sessions: 'الجلسات المكتملة', exams: 'الاختبارات المكتملة', days: 'أيام التدريب',
     answers: 'الإجابات الموثّقة', corrections: 'الأخطاء المصحّحة الموثّقة', badges: 'الشارات المكتسبة'};
   for (const [key, label] of Object.entries(labels)) {
-    if (key === 'corrections' && !model.counts[key]) continue;
+    if (!model.counts[key] && (parent||key === 'corrections')) continue;
     const metric = node('div');
     const count = numerals.format(model.counts[key]);
     metric.append(node('dt', '', label), node('dd', '', key === 'badges' ? count + ' من ٩' : count));
     stats.append(metric);
   }
+  const activeScope=scope?.startsWith('timss'+grade)?scope:'';
+  const paths=QabasDiagnostics.subjects.filter(path=>activeScope?path===activeScope:path.startsWith('timss'+grade));
+  const skills=paths.flatMap(path=>{
+    const book=qbMasteryBook(path,data);
+    if(!book.size)return [];
+    return qbPathSkills(path).filter(row=>book.has(row.key)).map(row=>({...row,path,evidence:book.get(row.key)}));
+  });
+  const {strength,support}=QabasMastery.priorities(skills);
+  const scopedFamily=parent&&activeScope?QabasFamily.build(data,activeScope,progressViewAdapter):null;
+  const recorded=scopedFamily?Boolean(scopedFamily.activities.length||scopedFamily.gameSummary.length):
+    Boolean(skills.some(row=>row.evidence.some(entry=>!entry.empty&&!entry.invalid))||model.latest.length);
+  statsPanel.querySelector('.qprofile-stat-details')?.remove();
+  if(!scope&&recorded&&stats.children.length){
+    const details=node('details','learning-box qprofile-stat-details');
+    details.append(node('summary','','إحصاءات النشاط'),stats);
+    statsPanel.append(details);
+  }
+  const learning=node('section','learning-box qprofile-learning');
+  learning.append(node('h3','',parent?'المهارات التي تابعها ابني':'أدلة تعلّمي'));
+  for(const [label,row,fallback] of [
+    [parent?'مهارة لها أدلة داعمة':'ماذا أتقنت؟',strength,'تحتاج الإجابات المستقلة إلى مزيد من الأدلة.'],
+    [parent?'مهارة تحتاج إلى دعم':'ما الذي أحتاج إلى مراجعته؟',support,'لم تتضح مهارة محددة للمراجعة بعد.']]){
+    const line=node('div','qprofile-learning-row');
+    line.append(node('b','',label),node('p','',row?row.label+' · '+subjectTitle(row.path)+' · '+numerals.format(row.independent)+' إجابات مستقلة':fallback));
+    learning.append(line);
+  }
+  if(!parent){
+    const mapPaths=[...new Set([strength?.path,support?.path].filter(Boolean))];
+    if(mapPaths.length){
+      const links=node('nav','qb-toolbar');
+      for(const path of mapPaths){
+        const link=node('a','btn secondary',mapPaths.length===1?'خريطة أدائي':'خريطة أدائي · '+subjectTitle(path));
+        link.href='#qb-map-'+path;links.append(link);
+      }
+      learning.append(links);
+    }
+  }
+  if(parent&&!recorded){
+    if((!scope||activeScope)&&page.querySelector('.family-empty'))panel.replaceChildren();
+    else {
+      const message=node('p','learning-box','لم يُسجَّل نشاط لهذا الصف على هذا الجهاز بعد.');
+      const transfer=node('a','btn secondary','نقل تقدّم ابني');transfer.href='#progress-transfer';
+      panel.replaceChildren(message,transfer);
+    }
+    return;
+  }
+  const recommendation=node('div','qprofile-recommendation');
+  if(parent){
+    const chosen=support||strength;
+    if(chosen){
+      const task=QabasDiagnostics.nextActivities(chosen.path,[chosen],{parent:true,skill:chosen.key})[0];
+      if(task){
+        recommendation.append(node('h3','','نشاط منزلي مقترح'),node('p','',task.label+' — '+QabasDiagnostics.trainingInstruction(task.kind,true,true)),node('p','', 'نحو '+numerals.format(task.minutes)+' دقائق'));
+        const link=node('a','btn primary',task.button);link.href='#'+task.route;recommendation.append(link);
+      }
+    }
+  }else if(activeScope){
+    recommendation.innerHTML=QabasDiagnostics.nextCard(QabasDiagnostics.nextActivities(activeScope,qbMapData(activeScope)).slice(0,1),false,false,false);
+  }else recommendation.innerHTML=QabasDiagnostics.homeNext(grade,true,false);
   const summary = node('div', 'qprofile-overview-cards');
   const activities = node('section', 'learning-box');
   activities.append(node('h3', '', 'آخر الأنشطة'));
@@ -248,7 +314,7 @@ function renderOverview(page, panel, model, parent, celebration, openTab) {
       list.append(row);
     }
     activities.append(list);
-  } else activities.append(node('p', '', 'تظهر الأنشطة هنا بعد إكمالها.'));
+  }
   const awards = node('section', 'learning-box');
   awards.append(node('h3', '', 'الإنجازات'));
   const latest = model.badges.filter(row => row.earned).sort((a, b) => (b.date || 0) - (a.date || 0)).slice(0, 3);
@@ -263,9 +329,8 @@ function renderOverview(page, panel, model, parent, celebration, openTab) {
     }
     awards.append(strip);
   }
-  const next = model.badges.filter(row => !row.earned && row.id !== 'flag')
-    .sort((a, b) => b.count / b.target - a.count / a.target)[0] || model.badges.find(row => !row.earned);
-  if (next) awards.append(node('p', '', 'الإنجاز التالي: ' + next.label + ' · ' + badgeProgress(next)));
+  const next = nextBadge(model);
+  if (next && model.counts.badges) awards.append(node('p', '', 'الإنجاز التالي: ' + next.label + ' · ' + badgeProgress(next)));
   if (!parent && celebration) {
     const button = node('button', 'btn', 'احتفل بإنجازك');
     button.type = 'button';
@@ -280,8 +345,10 @@ function renderOverview(page, panel, model, parent, celebration, openTab) {
     });
     awards.append(button);
   }
-  summary.append(activities, awards);
-  panel.replaceChildren(stats, summary);
+  if(model.latest.length)summary.append(activities);
+  if(latest.length||celebration)summary.append(awards);
+  panel.replaceChildren(recommendation, learning);
+  if(summary.children.length)panel.append(summary);
   if (parent) {
     const toolbar = node('div', 'qb-toolbar');
     for (const [index, label] of [[1, 'تفاصيل الأداء'], [3, 'عرض التقارير']]) {
@@ -328,7 +395,7 @@ function mount() {
   const empty = parent ? existing.find(child => child.classList.contains('family-empty')) : null;
   const banner = node('section', 'qprofile-banner learning-box qb-no-print');
   const intro = node('div');
-  const introTitle = parent ? (identity.name || 'رحلة ابني التعليمية') : (identity.name || 'رحلتي التعليمية');
+  const introTitle = parent ? (identity.name || 'متابعة التعلّم') : (identity.name || 'رحلتي التعليمية');
   intro.append(node('h3', '', introTitle));
   if (identity.section) intro.append(node('p', '', identity.section));
   if (!parent) intro.append(node('p', '', 'كل خطوة تقرّبك من التميّز'));
@@ -368,6 +435,7 @@ function mount() {
       panels[i].hidden = !active;
     }
     gradeLabel.hidden = index === 1 || index === 3;
+    if(empty)empty.hidden=index===0&&Boolean(scoped)&&grade.value!==scoped;
     if (focus) list.children[index].focus();
     if (save) try {
       history.replaceState({...history.state, qabasLocalProfile: {hash, source, index}}, '');
@@ -388,7 +456,7 @@ function mount() {
   }
   if (!panels[3].children.length) panels[3].append(node('p', 'learning-box', 'تظهر التقارير بعد إكمال الأنشطة.'));
   if (!parent && !scoped) panels[1].prepend(routeLinks());
-  const gradeLabel = node('label', 'qprofile-grade qb-no-print', 'عرض إنجازات الصف');
+  const gradeLabel = node('label', 'qprofile-grade qb-no-print', 'عرض تقدّم الصف');
   const grade = node('select');
   for (const [value, label] of [['4', 'الرابع'], ['8', 'الثامن']]) {
     const option = node('option', '', label);
@@ -404,11 +472,12 @@ function mount() {
     updateAvatar(portrait, avatarId(grade.value, {source}));
     const model = QabasProfileAchievements.evaluate(data, grade.value);
     const celebration = !parent && !scoped ? nextCelebration(model, grade.value, identity) : null;
-    renderOverview(page, panels[0], model, parent, celebration, select);
+    renderOverview(page, panels[0], model, parent, celebration, select, data, grade.value, panels[1], /timss[48](?:math|science)/.exec(hash)?.[0]);
     renderBadges(page, panels[2], model, parent);
   }
   grade.addEventListener('change', () => {
     refresh();
+    if(empty)empty.hidden=!panels[0].hidden&&Boolean(scoped)&&grade.value!==scoped;
     document.dispatchEvent(new Event('qabas-profile-grade-changed'));
   });
   refresh();

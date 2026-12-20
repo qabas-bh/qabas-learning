@@ -31,6 +31,7 @@
 .qcp-table { overflow-x:auto; }
 .qcp-table .qprint-section:empty { display:none; }
 [data-cr-plan] :is(label,select,textarea,input) { min-inline-size:0; max-inline-size:100%; }
+[data-cr-plan] :is(select,textarea,input,button) { scroll-margin-block:1rem 5.5rem; }
 [data-cr-plan] select[multiple] { block-size:auto; }
 .qcp-student { display:grid; gap:.3rem; text-align:start; inline-size:100%; min-block-size:44px;
   color:inherit; font:inherit; background:transparent; border:0; cursor:pointer; }
