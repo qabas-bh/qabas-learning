@@ -1,4 +1,4 @@
-const version='qabas-v3-automatic-safe-update';
+const version='qabas-v3-automatic-safe-update-r1';
 // Question diagrams are needed by the assessment engine even on the first offline attempt.
 const assessmentQuestionGraphs=[
   'timss4math-source-ch1-19-graph.webp',
