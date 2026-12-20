@@ -364,8 +364,8 @@ async function inspectRole(browser,base,role,theme){
       await page.goBack();
       await guide.waitFor();
       const credit=page.locator('body > .qabas-site-footer .qabas-credit');
-      assert.equal(await credit.textContent(),'المعهد الديني الجعفري | إعداد: أ. خليل إبراهيم إسماعيل');
-      assert.equal(await credit.isVisible(),false);
+      assert.equal(await credit.textContent(),'إعداد معلم مادة الرياضيات: أ. خليل إبراهيم إسماعيل');
+      assert.equal(await credit.isVisible(),true);
       if(out&&(width===390||width===1280)&&theme==='light'){
         await page.screenshot({path:path.join(out,role+'-'+width+'-full.png'),fullPage:true});
       }

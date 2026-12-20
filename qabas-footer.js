@@ -7,6 +7,7 @@
   const markup=()=>'<span class="qabas-credit" dir="rtl"><strong>'+institution+'</strong> '+
     '<span class="qabas-credit-divider" aria-hidden="true">|</span> '+
     '<span>'+label+' <strong>'+author+'</strong></span></span>';
+  const siteMarkup=()=>'<span class="qabas-credit" dir="rtl">إعداد معلم مادة الرياضيات: <strong>'+author+'</strong></span>';
 
   function draw(context,{right,top,size=18,ink='#153D50',gold='#C99C48'}) {
     context.save();
@@ -57,11 +58,11 @@
   function connect() {
     const pageFooter=document.querySelector('body > .qabas-site-footer');
     if (pageFooter) {
-      pageFooter.insertAdjacentHTML('afterbegin',markup());
+      pageFooter.insertAdjacentHTML('afterbegin',siteMarkup());
       document.body.classList.add('qabas-footer-layout');
     }
     for (const element of document.querySelectorAll('[data-qabas-author]')) element.textContent=author;
-    for (const element of document.querySelectorAll('[data-qabas-preparation]')) element.textContent=label+' '+author;
+    for (const element of document.querySelectorAll('[data-qabas-preparation]')) element.textContent=pageFooter?'':label+' '+author;
   }
 
   const printCredit=document.createElement('style');

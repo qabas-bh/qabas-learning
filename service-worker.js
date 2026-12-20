@@ -1,4 +1,4 @@
-const version='qabas-v3-phase5-smart-reports';
+const version='qabas-v3-welcome-preparation-footer';
 // Question diagrams are needed by the assessment engine even on the first offline attempt.
 const assessmentQuestionGraphs=[
   'timss4math-source-ch1-19-graph.webp',

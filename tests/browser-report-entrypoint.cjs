@@ -15,7 +15,7 @@ const server=http.createServer((request,response)=>{
   fs.createReadStream(file).pipe(response);
 });
 const modeByRole={teacher:'light',parent:'dark',student:'light'};
-const sizes=[[390,844],[768,1024],[1366,900]];
+const sizes=[[320,720],[390,844],[768,1024],[1366,900]];
 const label='واجهت مشكلة؟ أبلغنا';
 const roleGuide='.qabas-guide';
 const footer='.qr-page-trigger > [data-qreport]';
@@ -29,7 +29,7 @@ async function checkFooter(page,width){
   const result=await page.evaluate(selector=>{
     const button=document.querySelector(selector),region=button.parentElement,rect=button.getBoundingClientRect();
     const footer=document.querySelector('body > .qabas-site-footer');
-    const preparation=document.querySelector('#homeView .entry-credits');
+    const preparation=document.querySelector('#welcomeView .entry-credits');
     const credit=footer.querySelector('.qabas-credit');
     const creditBox=credit.getBoundingClientRect();
     const footerBox=footer.getBoundingClientRect();
@@ -40,6 +40,10 @@ async function checkFooter(page,width){
       left:rect.left,right:rect.right,height:rect.height,
       icon:!!button.querySelector('[aria-hidden="true"]'),credit:footer.textContent.trim(),
       preparationVisible:Boolean(preparation?.getClientRects().length),
+      preparationEntries:[...document.querySelectorAll('.entry-credits > div > section')].filter(node=>node.getClientRects().length)
+        .map(node=>node.textContent.trim().replace(/\s+/g,' ')),
+      welcomeVisible:Boolean(document.querySelector('#welcomeView:not([hidden])')?.getClientRects().length),
+      inlinePreparation:[...document.querySelectorAll('[data-qabas-preparation]')].some(node=>node.getClientRects().length&&node.textContent.trim()),
       footerVisible:Boolean(footer?.getClientRects().length),
       singleLine:getComputedStyle(credit).whiteSpace==='nowrap'&&
         creditBox.left>=footerBox.left-1&&creditBox.right<=footerBox.right+1,
@@ -49,8 +53,17 @@ async function checkFooter(page,width){
   },footer);
   assert.equal(result.count,1,page.url());
   assert.equal(result.dialog,'dialog');
-  assert.equal(result.credit,'المعهد الديني الجعفري | إعداد: أ. خليل إبراهيم إسماعيل',page.url());
-  assert.equal(result.footerVisible,!result.preparationVisible,page.url());
+  assert.equal(result.credit,'إعداد معلم مادة الرياضيات: أ. خليل إبراهيم إسماعيل',page.url());
+  assert.equal(result.preparationVisible,result.welcomeVisible,page.url());
+  assert.equal(result.footerVisible,!result.welcomeVisible,page.url());
+  assert.equal(result.preparationEntries.length,result.welcomeVisible?4:0,page.url());
+  assert.equal(result.inlinePreparation,false,page.url());
+  if(result.welcomeVisible)assert.deepEqual(result.preparationEntries.map(value=>value.replace(/:\s*/g,': ')),[
+    'إعداد معلم مادة الرياضيات: أ. خليل إبراهيم إسماعيل',
+    'متابعة منسق فريق عمل TIMSS: أ. حميد علي درباس',
+    'المتابعة الإدارية من المدير المساعد: أ. محمد عبدالله البني',
+    'إشراف مدير المعهد الديني الجعفري: أ. يوسف أحمد جمعة'
+  ]);
   assert.ok(result.singleLine,page.url());
   assert.ok(result.next&&result.atBottom&&result.icon&&!result.duplicate&&!result.oldTitle,page.url());
   assert.ok(result.left>=0&&result.right<=width+1&&result.height>=44,page.url());
@@ -120,13 +133,19 @@ async function main(){
         }
         await page.goto(base+'#qabas-guide');
         await page.locator(roleGuide).waitFor();
-        assert.equal(await page.locator('#homeView .entry-credits > div > section:visible').count(),4);
+        assert.equal(await page.locator('#homeView .entry-credits > div > section:visible').count(),0);
         await checkFooter(page,width);
         const reportButton=page.locator(footer);
         await reportButton.scrollIntoViewIfNeeded();
         assert.ok(await reportButton.evaluate(button=>{
           window.scrollTo(0,document.documentElement.scrollHeight);
           const rect=button.getBoundingClientRect();
+          const tabs=document.querySelector('.qabas-mobile-tabs');
+          if(tabs?.getClientRects().length){
+            const bottom=tabs.getBoundingClientRect().top;
+            const credit=document.querySelector('.qabas-site-footer .qabas-credit').getBoundingClientRect();
+            if(rect.bottom>bottom+1||credit.bottom>bottom+1)return false;
+          }
           return [...document.querySelectorAll('qabas-floating-navigation .qabas-float-action')].every(control=>{
             const box=control.getBoundingClientRect();
             return !box.width || rect.bottom<=box.top || rect.top>=box.bottom || rect.right<=box.left || rect.left>=box.right;
@@ -177,7 +196,7 @@ async function main(){
       await page.locator('.qr-dialog[open]').waitFor();
       await page.keyboard.press('Escape');
       await checkFooter(page,width);
-      const files=['offline.html','institution.html',...gameFiles];
+      const files=['offline.html','institution.html','visual-lessons/science-photo-credits.html',...gameFiles];
       if(role==='student')for(const filename of gameFiles)for(const path of ['timss4science','timss8science'])for(const term of [1,2])
         files.push(filename+'?science='+path+'&term='+term);
       for(const [deviceWidth,height] of sizes){
@@ -193,7 +212,7 @@ async function main(){
           }
         }
       }
-      console.log(role+': '+routes.length+' platform routes, '+files.length+' standalone variants, three viewport sizes');
+      console.log(role+': '+routes.length+' platform routes, '+files.length+' standalone variants, '+sizes.length+' viewport sizes');
       await context.close();
     }
     assert.deepEqual(errors,[]);

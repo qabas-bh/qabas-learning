@@ -24,6 +24,18 @@ test('keeps the exact approved institutional credit in the shared footer',()=>{
   assert.equal(rules.markup().replace(/<[^>]*>/g,''),expected);
 });
 
+test('uses the concise approved preparation text in the site footer',()=>{
+  let init,markup;
+  const inline={textContent:'إعداد: أ. خليل إبراهيم إسماعيل'};
+  const document={createElement:()=>({}),head:{append(){}},body:{classList:{add(){}}},
+    addEventListener(name,callback){if(name==='DOMContentLoaded')init=callback;},
+    querySelector(){return {insertAdjacentHTML(position,html){assert.equal(position,'afterbegin');markup=html;}};},
+    querySelectorAll:selector=>selector==='[data-qabas-preparation]'?[inline]:[]};
+  vm.runInNewContext(source,{document});init();
+  assert.equal(markup.replace(/<[^>]*>/g,''),'إعداد معلم مادة الرياضيات: أ. خليل إبراهيم إسماعيل');
+  assert.equal(inline.textContent,'');
+});
+
 test('positions the institutional credit and the folio independently on an A4 export',()=>{
   const rules=footer();
   const calls=[];
