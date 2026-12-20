@@ -241,7 +241,8 @@ async function offline(browser,base){
     await lesson.locator('.qvl-progress button').nth(2).click();
     await lesson.locator('.qvl-focus-exit').click();
     await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),null,{timeout:120000});
-    assert((await page.evaluate(()=>caches.keys())).some(key=>key.endsWith('qabas-v3-phase3-navigation')));
+    const version=/^const version='([^']+)'/m.exec(fs.readFileSync(path.join(root,'service-worker.js'),'utf8'))[1];
+    assert((await page.evaluate(()=>caches.keys())).some(key=>key.endsWith(version)));
     await ctx.setOffline(true);
     await page.goto(base+'?source=app#qabas-guide');
     const next=page.locator('#qabasGuideNext [data-next-activity=lesson-resume]');

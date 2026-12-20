@@ -1365,6 +1365,7 @@ body:not(.entry-mode) .interior-brand {
 <script src="./qabas-question-view.js?v=functional-actions"></script>
 <script src="./qabas-question-instructions.js"></script>
 <script src="./qabas-learning-feedback.js"></script>
+<link rel="stylesheet" href="./qabas-digital-assessment.css"><script src="./qabas-digital-assessment.js"></script><script src="./qabas-digital-items.js"></script>
 <link rel="stylesheet" href="./qabas-floating-navigation.css">
 <script src="./qabas-floating-navigation.js"></script>
 <link rel="stylesheet" href="./qabas-theme.css?v=quality-v5">
@@ -6681,17 +6682,18 @@ const chartNumeral=value=>arNum(String(value).replace('.','٫'));
 
 function assessmentChartFigure(chart,zoom=true) {
   const layout=QabasMediaLayout.profile('chart',chart);
-  return `<figure class="assessment-graph qvisual qvisual-chart" data-assessment-chart data-question-visual="chart"${QabasMediaLayout.attrs(layout)}>
-    <figcaption>${math4Safe(chart.title)}</figcaption>${zoom && layout.zoom?QabasQuestionVisuals.zoomButton():''}<div class="qvisual-scroll" role="region" aria-label="الرسم البياني" tabindex="0" style="--qvisual-min:500px">${assessmentChartDrawing(chart)}</div>
+  const interactive=chart.interactive&&chart.editable?.length>0&&zoom;
+  return `<figure class="assessment-graph qvisual qvisual-chart${chart.interactive?' qabas-digital-chart':''}" data-assessment-chart data-question-visual="chart"${QabasMediaLayout.attrs(layout)}${interactive?` data-digital-chart="${math4Safe(JSON.stringify({maximum:chart.maximum,count:chart.labels.length,increment:chart.inputStep||1,top:46,bottom:294}))}"`:''}>
+    <figcaption>${math4Safe(chart.title)}</figcaption>${zoom && layout.zoom && !interactive?QabasQuestionVisuals.zoomButton():''}${interactive?'<p class="qdi-chart-help">المس الموقع المناسب على الرسم أو اسحب، ويمكنك اختيار القيمة من القائمة.</p>':''}<div class="qvisual-scroll" role="region" aria-label="الرسم البياني" tabindex="0" style="--qvisual-min:500px">${assessmentChartDrawing(chart)}</div>
   </figure>`;
 }
 
 function assessmentChartDrawing(chart,entered=new Map()) {
-  const values=chart.values.map((fixed,index)=>fixed ?? entered.get(index) ?? null);
+  const values=chart.values.map((fixed,index)=>chart.interactive&&entered.has(index)?entered.get(index):fixed ?? entered.get(index) ?? null);
   const description=chart.labels.map((label,index)=>label+'، '+(values[index]===null?'فارغ':chartNumeral(values[index]))).join('، ');
   const text=(x,y,label,anchor='middle',extra='')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" ${extra}>${math4Safe(label)}</text>`;
   const svg=(height,contents)=>`<svg viewBox="0 0 560 ${height}" role="img" aria-label="${math4Safe(chart.title+'، '+description)}"
-    fill="#173b43" font-size="17" style="direction:ltr;display:block;inline-size:100%;block-size:auto;background:#fff;border-radius:.5rem">${contents}</svg>`;
+    fill="#173b43" font-size="${chart.interactive?22:17}" style="direction:ltr;display:block;inline-size:100%;block-size:auto;background:#fff;border-radius:.5rem">${contents}</svg>`;
   if (chart.kind==='pictogram') {
     const rows=chart.labels.map((label,index)=>{
       const y=12+index*39;
@@ -6706,28 +6708,30 @@ function assessmentChartDrawing(chart,entered=new Map()) {
     }).join('');
     return svg(24+39*chart.labels.length,rows);
   }
-  const y=value=>242-(value/chart.maximum)*196;
+  const top=46,bottom=chart.interactive?294:242,plotHeight=bottom-top;
+  const y=value=>bottom-(value/chart.maximum)*plotHeight;
   const step=465/chart.labels.length;
   const x=index=>66+step*(index+.5);
   const grid=Array.from({length:1+chart.maximum/chart.step},(_,i)=>{
     const value=i*chart.step, row=y(value);
     return `<path d="M66 ${row}h465" stroke="#bfd0cb"/>${text(56,row+5,chartNumeral(value),'end')}`;
   }).join('');
-  const ticks=chart.labels.map((label,index)=>`<path d="M${x(index)} 46v196" stroke="#ecf1ef"/>${text(x(index),265,label)}`).join('');
+  const ticks=chart.labels.map((label,index)=>`<path d="M${x(index)} ${top}v${plotHeight}" stroke="#ecf1ef"/>${text(x(index),bottom+23,label)}`).join('');
+  const targets=(chart.editable||[]).map(index=>`<rect x="${x(index)-step*.37}" y="${top}" width="${step*.74}" height="${plotHeight}" fill="#f5edd7" fill-opacity=".35" stroke="#b18b46" stroke-dasharray="5 5" rx="2"/>`).join('');
   let data;
   if (chart.kind==='line') {
     data=values.map((value,index)=>{
       if (value===null) return '';
-      const mark=`<circle cx="${x(index)}" cy="${y(value)}" r="5" fill="${entered.has(index)?'#17665d':'#153c43'}" data-chart-value="${index}"/>`;
+      const mark=`<circle cx="${x(index)}" cy="${y(value)}" r="5" fill="${entered.has(index)?(chart.interactive?'#b78325':'#17665d'):'#153c43'}" data-chart-value="${index}"/>`;
       const previous=values[index-1];
       return (previous==null?'':`<path d="M${x(index-1)} ${y(previous)}L${x(index)} ${y(value)}" fill="none" stroke="#17665d" stroke-width="3"/>`)+mark;
     }).join('');
   } else {
     data=values.map((value,index)=>value===null?'':`<rect x="${x(index)-step*.24}" y="${y(value)}"
-      width="${step*.48}" height="${242-y(value)}" fill="${entered.has(index)?'#17665d':'#698488'}" data-chart-value="${index}"/>`).join('');
+      width="${step*.48}" height="${bottom-y(value)}" fill="${entered.has(index)?(chart.interactive?'#b78325':'#17665d'):'#698488'}" data-chart-value="${index}"/>`).join('');
   }
-  return svg(302,`${text(128,24,chart.yLabel)}${grid}${ticks}
-    <path d="M66 46v196h465" fill="none" stroke="#173b43" stroke-width="1.6"/>${data}${text(298,290,chart.xLabel)}`);
+  return svg(bottom+60,`${text(128,24,chart.yLabel)}${targets}${grid}${ticks}
+    <path d="M66 ${top}v${plotHeight}h465" fill="none" stroke="#173b43" stroke-width="1.6"/>${data}${text(298,bottom+48,chart.xLabel)}`);
 }
 
 function assessmentChartInput(chart,part,fieldId,onInput) {
@@ -6742,7 +6746,7 @@ function assessmentUpdateChart(control) {
   const fields=control.closest('[data-assessment-chart-question]');
   const figure=fields?.previousElementSibling;
   if (!figure?.hasAttribute('data-assessment-chart')) return;
-  const chart=reviewedQuestionItem(fields.dataset.assessmentChartQuestion,true)?.chart;
+  const chart=reviewedQuestionItem(fields.dataset.assessmentChartQuestion,true)?.chart||QabasDigitalItems.find(item=>item.id===fields.dataset.assessmentChartQuestion)?.chart;
   if (!chart) return;
   const entered=new Map([...fields.querySelectorAll('[data-assessment-chart-input]')].filter(input=>input.value)
     .map(input=>[Number(input.dataset.assessmentChartInput),Number(math4Normalize(input.value))]));
@@ -6984,6 +6988,7 @@ function assessmentDrawingRefresh(widget) {
 function assessmentDrawingClick(point) {
   const widget=point.closest('[data-assessment-drawing]');
   const input=widget.querySelector('[data-drawing-response]');
+  if(input.disabled)return;
   const start=widget.dataset.drawingPending,end=point.dataset.drawingPoint;
   if (!start) widget.dataset.drawingPending=end;
   else {
@@ -7001,6 +7006,7 @@ function assessmentDrawingClick(point) {
 function assessmentDrawingChange(button,action) {
   const widget=button.closest('[data-assessment-drawing]');
   const input=widget.querySelector('[data-drawing-response]');
+  if(input.disabled)return;
   if (action==='clear') {
     input.value='';
     delete widget.dataset.drawingPending;
@@ -7671,7 +7677,7 @@ function gradeAssessmentParts(q,value) {
     }
     const feedback=status==='empty'?'لم تُسجّل إجابة.'
       :status==='unverified'?'تعذّر التحقق آليًا. '+part.feedback:part.feedback;
-    const displayedResponse=part.drawing?assessmentDrawingSummary(part.drawing,response):response;
+    const displayedResponse=part.drawing?assessmentDrawingSummary(part.drawing,response):part.digital?QabasDigitalAssessment.display(part,response):response;
     const options=part.options;
     const choiceKeys=options?assessmentPartChoiceKeys(part):undefined;
     const selectedChoices=options && response?(part.multiple?String(response).split(/[،,؛;]/):[response]):undefined;
@@ -9087,7 +9093,7 @@ for (const row of reviewedSourceSupplement('timss4science')) {
 }
 function science4ScopedPool(scope) {
   const search=math4SearchText(scope.search);
-  return [...science4Active(scope.semester),...science4SourceActivities.values()].filter(q=>!q.id.startsWith('practice-')
+  return [...science4Active(scope.semester),...science4SourceActivities.values(),...digitalQuestions('timss4science')].filter(q=>!q.id.startsWith('practice-')
     && (!scope.semester || q.semester===scope.semester)
     && (!scope.chapter || String(q.chapterId)===scope.chapter) && (!scope.lesson || q.lessonId===scope.lesson)
     && (!scope.cognitive || q.cognitive===scope.cognitive) && matchesAssessmentAdvanced(q,scope)
@@ -9135,7 +9141,10 @@ function gradeBankResponse(button) {
   const value=compound?math4Entered(card):card.querySelector('textarea,.math4-answer input').value;
   const evaluation=compound?gradeAssessmentParts(q,value):gradeOpenAnswer(q,value);
   if (known) qbRecord(path,known,value,'bank',Date.now(),
-    card.dataset.solutionSeen==='true'||card.querySelector('[data-bank-solution][open]')?1:0,evaluation);
+    card.dataset.solutionSeen==='true'||card.dataset.digitalTried==='true'||card.querySelector('[data-bank-solution][open]')?1:0,evaluation);
+  if(q.digitalItem&&evaluation.status!=='correct'&&evaluation.status!=='empty'&&card.dataset.digitalTried!=='true'){
+    card.dataset.digitalTried='true';feedback.textContent=q.hint;return;
+  }
   if(compound) showAssessmentPartFeedback(feedback,evaluation);
   else feedback.textContent=[openAnswerStates[evaluation.status],evaluation.feedback,
     evaluation.status==='correct'||evaluation.status==='empty'?'':evaluation.answer].filter(Boolean).join(' | ');
@@ -9640,6 +9649,7 @@ const math4Correct = (question,value) => question.answerRule
   ? math4Check(question.answerRule,value) : question.options ? question.answer === value : gradeOpenAnswer(question,value).status==='correct';
 
 function math4ResponseText(question,value) {
+  if(question.digitalItem&&Array.isArray(value))return gradeAssessmentParts(question,value).parts.map(part=>part.label+' | '+(part.response||'بلا إجابة')).join('؛ ');
   const kind=question.answerRule?.[0];
   const text=String(value ?? '');
   if (kind==='match') {
@@ -9893,12 +9903,17 @@ function assessmentRestrictPartChoices(picker) {
 
 function math4Interaction(q,choose,onInput) {
   const compound=assessmentCompound(q);
-  if (compound) return `<div class="assessment-parts"${compound.distinctChoices?' data-distinct-part-choices':''}
-    ${compound.chart?`data-assessment-chart-question="${math4Safe(q.id)}"`:''}>${compound.parts.map((part,i)=>{
+  if (compound) {
+    const sequence=q.digitalItem&&compound.parts.length>1&&!compound.parts.every(part=>part.chartIndex!==undefined);
+    const navigation=sequence?`<nav class="qdi-part-navigation" aria-label="مطالب السؤال">${compound.parts.map((_,i)=>`<button type="button" class="btn secondary" data-digital-part-index="${i}"${i===0?' aria-current="step"':''}>المطلب ${assessmentPartLabels[i]}</button>`).join('')}</nav>`:'';
+    return `<div class="assessment-parts"${sequence?' data-digital-sequence data-digital-visited="0"':''}${compound.distinctChoices?' data-distinct-part-choices':''}
+    ${compound.lab==='solution'?' data-digital-lab="solution"':''}
+    ${compound.chart?`data-assessment-chart-question="${math4Safe(q.id)}"`:''}>${navigation}${compound.parts.map((part,i)=>{
     const fieldId=`part-${q.id}-${i}`;
     const handleChoice=(compound.distinctChoices?"assessmentRestrictPartChoices(this.closest('[data-distinct-part-choices]'));":'')+onInput;
     const controls=part.comparison ? `<div class="qabas-comparison-row">${QabasQuestionView.comparison(part.comparison,{id:fieldId,onInput})}</div>`
       : part.drawing ? assessmentDrawingInput(part.drawing,fieldId,onInput)
+      : part.digital ? QabasDigitalAssessment.render(part,fieldId,onInput)
       : part.chartIndex!==undefined ? assessmentChartInput(compound.chart,part,fieldId,onInput)
       : part.options ? qabasChoiceGrid(part.options,(option,j)=>`<label class="qb-choice-card qb-choice-multiple">
       <input type="${part.multiple?'checkbox':'radio'}" name="${fieldId}" value="${math4Safe(option)}" onchange="${handleChoice}">
@@ -9906,9 +9921,10 @@ function math4Interaction(q,choose,onInput) {
       ? `<input id="${fieldId}" aria-labelledby="${fieldId}-prompt" type="text" dir="ltr" inputmode="${String(part.number).includes('/')?'text':'decimal'}" maxlength="28" autocomplete="off" oninput="${onInput}">`
       : `<textarea id="${fieldId}" aria-labelledby="${fieldId}-prompt" dir="auto" rows="${QabasQuestionView.textRows(q,part)}" maxlength="2000" oninput="${onInput}"></textarea>`;
     const prompt=part.comparison?part.comparison.caption:part.prompt;
-    return `<fieldset class="assessment-part" data-assessment-part><legend id="${fieldId}-prompt"><b>${assessmentPartLabels[i]}</b> ${assessmentPartPromptMarkup(q,part,prompt)}</legend>
+    return `<fieldset class="assessment-part" data-assessment-part${sequence&&i>0?' hidden':''}><legend id="${fieldId}-prompt"${sequence?' tabindex="-1"':''}><b>${assessmentPartLabels[i]}</b> ${assessmentPartPromptMarkup(q,part,prompt)}</legend>
       ${assessmentPartInstruction(compound,part)}${controls}${part.unit?`<span class="assessment-part-unit">${part.unit}</span>`:''}</fieldset>`;
-  }).join('')}</div>`;
+  }).join('')}${compound.lab==='solution'?'<p class="qdi-observation" data-digital-observation aria-live="polite"></p>':''}</div>`;
+  }
   if (openRubrics[q.id]?.numeric) return math4AnswerInput('inputmode="decimal" oninput="'+onInput+'"');
   if (assessmentRequiresReview(q)) return `<label class="assessment-written-answer">اكتب إجابتك<textarea dir="auto" rows="${QabasQuestionView.textRows(q)}" maxlength="2000" oninput="${onInput}"></textarea></label>`;
   if (q.type === 'match') {
@@ -9941,6 +9957,8 @@ function math4Entered(container,includeIncomplete=false) {
   const fields=[...container.querySelectorAll('[data-assessment-part]')];
   if (fields.length) {
     const values=fields.map(field=>{
+      const digital=field.querySelector('[data-digital-response]');
+      if(digital)return digital.value;
       const model=field.querySelector('[data-model-response]');
       if (model) return model.value;
       const checked=[...field.querySelectorAll('input:checked')].map(input=>input.value);
@@ -10015,7 +10033,7 @@ for (const row of [...(globalThis.QabasEducationalSources?.math4Supplement || []
 }
 const math4AssessmentBank=[...math4Core,...[...math4OfficialActivities.values()].filter(q=>!q.duplicateOf)];
 function math4ScopedPool(scope) {
-  const pool=math4AssessmentBank.filter(q=>(!scope.semester || q.semester===scope.semester)
+  const pool=[...math4AssessmentBank,...digitalQuestions('timss4math')].filter(q=>(!scope.semester || q.semester===scope.semester)
     && (!scope.chapter || String(q.chapterId)===scope.chapter) && (!scope.lesson || q.lessonId===scope.lesson)
     && (!scope.cognitive || q.cognitive===scope.cognitive) && matchesAssessmentAdvanced(q,scope));
   const search=math4SearchText(scope.search);
@@ -10703,9 +10721,11 @@ function qbCatalog(id) {
   }[id];
   const eligible=[...(source?.values() || [])].filter(q=>!q.duplicateOf &&
     (id==='timss4math' || QabasQuestionSources.verifiedEducationalSource(q)));
-  return [...existing,...eligible].filter(assessmentCanGrade);
+  return [...existing,...eligible,...digitalQuestions(id)].filter(assessmentCanGrade);
 }
 function qbQuestion(id,key) {
+  const digital=String(key).startsWith('qabas-digital-')&&digitalQuestions(id).find(q=>q.id===key);
+  if(digital)return digital;
   if (id==='timss4math') return math4ById.get(key) || math4OfficialActivities.get(key) || qbEstimatePractice.find(item=>item.id===key);
   if (id==='timss4science') return grade4ScienceById.get(key) || science4SourceActivities.get(key);
   if (id==='timss8science') return science8ById.get(key) || science8SourceActivities.get(key);
@@ -10877,7 +10897,8 @@ function qbRecord(path,q,value,origin,date=Date.now(),hint=false,evaluation=null
     response:text.slice(0,120),...(empty?{empty:true}:grade?{points:grade.points,max:grade.max}:{})};
   const prior=qbStoredEvidence();
   if (prior.some(entry=>entry.path===path && entry.item===row.item && entry.date===date && entry.origin===origin)) return;
-  if (qbWrite('evidence',[row,...prior]) && !empty && (row.correct||!grade||grade.status==='wrong')) qbSchedule(row);
+  if (qbWrite('evidence',[row,...prior]) && !empty && (row.correct||!grade||grade.status==='wrong'||
+      q.digitalItem&&grade.parts?.some(part=>part.status==='wrong'))) qbSchedule(row);
 }
 function qbReviewEntry(row,previous) {
   return {path:row.path,skill:row.skill,source:row.item,wrongDate:row.date,
@@ -11077,6 +11098,9 @@ function qbFillInput(container,q,value,buttonId) {
     if (chart) assessmentUpdateChart(chart);
     for (const drawing of container.querySelectorAll('[data-assessment-drawing]')) assessmentDrawingRefresh(drawing);
     for (const model of container.querySelectorAll('[data-assessment-model]')) assessmentModelRestore(model);
+    for (const widget of container.querySelectorAll('[data-digital-widget]')) QabasDigitalAssessment.restore(widget);
+    for (const group of container.querySelectorAll('[data-digital-lab="solution"]')) QabasDigitalAssessment.observeSolution(group);
+    for (const group of container.querySelectorAll('[data-digital-sequence]')) QabasDigitalAssessment.restoreSequence(group,values);
     const distinct=container.querySelector('[data-distinct-part-choices]');
     if (distinct) assessmentRestrictPartChoices(distinct);
     if (!values.some(Boolean)) return;
@@ -11541,8 +11565,8 @@ function qbReviewSessionPlan(path,rows,book,now) {
       last:attempts.reduce((date,e)=>Math.max(date,e.date),row.wrongDate)};
   }).sort((a,b)=>b.repeated-a.repeated||a.row.due-b.row.due||a.last-b.last);
   for(const {row} of due){
-    const pool=qbReviewItems(path,row).filter(q=>Number.isInteger(q.answer)&&q.answer>=0&&
-      q.answer<q.options?.length&&!q.answerRule&&!assessmentCompound(q)&&!seen.has(practiceQuestionKey(q)));
+    const pool=qbReviewItems(path,row).filter(q=>(q.digitalItem||Number.isInteger(q.answer)&&q.answer>=0&&
+      q.answer<q.options?.length&&!q.answerRule&&!assessmentCompound(q))&&!seen.has(practiceQuestionKey(q)));
     const q=pool.find(item=>QabasMastery.levels.includes(QabasMastery.cognitive(item))&&
       !domains.has(QabasMastery.cognitive(item)))||pool[0];
     if(!q)continue;
@@ -11684,9 +11708,9 @@ function practiceQuestionKey(q) {
     choices(q.options || q.selection),
     compound?.parts.map(part=>[normalize(part.prompt),choices(part.options || part.choices),
       part.comparison && [normalize(part.comparison.left),normalize(part.comparison.right)],
-      drawing(part),part.chartIndex,normalize(part.unit)]),
+      drawing(part),part.chartIndex,normalize(part.unit),...(q.digitalItem?[part.digital]:[])]),
     compound?.table || q.table,
-    compound?.chart,
+    compound?.chart,...(q.digitalItem?[compound?.chartPair]:[]),
     assessmentTranscribedItems[q.id]?.visual || q.mathVisual,
     q.diagram,
     compound?.chart?null:(compound?.displayGraph?.src || q.sourceGraph?.src || q.sourceQuestionImage)
@@ -11708,6 +11732,7 @@ function qbSaveStudyPosition(st){
   const option=st.q.options?.[st.choice];
   qbSaveLessonResume({...saved,study:st.done?null:{
     item:st.q.id,origin:st.origin,choice:typeof option==='string'?option:null,
+    ...(st.q.digitalItem?{response:math4Entered(document.getElementById('qbStudy'))}:{}),
     hint:st.hint,step:st.step||0,firstAttemptRecorded:Boolean(st.firstAttemptRecorded),
     firstChoice:st.firstChoice||null
   }});
@@ -11753,6 +11778,7 @@ function qbChooseStudy(button,choice) {
 function qbEnableStudy() {
   document.getElementById('qbSubmitStudy').disabled=qbStudy.done ||
     (qbStudy.choice===null && !math4Entered(document.getElementById('qbStudy')));
+  if(qbStudy.q.digitalItem)qbSaveStudyPosition(qbStudy);
 }
 function qbHintStudy() {
   if (qbStudy.done) return;
@@ -11768,6 +11794,12 @@ function qbSubmitStudy() {
   const written=assessmentRequiresReview(st.q);
   const value=st.q.answerRule || written?math4Entered(document.getElementById('qbStudy')):st.choice;
   const right=math4Correct(st.q,value);
+  if(st.q.digitalItem&&!right&&!st.firstAttemptRecorded&&['guided','independent','reasoning','lesson'].includes(st.origin)){
+    qbRecord(st.path,st.q,value,st.origin,Date.now(),st.hint?(st.step||1):0);
+    st.firstAttemptRecorded=true;st.hint=true;
+    document.getElementById('qbStudyFeedback').textContent=st.q.hint;
+    qbSaveStudyPosition(st);return;
+  }
   if(!written&&!st.q.answerRule&&Array.isArray(st.q.options)&&st.origin==='guided'&&!right&&!st.firstAttemptRecorded){
     qbRecord(st.path,st.q,value,st.origin,Date.now(),st.hint?(st.step||1):0);
     st.firstAttemptRecorded=true;st.firstChoice=st.q.options[st.choice];st.hint=true;
@@ -12167,6 +12199,7 @@ function qbShowLesson(path,plan,initialTool,initialStep=0,completed=[],initialGr
       if(saved.hint){qbStudy.hint=true;qbStudy.step=saved.step||1;}
       if(saved.firstAttemptRecorded){
         qbStudy.firstAttemptRecorded=true;qbStudy.firstChoice=saved.firstChoice;
+        if(item.digitalItem)document.getElementById('qbStudyFeedback').textContent=item.hint;
         const wrong=qbStudy.q.options?.indexOf(saved.firstChoice);
         const wrongButton=wrong>=0?study.querySelectorAll('button.qb-choice-card')[wrong]:null;
         if(wrongButton){
@@ -12178,7 +12211,9 @@ function qbShowLesson(path,plan,initialTool,initialStep=0,completed=[],initialGr
       }
       const choice=qbStudy.q.options?.indexOf(saved.choice);
       const button=Number.isInteger(choice)&&choice>=0?study.querySelectorAll('button.qb-choice-card')[choice]:null;
-      if(button)qbChooseStudy(button,choice);else qbSaveStudyPosition(qbStudy);
+      if(button)qbChooseStudy(button,choice);
+      else if(item.digitalItem&&saved.response){qbFillInput(study,item,saved.response,'qbSubmitStudy');qbSaveStudyPosition(qbStudy);}
+      else qbSaveStudyPosition(qbStudy);
     }
   }
 }
@@ -13761,6 +13796,7 @@ function assessmentScopedPool(scope,mode) {
 }
 function assessmentSkillsPool(scope,mode) {
   const pool=assessmentScopedPool(scope,mode==='worksheet'?undefined:'simulation');
+  if(mode==='games')return pool.filter(q=>!q.digitalItem);
   if(scope.path!=='timss4math'||!['simulation','practice'].includes(mode)||
     (scope.semester&&scope.semester!==1)||(scope.skills&&!scope.skills.includes('2-2')))return pool;
   const extra=qbEstimatePractice.filter(q=>(!scope.level||q.level===scope.level)&&
@@ -13897,7 +13933,7 @@ const assessmentSelectionText=(count,pool)=>`الأسئلة المتاحة: ${ar
 const assessmentTypeLabels={
   choice:'اختيار من متعدد','multiple-select':'اختيار متعدد الإجابات',match:'توصيل أو ترتيب',
   'short-answer':'إجابة قصيرة',written:'إجابة مفتوحة',
-  'numeric':'إجابة عددية','multi-number':'إجابة عددية متعددة المطالب','choice-reason':'اختيار يتبعه تفسير','compound':'سؤال مركّب',
+  'numeric':'إجابة عددية','multi-number':'إجابة عددية متعددة المطالب','choice-reason':'اختيار يتبعه تفسير','compound':'سؤال مركّب','digital':'سؤال تفاعلي',
 };
 const assessmentOriginBadge=QabasQuestionSources.badge;
 const publicModelAnswer=q=>{
@@ -13905,6 +13941,7 @@ const publicModelAnswer=q=>{
   return q.keyPage && answer.startsWith('راجع السؤال ')?'':answer;
 };
 function assessmentQuestionType(q) {
+  if(q.digitalItem)return 'digital';
   const compound=assessmentCompound(q);
   if (compound) return compound.parts.every(part=>part.number!==undefined)?'multi-number'
     :compound.parts.some(part=>part.options) && compound.parts.some(part=>part.criterion!==undefined)?'choice-reason':'compound';
@@ -13966,6 +14003,28 @@ const qbCurricula={
   timss8science:{chapters:qbScienceChapters(science8Curriculum),lessons:science8Lessons},
 };
 function qbCurriculum(path) { return qbCurricula[path]; }
+const digitalQuestionCatalog=new Map();
+function digitalQuestions(path) {
+  if(!Object.hasOwn(qbCurricula,path))return [];
+  if(!digitalQuestionCatalog.has(path)){
+    const lessons=new Map(qbCurriculum(path).lessons.map(lesson=>[lesson.id,lesson]));
+    const entries=QabasDigitalItems.filter(item=>item.path===path).map(item=>{
+      const lesson=lessons.get(item.lessonId);
+      if(!lesson)throw new Error('Unknown digital lesson: '+item.id);
+      const {parts,chart,chartPair,table,lab,page,...metadata}=item;
+      return {...metadata,version:1,family:item.id,digitalItem:true,grade:Number(path[5]),subject:path.endsWith('math')?'رياضيات':'علوم',
+        semester:lesson.semester,chapterId:lesson.chapterId,chapter:lesson.chapter,lesson:lesson.title,skill:lesson.title,
+        textbookPage:item.page,textbookPageRange:[lesson.start||lesson.page,lesson.end||lesson.page],
+        curriculumScope:'curriculum',curriculumReference:{lesson:item.lessonId,page:item.page,chapter:lesson.chapterId},
+        contentDomain:item.domain,cognitiveDomain:item.cognitive,level:item.cognitive==='الاستدلال'?'متقدّم':'متوسط',
+        type:'written',questionOrigin:'قَبَس، تأليف',sourceLabel:'قَبَس، سؤال تفاعلي مؤلّف',timss2027:true,
+        explanation:parts.map(part=>part.feedback).join(' '),modelAnswer:parts.map(assessmentPartAnswer).join('، '),
+        sourceCompound:{prompt:item.prompt,parts,chart,chartPair,table,lab}};
+    });
+    digitalQuestionCatalog.set(path,entries);
+  }
+  return digitalQuestionCatalog.get(path);
+}
 function assessmentBankChapters({path,semester}) {
   return qbCurriculum(path).chapters.filter(chapter=>!semester||chapter.semester===semester);
 }
@@ -14189,7 +14248,7 @@ function grade8ScopeFromFields(path) {
 function grade8ScopedPool(scope) {
   const search=math4SearchText(scope.search);
   const bank=scope.path==='timss8math'?math8AssessmentBank:[...formBank[scope.path],...science8SourceActivities.values()];
-  return bank.filter(q=>(!scope.semester || q.semester===scope.semester)
+  return [...bank,...digitalQuestions(scope.path)].filter(q=>(!scope.semester || q.semester===scope.semester)
     && (!scope.chapter || String(q.chapterId)===scope.chapter)
     && (!scope.lesson || q.lessonId===scope.lesson || scope.path==='timss8math' && q.skill===scope.lesson)
     && (!scope.cognitive || q.cognitive===scope.cognitive) && (!scope.skill || q.skill===scope.skill)
@@ -17413,6 +17472,11 @@ function resultAnswerLines(row) {
 }
 
 function resultDataLines(row) {
+  if(row.digitalItem){
+    const compound=assessmentCompound(row);
+    const charts=[compound.chart,...(compound.chartPair||[])].filter(Boolean);
+    return [...(compound.table||[]).map(cells=>cells.join(' | ')),...charts.map(chart=>chart.title+' | '+chart.labels.map((label,i)=>label+': '+(chart.values[i]===null?'—':chartNumeral(chart.values[i]))).join('، '))];
+  }
   if (row.diagram) return [science4Diagrams[row.diagram].description];
   if (row.mathVisual && row.mathVisual[0] !== 'table') return [math4DescribeVisual(row.mathVisual)];
   const table = row.table || row.mathVisual?.[1];
@@ -17461,6 +17525,7 @@ function instructionParagraph(text) {
 }
 
 function assessmentPartInstruction(compound,part,mode='screen') {
+  if(part.digital)return '';
   const prompt=part.comparison?part.comparison.caption:part.prompt;
   const text=QabasQuestionInstructions.resolve(part,{prompt,mode});
   if (!text || compound.prompt?.includes(text)) return '';
@@ -17474,6 +17539,7 @@ function questionDataTable(q,interactive=false,{zoom=true}={}) {
   const compound=(interactive || item?.chart) && item;
   const reviewedTable=compound?.table || (q.reviewedImageAlt && q.table);
   const sharedTable=reviewedTable?assessmentTableMarkup(reviewedTable,true):'';
+  if(compound?.chartPair)return sharedTable+`<div class="qdi-chart-pair" data-digital-chart-pair>${compound.chartPair.map(chart=>assessmentChartFigure(chart,false).replace('<figure ',`<figure ${zoom?`data-digital-chart-choice="${math4Safe(chart.title)}"`:''} `)).join('')}</div>`;
   if (compound?.chart) return sharedTable+assessmentChartFigure(compound.chart,zoom);
   if (q.sourceGraph && (compound || q.reviewedImageAlt || q.sourceGraph.alt)) {
     const {src,width,height}=compound?.displayGraph || QabasMediaLayout.graph(q.id,q.sourceGraph);
@@ -17527,7 +17593,7 @@ function assessmentPaperParts(q,key=false) {
     </div>`:`<div>
     <p><strong>(${assessmentPartLabels[i]})</strong> ${assessmentPartPromptMarkup(q,part,part.prompt)}</p>
     ${assessmentPartInstruction(compound,part,key?'key':'paper')}
-    ${part.drawing?assessmentDrawingBoard(part.drawing,false,key):part.options?qabasChoiceGrid(part.options,(option,j)=>{
+    ${part.drawing?assessmentDrawingBoard(part.drawing,false,key):part.digital?QabasDigitalAssessment.paper(part,key)+(key||part.options||part.digital.kind==='order'?'':QabasQuestionView.paperSpace(q,part)):part.options?qabasChoiceGrid(part.options,(option,j)=>{
       const correct=key && assessmentPartChoiceKeys(part).some(value=>math4Normalize(option)===math4Normalize(value));
       return `<li${correct?' class="qprint-choice-correct"':''}>${qabasChoiceContent(j,qabasQuestionChoice(q,option))}${correct?' ✓':''}</li>`;
     },{tag:'ul',className:'worksheet-options qb-choice-paper'}):key?'':
@@ -17944,9 +18010,9 @@ function advanceChallenge(skip = false) {
       st.bestStreak=Math.max(st.bestStreak,st.streak);
     }
     const body=document.getElementById('challengeBody');
-    body.querySelectorAll('input,textarea,select,[data-game-hint]').forEach(control=>control.disabled=true);
+    body.querySelectorAll('input,textarea,select,[data-game-hint],.qdi-widget button').forEach(control=>control.disabled=true);
     tone(correct);
-    body.querySelector('#challengeFeedback').textContent=[diagStatusLabels[result?.status],result?.feedback].filter(Boolean).join(' | ');
+    body.querySelector('#challengeFeedback').textContent=[diagStatusLabels[result?.status],q.digitalItem&&!correct?q.hint:result?.feedback].filter(Boolean).join(' | ');
     const next=body.querySelector('#nextChallenge');
     next.classList.remove('qabas-confirm-answer');
     next.textContent='السؤال التالي';
