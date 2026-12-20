@@ -118,7 +118,8 @@ async function main(){
      assert.equal(controls.title,{student:'مسار الطالب',teacher:'مسار المعلم',parent:'مسار ولي الأمر'}[role]);
      assert.ok(controls.rtl&&controls.aligned&&controls.touch&&controls.switchIcon&&controls.fit&&controls.gap<=16,JSON.stringify(controls));
      assert.ok(await roleGuide.evaluate(element=>element.clientWidth>=element.parentElement.clientWidth-2));
-     assert.equal(await roleGuide.locator('nav [data-qabas-destination]').count(),{student:14,parent:10,teacher:18}[role]);
+     assert.equal(await roleGuide.locator('nav .home-card[data-qabas-destination]').count(),{student:9,parent:6,teacher:12}[role]);
+     assert.equal(await roleGuide.locator('nav [data-qabas-destination]').count(),{student:15,parent:11,teacher:19}[role]);
      assert.equal(await roleGuide.locator('nav a[href="#qb-teacher"]').count(),role==='teacher'?1:0);
      assert.equal(await roleGuide.locator('nav a[href="#progress"]').count(),role==='parent'?1:0);
      assert.equal(await chooser.isVisible(),false);
@@ -271,7 +272,7 @@ async function main(){
          assert.equal(await subjectLink.getAttribute('href'),bankEntry);
          await subjectLink.click();
          assert.match(await detail.locator('.assessment-intent').innerText(),/الاختبار الورقي/);
-         assert(await detail.getByRole('button',{name:'الاختبار الإلكتروني',exact:true}).isVisible());
+         assert.equal(await detail.getByRole('button',{name:'الاختبار الإلكتروني',exact:true}).isVisible(),role!=='student');
          await detail.getByRole('button',{name:'الاختبار الورقي',exact:true}).click();
          await detail.locator('.worksheet-page').waitFor();
          assert.equal(await detail.locator('.worksheet').getAttribute('data-path'),subjectRoute);
@@ -378,7 +379,7 @@ async function main(){
      assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(key=>key.startsWith('qabas-next-v1-draft-timss4science'))),true);
      await choose().click();
      await pick(page,'student');
-     const resume=page.locator('#qabasGuideResume').getByText('استأنف الاختبار الإلكتروني');
+     const resume=page.locator('#qabasGuideNext [data-next-activity=resume]').getByText('استأنف الاختبار الإلكتروني');
      await resume.click();
      await page.locator('#challengeBody .challenge-counter').waitFor();
      assert.equal(await page.evaluate(()=>challengeState.i),1);

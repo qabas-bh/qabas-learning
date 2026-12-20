@@ -318,32 +318,37 @@
     explore:['أدلة غير كافية. اجمع شواهد من تشخيص قصير.','diagnostic','ابدأ التشخيص'],
     extend:['تتوفر إجابات مستقلة تدعم تجربة تطبيق جديد.','training','ابدأ التدريب']
   };
-  function candidate(path,row,kind,parent=false,pool=null) {
+  function candidate(path,row,kind,parent=false,pool=null,lessonSetup=false) {
     const id=row.key;
     const [reason,icon,label]=nextKinds[kind];
     const summary=QabasLearnMaster.lesson(path,id);
     const phase=kind==='extend'?'practice':'learn';
-    const recommendation={key:id,label:row.label,kind,reason,icon,button:parent?'افتح النشاط مع ابنك':label,minutes:kind==='explore'?5:3};
+    const recommendation={path,key:id,label:row.label,kind,reason,observed:Boolean(row.observed),icon,button:parent?'افتح النشاط مع ابنك':label,minutes:kind==='explore'?5:3};
     if(kind==='due')return {...recommendation,route:'qb-mistakes-'+path+'~'+new URLSearchParams({skill:id,start:'1'})};
     if(kind!=='explore'&&summary)return {...recommendation,route:QabasLearnMaster.route(path,id,phase)};
     const testable=(pool||assessmentSkillsPool({path,semester:0},'simulation')).filter(q=>skill(q).primary===id);
     if(!testable.length)return null;
-    const action=parent||kind==='explore'&&(prepare({path,skills:[id],per:minimum},'simulation',testable).counts.get(id)||0)<minimum?
+    const action=parent||kind==='explore'&&(lessonSetup||(prepare({path,skills:[id],per:minimum},'simulation',testable).counts.get(id)||0)<minimum)?
       'setup':kind==='explore'?'run':'practice';
     return {...recommendation,route:route(path,[id],action,{per:minimum}),
       button:parent?'اختر نشاطًا لابنك':kind==='explore'?label:'ابدأ التدريب'};
   }
+  const nextPriority={resume:0,'lesson-resume':1,due:2,examples:3,review:3,explore:4,extend:5};
+  const priority=task=>nextPriority[task.kind]??6;
   function nextActivities(path,rows,options={}) {
+    const student=!options.parent&&!options.forReport&&QabasRoles.role==='student';
     const ordered=rows.filter(row=>row.key).map(row=>({...row,...QabasMastery.suggest(row.evidence||[]),
       observed:row.evidence?.some(entry=>!entry.empty&&!entry.invalid)}))
-      .sort((a,b)=>Number(b.observed===true)-Number(a.observed===true)||a.priority-b.priority);
+      .sort((a,b)=>(student&&!options.skipResume?priority(a)-priority(b):0)||Number(b.observed===true)-Number(a.observed===true)||a.priority-b.priority);
     const indexes=new Map(ordered.map(row=>[row.key,row]));
     const due=!options.parent&&!options.forReport?qbReviewRows(path).filter(row=>!row.resolved&&row.due<=Date.now()&&
       (!options.skill||row.skill===options.skill)&&qbReviewItems(path,row).length):[];
-    const tasks=due.map(row=>candidate(path,indexes.get(row.skill)||{key:row.skill,label:qbLearningPath(path,row.skill)?.label||row.skill},'due'));
-    const resume=!options.parent&&!options.forReport&&!options.skill?qbResumeActivity(path,true):null;
-    if(resume)tasks.push({...resume,kind:'resume',label:'محاولة محفوظة',reason:'يمكنك متابعة المحاولة من حيث توقفت.',
-      icon:'simulation',minutes:null});
+    const tasks=[];
+    const resume=student&&!options.skill&&!options.skipResume?qbResumeActivity(path,true):null;
+    const lesson=student&&!options.skill&&!options.skipResume?qbResumeLesson(path):null;
+    if(resume)tasks.push(resume);
+    if(lesson)tasks.push(lesson);
+    tasks.push(...due.map(row=>candidate(path,indexes.get(row.skill)||{key:row.skill,label:qbLearningPath(path,row.skill)?.label||row.skill},'due')));
     const regular=ordered.filter(row=>!options.skill||row.key===options.skill);
     const candidates=regular.length?regular:qbPathSkills(path).filter(row=>row.items.length).map(row=>({...row,kind:'explore'}));
     const pool=assessmentSkillsPool({path,semester:0},'simulation');
@@ -351,10 +356,10 @@
     for(const row of candidates){
       if(tasks.length>=2)break;
       if(!available.has(row.key)&&!(QabasLearnMaster.lesson(path,row.key)&&row.kind!=='explore'))continue;
-      const activity=candidate(path,row,row.kind,options.parent,pool);
+      const activity=candidate(path,row,row.kind,options.parent,pool,Boolean(options.skill));
       if(activity&&tasks.every(task=>task.route!==activity.route))tasks.push(activity);
     }
-    return tasks;
+    return tasks.slice(0,2);
   }
   function nextStep(path,id,kind,label='ابدأ النشاط') {
     const row=qbLearningPath(path,id);
@@ -362,7 +367,11 @@
     return task?actionButton(task.route,label):actionButton('qb-diagnostic-'+path,label);
   }
   function nextActivity(path,rows,parent=false,forReport=false,skill='') {
-    const [task,alternative]=nextActivities(path,rows,{parent,forReport,skill});
+    return nextCard(nextActivities(path,rows,{parent,forReport,skill}),parent,forReport);
+  }
+  function nextCard(tasks,parent=false,forReport=false) {
+    const [task,alternative]=tasks;
+    if(!parent&&!forReport&&QabasRoles.role==='student')return compactNextCard(task,alternative);
     const purpose={due:'review',review:'review',examples:'explain',explore:'diagnostic',extend:'extend'}[task?.kind];
     const art=forReport||parent?'':globalThis.QabasVisualV2?.pose(purpose)||'';
     return '<section class="'+(forReport?'qreport-keep':'learning-box')+' qperf-next" data-next-activity="'+(task?.kind||'none')+'">'+
@@ -378,14 +387,38 @@
         actionButton(alternative.route,alternative.button,alternative.icon)+'</details>':'')):
       '<p>أدلة غير كافية. لا يتوفر نشاط مناسب لهذا الاختيار حاليًا.</p>')+'</section>';
   }
+  function compactNextCard(task,alternative) {
+    const purpose={resume:'think','lesson-resume':'explain',due:'review',review:'review',examples:'explain',explore:'diagnostic',extend:'extend'}[task?.kind];
+    const art=globalThis.QabasVisualV2?.pose(purpose)||'';
+    const reason=entry=>entry.kind==='explore'&&!entry.observed?'لنكتشف ما تعرفه في ٥ دقائق.':entry.reason;
+    return '<section class="learning-box qperf-next qperf-next-compact" data-next-activity="'+(task?.kind||'none')+'">'+art+
+      '<div class="qperf-next-copy"><h3>خطوتي القادمة</h3>'+
+      (task?'<div class="qperf-next-main"><div><p><strong>'+esc(task.label)+'</strong></p><p>'+esc(reason(task))+'</p>'+
+      (task.minutes&&task.kind!=='explore'?'<p class="qperf-next-time">نحو '+arNum(task.minutes)+' دقائق.</p>':'')+'</div>'+
+      actionButton(task.route,task.button,task.icon,'primary')+'</div>'+
+      (alternative?'<details><summary>تغيير النشاط</summary><p>'+esc(alternative.label)+' · '+esc(reason(alternative))+'</p>'+
+      actionButton(alternative.route,alternative.button,alternative.icon,'secondary')+'</details>':''):
+      '<p>اختر درسًا أو مهارة لتجد النشاط المناسب.</p>')+'</div></section>';
+  }
   function homeNext() {
-    const lastSession=(readAttempts()||[]).find(row=>row.mode==='simulation'&&subjects.includes(row.id));
+    const attempts=readAttempts()||[];
     const lastSubject=qbRead('last-subject','');
-    const path=lastSession?.id||(subjects.includes(lastSubject)?lastSubject:'');
-    if(path) return nextActivity(path,qbMapData(path));
-    return '<section class="learning-box qperf-next" data-next-activity="explore"><h3>خطوتي القادمة</h3>'+
-      '<p>أدلة غير كافية. اختر الصف والمادة لتبدأ تشخيصًا قصيرًا.</p>'+
-      '<div class="q-workspace-actions">'+subjects.map(id=>link(id,[],'setup',subjectTitle(id),{per:minimum})).join('')+'</div></section>';
+    const lesson=qbResumeLesson();
+    const ordered=[...new Set([lastSubject,...attempts.map(row=>row.id),...subjects])].filter(path=>subjects.includes(path));
+    const relevant=ordered.filter(path=>path===lastSubject||attempts.some(row=>row.id===path)||
+      lesson?.path===path||qbStoredEvidence(path).length||qbResumeActivity(path,true)||
+      qbReviewRows(path,false).some(row=>!row.resolved&&row.due<=Date.now()));
+    if(relevant.length){
+      const tasks=relevant.flatMap(path=>nextActivities(path,qbMapData(path))).sort((a,b)=>priority(a)-priority(b));
+      const distinct=[...new Map(tasks.map(task=>[task.route,task])).values()];
+      if(distinct.length)return nextCard(distinct);
+    }
+    return '<section class="learning-box qperf-next qperf-next-compact" data-next-activity="explore">'+
+      (globalThis.QabasVisualV2?.pose('diagnostic')||'')+'<div class="qperf-next-copy"><h3>خطوتي القادمة</h3>'+
+      '<p>لنكتشف ما تعرفه في ٥ دقائق.</p><form class="qperf-next-choose" onsubmit="event.preventDefault();goPage(QabasDiagnostics.route(this.elements.subject.value,[],\'setup\'))">'+
+      '<label>الصف والمادة<select required name="subject"><option value="">اختر الصف والمادة</option>'+
+      subjects.map(id=>'<option value="'+id+'">'+esc(subjectTitle(id))+'</option>').join('')+'</select></label>'+
+      '<button class="btn primary" data-action-priority="primary" type="submit">'+QabasIcons.html('diagnostic')+' ابدأ التشخيص</button></form></div></section>';
   }
   function facts(row) {
     return row.observed?`<p>${arNum(row.count)} مجابة · ${arNum(row.correct)} صحيحة · ${arNum(row.wrong)} خاطئة · ${arNum(row.partial)} جزئية
@@ -488,5 +521,5 @@
       ${training.length?`<h4>التدريبات المنجزة</h4><ul>${training.map(attempt=>`<li>${qbDate.format(attempt.date)} |
       ${attempt.selectedSkills.map(key=>esc(known.get(key)?.label || key)).join('، ')} | ${arNum(attempt.total)} سؤال</li>`).join('')}</ul>`:''}</section>`;
   }
-  globalThis.QabasDiagnostics=Object.freeze({subjects,skill,link,route,read,keyOf,prepare,questions,show,snapshot,run,measure,measuredText,trainingInstruction,nextStep,nextActivity,nextActivities,homeNext,cards,summary,performance,reportDomains,record,profile,progress});
+  globalThis.QabasDiagnostics=Object.freeze({subjects,skill,link,route,read,keyOf,prepare,questions,show,snapshot,run,measure,measuredText,trainingInstruction,nextStep,nextActivity,nextActivities,nextCard,homeNext,cards,summary,performance,reportDomains,record,profile,progress});
 })();

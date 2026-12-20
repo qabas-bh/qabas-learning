@@ -51,6 +51,17 @@
   }
 }
 .qabas-avatar.qv2-context-art { max-inline-size: 120px; max-block-size: 120px; }
+/* The student's profile portrait already identifies the route in the upper bar. */
+@media screen {
+  body:has(.qabas-student-profile:not([hidden])):not(:has(#challengeBody[data-floating-activity], :fullscreen))
+    #detailView > .qv2-context:has(> .qabas-avatar.qv2-context-art) {
+    grid-template-columns:minmax(0,1fr);
+  }
+  body:has(.qabas-student-profile:not([hidden])):not(:has(#challengeBody[data-floating-activity], :fullscreen))
+    #detailView > .qv2-context > .qabas-avatar.qv2-context-art { display:none; }
+  body:has(.qabas-student-profile:not([hidden])):not(:has(#challengeBody[data-floating-activity], :fullscreen))
+    #detailView > .qv2-context:has(> .qabas-avatar.qv2-context-art) > .subject-heading-content { grid-column:1; }
+}
 .qabas-avatar.qabas-student-profile-avatar {
   inline-size:52px;
   box-shadow:inset 0 0 0 1px var(--q-ui-line, #dfcda1);

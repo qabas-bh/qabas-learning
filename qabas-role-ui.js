@@ -140,10 +140,22 @@
       QabasIcons.html(icon||QabasIcons.forRoute(route,R.role))+'</span><h3>'+heading+'</h3>'+
       (description?'<p>'+description+'</p>':'')+cardArrow+'</'+tag+'>';
   }
+  function serviceLink([route,title,,icon]) {
+    const tag=route==='install'?'button':'a';
+    const target=tag==='button'?'type="button" data-qabas-install aria-haspopup="dialog"':
+      'href="#'+QabasPrint.escape(route)+'"';
+    const label=QabasPrint.escape(title);
+    return '<'+tag+' class="btn secondary qabas-guide-service" '+target+
+      ' data-qabas-destination="'+QabasPrint.escape(route)+'" aria-label="'+label+'">'+
+      QabasIcons.html(icon)+'<span>'+label+'</span></'+tag+'>';
+  }
   function home(nav) {
     nav.dataset.role=R.role;
-    nav.innerHTML=R.destinations().map((tier,index)=>'<div class="home-card-grid" data-home-tier="'+
-      ['primary','learning','services'][index]+'">'+tier.map(entry=>cardLink(entry)).join('')+'</div>').join('');
+    const [primary,learning,services]=R.destinations();
+    nav.innerHTML=[primary,learning].map((tier,index)=>'<div class="home-card-grid" data-home-tier="'+
+      ['primary','learning'][index]+'">'+tier.map(entry=>cardLink(entry)).join('')+'</div>').join('')+
+      '<details class="qabas-guide-services"><summary>خدمات المنصة</summary><div class="qabas-guide-service-links">'+
+      [...services,['school-help','مساعدة قَبَس','','teacher-guide']].map(serviceLink).join('')+'</div></details>';
     renderIdentity(document.getElementById('qabasRoleHomeTitle'));
     const upper=nav.closest('.entry-layout')?.querySelector('[data-qabas-role-top]');
     globalThis.QabasVisualV2?.home(upper,R.role);

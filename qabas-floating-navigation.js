@@ -6,18 +6,18 @@
   const homeTab=['qabas-guide','الرئيسية','home',/^qabas-guide$/];
   const tabs={
     student:[
-      ['learning-hub~learn','تعلّم وأتقن','lessons',/^(?:learning-hub~learn|qb-(?:lessons|desk|study|diagnostic|skills-practice|labs)-)/,'qb-lessons'],
+      ['learning-hub~learn','أتعلّم','lessons',/^(?:learning-hub~learn|qb-(?:lessons|desk|study|diagnostic|skills-practice|labs)-)/],
       ['games','الألعاب','games',/^(?:games|fourth-math-games|qb-(?:skills-)?games-|science-games-|star-play|play)/],
       ['progress','ملفي','progress',/^(?:progress(?:$|~)|mastery(?:$|~)|qb-(?:map|review|mistakes)-)/]
     ],
     teacher:[
-      ['teachers','رفيق المعلم','classes',/^teachers(?:$|~)/],
+      ['teachers','دليل المعلم','classes',/^teachers(?:$|~)/],
       ['learning-hub~assessment-tools','التقويم','assessment',/^(?:learning-hub~assessment-tools|qb-(?:diagnostic|teacher-worksheet|teacher-exam|full)-?|simulation-|worksheet-|grade[48]-(?:math|science)-bank[^~]*~.*\bintent=(?:simulation|worksheet)\b)/],
       ['qb-teacher~class','التقارير','reports',/^qb-teacher~(?:class|student|report)/]
     ],
     parent:[
       ['progress','رحلة ابني','progress',/^(?:progress(?:$|~)|qb-parent-)/],
-      ['guide','دعم ابني','family',/^(?:guide|family-mastery|training|paper-assessment|daily)(?:$|~)/]
+      ['guide','مساندة ابني','family',/^(?:guide|family-mastery|training|paper-assessment|daily)(?:$|~)/]
     ]
   };
   const artBase=new URL('./assets/visual-v2/icons/',document.currentScript.src);
@@ -138,12 +138,11 @@
       this.bar.replaceChildren();
       this.routeButtons.clear();
       for(const tab of [homeTab,...tabs[role]]) {
-        const [route,label,key,,subjectRoute]=tab;
+        const [route,label,key]=tab;
         const button=control(label,key);
+        button.title=QabasRoles.journey(route,role)?.[1]||label;
         button.addEventListener('click',()=>{
-          const subject=globalThis.qbRead?.('last-subject','');
           let target=route;
-          if (subjectRoute && /^timss[48](?:math|science)$/.test(subject)) target=subjectRoute+'-'+subject;
           if (route==='games' && this.gameDirectory) target=this.gameDirectory;
           if (!this.hasAttribute('home-href') && location.hash!=='#'+target) QabasNavigation.preserveOnReplace(target);
           this.navigate(target);
@@ -183,25 +182,34 @@
       heading.append(close);
       const grid=document.createElement('div');
       grid.className='qabas-mobile-more-grid';
-      const add=(label,key,action)=>{
+      const add=(label,key,action,container=grid,route='')=>{
         const button=control(label,key);
+        if(route) button.dataset.moreDestination=route;
         button.addEventListener('click',()=>this.dismiss(action));
-        grid.append(button);
+        container.append(button);
       };
       const used=new Set([homeTab[0],...tabs[this.currentRole].map(tab=>tab[0])]);
-      for(const [route,label,,key] of (QabasRoles.destinations()||[]).flat()) {
-        if (used.has(route) || !QabasRoles.allowed(route) || ['qb-settings','story'].includes(route)) continue;
-        used.add(route);
-        add(label,key,()=>this.navigate(route));
+      const [primary,learning,services]=QabasRoles.destinations(this.currentRole);
+      const shortcuts=document.createElement('details');
+      shortcuts.className='qabas-mobile-more-shortcuts';
+      const summary=document.createElement('summary');
+      summary.textContent='أدوات المسار';
+      const shortcutGrid=document.createElement('div');
+      shortcutGrid.className='qabas-mobile-more-grid';
+      shortcuts.append(summary,shortcutGrid);
+      for(const [entries,container] of [[services,grid],[[...primary,...learning],shortcutGrid]]) {
+        for(const [route,label,,key] of entries) {
+          if (used.has(route) || !QabasRoles.allowed(route)) continue;
+          used.add(route);
+          add(label,key,()=>this.navigate(route),container,route);
+        }
       }
-      add('إعدادات القراءة','settings',()=>this.navigate('qb-settings'));
       add('البحث في المنصة','search',()=>{
         const search=document.getElementById('qabasSearchTrigger');
         if(search?.tagName==='BUTTON') search.click();
         else this.navigate('search');
       });
-      add('مساعدة قَبَس','teacher-guide',()=>this.navigate('school-help'));
-      add('عن قَبَس','vision',()=>this.navigate('story'));
+      add('مساعدة قَبَس','teacher-guide',()=>this.navigate('school-help'),grid,'school-help');
       add('تغيير المسار','switch',()=>{
         if (this.hasAttribute('home-href')) this.navigate('qabas-roles');
         else QabasRoleUI.choose();
@@ -224,6 +232,7 @@
         appearance.append(button);
       }
       panel.append(heading,appearance,grid);
+      if(shortcutGrid.childElementCount)panel.append(shortcuts);
       this.sheet.replaceChildren(panel);
       this.syncTheme();
       this.sheet.showModal();

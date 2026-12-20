@@ -45,7 +45,7 @@ async function run(){
    const saved=await page.evaluate(()=>qbLessonResume());
    assert.equal(saved.tool,'watch');assert.equal(saved.visual.checking,true);
    await page.goto(base+'#qabas-guide');
-   const resume=page.getByRole('button',{name:'تابع درسَك',exact:true});
+   const resume=page.getByRole('button',{name:'متابعة الدرس',exact:true});
    await resume.click();
    await quiz.waitFor({state:'visible'});
    assert.equal(await answers.nth(0).getAttribute('data-qvl-answer'),'wrong');

@@ -201,7 +201,7 @@ async function run(){
   assert.equal(await teaching.locator('.qlm-prism-solid > span').count(),6);
   if(shots)await teaching.locator('.qlm-prism').screenshot({path:path.join(shots,'prism-'+width+'.png')});
   await page.goto(base+'#qb-lessons-'+course+'~lesson='+lesson);
-  assert.match(await page.locator('[data-next-activity]').innerText(),/أدلة غير كافية/);
+  assert.match(await page.locator('[data-next-activity]').innerText(),/أدلة غير كافية|لنكتشف ما تعرفه/);
   const prepared=await page.evaluate(({course,lesson})=>{
     const scope=assessmentReadScope(1,'lesson='+lesson,course);
     renderActivity('simulation',course,1,'filtered',false,scope);

@@ -78,7 +78,7 @@
     ['paper-assessment','الاختبار الورقي','paper','assess','tps','simple','طباعة أو تنزيل اختبار من المسار المختار.'],
     ['mastery',{parent:'خطوات حلّ المسألة',student:'خطواتي نحو الإتقان',teacher:'خطوات الطلبة نحو الإتقان'},'mastery','practice','tps','full',{parent:'طبّقا خطوات حلّ المسألة الست.',student:'اختر خطوة مناسبة من رحلة التعلّم.',teacher:'وجّه الطلبة إلى أدوات التشخيص والتدريب والمتابعة.'}],
     ['family-mastery','خطواتي نحو الإتقان','mastery','family','p','simple','خطّطا للتدريب وتابعا التقدّم.'],
-    ['daily','تحدي اليوم','daily','explore','ps','simple',dailyDescription,50],
+    ['daily','تحدّي اليوم','daily','explore','ps','simple',dailyDescription,50],
     ['games','الألعاب التعليمية','games','explore','tps','full','التعلّم من خلال اللعب في الرياضيات والعلوم.'],
     ['fourth-math-games','ألعاب رياضيات الصف الرابع','games','explore','tps','full','سباق المعرفة ومغامرة كنوز الأعداد.'],
     ['progress',{parent:'رحلة ابني التعليمية',student:'ملفي الشخصي'},'progress','progress','ps','simple',{parent:'تابع تقدّم ابنك وإنجازاته وتقاريره التعليمية',student:'تابع تقدّمك وإنجازاتك وتقاريرك.'},58,'تقارير إتقان نتائج'],
@@ -213,7 +213,7 @@
     return applyActiveRole(nextRole,current);
   }
   globalThis.QabasRoles=Object.freeze({roles,roleImage,storage,familyStores,familySource,labels,catalog,learningCompanion,entry,level,title,description,visible,allowed,journey,
-    destinations:()=>homeTiers[role],save,select,activate,sync,
+    destinations:(as=role)=>homeTiers[as],save,select,activate,sync,
     get initial(){return initial;},get role(){return role;},get realm(){return realm();},
     get advanced(){return role==='teacher';},get familyAccess(){return familyAccess;},get version(){return version;},
     onChange:handler=>changeHandlers.add(handler),settings:()=>({...settings})});

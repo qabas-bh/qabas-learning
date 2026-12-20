@@ -70,7 +70,7 @@
   function currentActivity(config,step) {
     const {path,minutes}=config;
     const rows=qbMapData(path);
-    const [next]=QabasDiagnostics.nextActivities(path,rows);
+    const [next]=QabasDiagnostics.nextActivities(path,rows,{skipResume:true});
     const subject=subjectTitle(path);
     const resume=qbResumeActivity(path,true);
     if(resume)return {...resume,reason:'لديك محاولة محفوظة يمكنك متابعتها.',time:null};

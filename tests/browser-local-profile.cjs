@@ -139,8 +139,9 @@ async function main() {
       }
       await page.goto(base + '#qb-lessons-timss4math');
       const learningAvatar = page.locator('.qv2-context-art[data-avatar="grade4_girl_uniform_01"]');
-      await learningAvatar.waitFor();
-      assert.ok(await learningAvatar.evaluate(el => Math.abs(el.offsetWidth - el.offsetHeight) <= 1));
+      await learningAvatar.waitFor({state:'attached'});
+      assert.equal(await learningAvatar.isVisible(),false);
+      await profileEntry.locator('.qabas-avatar').waitFor();
       assert.ok(await page.evaluate(async () => {
         const files = ['grade-4-hd-large', 'grade-8-hd-large'];
         return (await Promise.all(files.map(async file => {
