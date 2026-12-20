@@ -559,12 +559,12 @@ export const expansion={
       const difference=20*0.5**step;
       return {kind:'heat-contact',step,hot:40+difference,cool:40-difference};
     },
-    text:(r,n)=>`لقطة ${n(r.step)} · أ ${n(r.hot)} °س · ب ${n(r.cool)} °س`
+    text:(r,n)=>`لقطة ${n(r.step)} · أ ${n(r.hot)} °س · ب ${n(r.cool)} °س · الفرق ${n(r.hot-r.cool)} °س`
   },
   'lens-focus':{
     inputs:[['البعد البؤري للعدسة (سم)',2,10,1,6],['موضع الشاشة من العدسة (سم)',1,11,1,3]],
     run:(focal,screen)=>({kind:'lens-focus',focal,screen,gap:3*Math.abs(1-screen/focal)}),
-    text:(r,n)=>`الشاشة على بُعد ${n(r.screen)} سم · ${r.gap===0?'تلتقي الأشعة على الشاشة':`تباعد الأشعة ${n(r.gap)} سم · ${r.screen<r.focal?'قبل نقطة الالتقاء':'بعد نقطة الالتقاء'}`}`
+    text:(r,n)=>`الشاشة على بُعد ${n(r.screen)} سم · ${r.gap===0?'تلتقي الأشعة على الشاشة':`بُعد الشعاع الطرفي عن المحور عند الشاشة ${n(r.gap)} سم · ${r.screen<r.focal?'قبل نقطة الالتقاء':'بعد نقطة الالتقاء'}`}`
   },
   'lung-volume':{
     inputs:[['طور التنفّس الهادئ',0,1,1,0,['شهيق','زفير']]],

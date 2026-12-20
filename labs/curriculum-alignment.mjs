@@ -509,7 +509,7 @@ export const alignment = {
   "square-root": [
     "الجذور التربيعية",
     "الجذور التربيعية",
-    "هل يتضاعف ضلع المربع حين تتضاعف مساحته؟",
+    "كيف تتغيّر مساحة المربّع إذا ضاعفنا طول ضلعه؟",
     [
       "الجذور التربيعية"
     ],
@@ -551,7 +551,7 @@ export const alignment = {
   "percentage-change": [
     "النسبة المئوية للتغير",
     "النسبة المئوية للتغير",
-    "هل فرق ٢٠ يعطي نسبة التغير نفسها في كل موقف؟",
+    "هل تعطي الزيادة نفسها النسبة المئوية نفسها عند اختلاف القيمة الأصلية؟",
     [
       "النسبة المئوية للتغير"
     ],
@@ -2019,8 +2019,8 @@ export const alignment = {
     ],
     [
       [
-        "الصفحة 77",
-        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=77"
+        "صفحة الملف 112",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=112"
       ]
     ]
   ],
@@ -2038,7 +2038,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-2025/Maths%20G4%20P2%202025/files/thumb/88.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 112",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=112"
+      ]
+    ]
   ],
   "mixed-number": [
     "الأعداد الكسرية",
@@ -2468,7 +2473,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/MathGr4SB/MathGr4SB/files/thumb/92.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 155",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=155"
+      ]
+    ]
   ],
   "divide-tens": [
     "قسمة مضاعفات ١٠، ١٠٠، ١٠٠٠",
@@ -2484,7 +2494,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-2025/Maths%20G4%20P2%202025/files/thumb/18.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 24",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=24"
+      ]
+    ]
   ],
   "division-estimate": [
     "تقدير ناتج القسمة",
@@ -2521,7 +2536,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-2025/Maths%20G4%20P2%202025/files/thumb/34.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 50",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=50"
+      ]
+    ]
   ],
   "coordinate-distance": [
     "هندسة: المسافات في المستوى الإحداثي",
@@ -2537,7 +2557,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/MATHGr8Student/MATHGr8Student/files/thumb/102.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 120",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=120"
+      ]
+    ]
   ],
   "polygon-similarity": [
     "المضلعات المتشابهة",
@@ -2595,7 +2620,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/MATHGr8Student/MATHGr8Student/files/thumb/176.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 232",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=232"
+      ]
+    ]
   ],
   "polygon-interior": [
     "المضلعات والزوايا",
@@ -2779,7 +2809,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/MATHGr8Student/MATHGr8Student/files/thumb/65.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 67",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=67"
+      ]
+    ]
   ],
   "bound-square-root": [
     "تقدير الجذور التربيعية",
@@ -2879,7 +2914,20 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SCGr4SB/SCGr4SB/files/thumb/112.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 179",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf#page=179"
+      ],
+      [
+        "صفحة الملف 180",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf#page=180"
+      ],
+      [
+        "صفحة الملف 181",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf#page=181"
+      ]
+    ]
   ],
   "balanced-food": [
     "الغذاء والصحة والمرض",
@@ -2895,7 +2943,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SCGr4SB/SCGr4SB/files/thumb/119.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 187",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf#page=187"
+      ]
+    ]
   ],
   "habitat-adaptation": [
     "تكيفات المخلوقات الحية",
@@ -2974,7 +3027,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_2/e_books/SC-G4-P2-2023/SC%20G4%20P2%202023/files/thumb/123.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 166",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_2/e_books/SC-G4-P2-TG/SC-G4-P2-TG.pdf#page=166"
+      ]
+    ]
   ],
   "defense-barriers": [
     "المناعة والمرض",
@@ -3032,7 +3090,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_2/e_books/Science-G8-P2--2020/Science%20G8%20P2%20%202020/files/thumb/91.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 87",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_2/e_books/SC-G8-P2-TG/SC-G8-P2-TG.pdf#page=87"
+      ]
+    ]
   ],
   "runoff-path": [
     "التلوث",
@@ -3437,7 +3500,16 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-2014(1)/Maths%20G8%20P2%202014/files/thumb/137.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 200",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=200"
+      ],
+      [
+        "صفحة الملف 203",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=203"
+      ]
+    ]
   ],
   "deviation-spread": [
     "مقاييس التشتت",
@@ -3579,7 +3651,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/MathGr4SB/MathGr4SB/files/thumb/119.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 206",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=206"
+      ]
+    ]
   ],
   "translate-multiplicative": [
     "تعابير الضرب والقسمة الجبرية",
@@ -3611,7 +3688,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/MathGr4SB/MathGr4SB/files/thumb/131.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 185",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=185"
+      ]
+    ]
   ],
   "estimate-product-one": [
     "تقدير ناتج الضرب",
@@ -3669,7 +3751,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/MathGr4SB/MathGr4SB/files/thumb/166.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 252",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=252"
+      ]
+    ]
   ],
   "multiply-multiple-ten": [
     "الضرب في مضاعفات العشرة",
@@ -3727,7 +3814,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/MathGr4SB/MathGr4SB/files/thumb/186.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 284",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=284"
+      ]
+    ]
   ],
   "multiply-large-two": [
     "ضرب الأعداد الكبيرة",
@@ -3764,7 +3856,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-2025/Maths%20G4%20P2%202025/files/thumb/26.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 36",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=36"
+      ]
+    ]
   ],
   "division-three-digits": [
     "القسمة (الناتج مكون من ثلاثة أرقام)",
@@ -3780,7 +3877,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-2025/Maths%20G4%20P2%202025/files/thumb/31.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 45",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=45"
+      ]
+    ]
   ],
   "decimal-mixed": [
     "الأعداد الكسرية والكسور العشرية",
@@ -3944,7 +4046,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/MATHGr8Student/MATHGr8Student/files/thumb/69.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 73",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=73"
+      ]
+    ]
   ],
   "reverse-plan": [
     "خطة حل المسألة (الحل العكسي)",
@@ -3997,7 +4104,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/MATHGr8Student/MATHGr8Student/files/thumb/126.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 156",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=156"
+      ]
+    ]
   ],
   "percent-proportion": [
     "الجبر: التناسب المئوي",
@@ -4013,7 +4125,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/MATHGr8Student/MATHGr8Student/files/thumb/155.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 198",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=198"
+      ]
+    ]
   ],
   "mental-percent": [
     "إيجاد النسبة المئوية ذهنيًا",
@@ -4029,7 +4146,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/MATHGr8Student/MATHGr8Student/files/thumb/159.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 205",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=205"
+      ]
+    ]
   ],
   "estimate-percent": [
     "النسبة المئوية والتقدير",
@@ -4066,7 +4188,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/MATHGr8Student/MATHGr8Student/files/thumb/165.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 211",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=211"
+      ]
+    ]
   ],
   "logic-plan-grade8": [
     "خطة حل المسألة (استعمال الاستدلال المنطقي)",
@@ -4082,7 +4209,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/MATHGr8Student/MATHGr8Student/files/thumb/185.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 241",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=241"
+      ]
+    ]
   ],
   "construct-triangle": [
     "إنشاءات هندسية: رسم مثلث",
@@ -4135,7 +4267,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/MathGr4SB/MathGr4SB/files/thumb/21.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 43",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=43"
+      ]
+    ]
   ],
   "choose-place-plan": [
     "استقصاء حل المسألة: اختيار خطة",
@@ -4151,7 +4288,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/MathGr4SB/MathGr4SB/files/thumb/33.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 66",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=66"
+      ]
+    ]
   ],
   "exact-or-estimate": [
     "مهارة حل المسألة: التقدير أو الإجابة الدقيقة",
@@ -4167,7 +4309,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/MathGr4SB/MathGr4SB/files/thumb/45.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 87",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=87"
+      ]
+    ]
   ],
   "organized-table-grade4": [
     "خطة حل المسألة: إنشاء جدول",
@@ -4183,7 +4330,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/MathGr4SB/MathGr4SB/files/thumb/69.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 128",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=128"
+      ]
+    ]
   ],
   "represent-parts": [
     "خطة حل المسألة: تمثيل المسألة",
@@ -4199,7 +4351,16 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/MathGr4SB/MathGr4SB/files/thumb/109.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 177",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=177"
+      ],
+      [
+        "صفحة الملف 180",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=180"
+      ]
+    ]
   ],
   "check-product": [
     "مهارة حل المسألة: معقولية الإجابة",
@@ -4215,7 +4376,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/MathGr4SB/MathGr4SB/files/thumb/148.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 223",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=223"
+      ]
+    ]
   ],
   "choose-grouping-plan": [
     "استقصاء حل المسألة: اختيار خطة",
@@ -4231,7 +4397,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/MathGr4SB/MathGr4SB/files/thumb/161.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 244",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=244"
+      ]
+    ]
   ],
   "represent-product": [
     "خطة حل المسألة: تمثيل المسألة",
@@ -4247,7 +4418,16 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/MathGr4SB/MathGr4SB/files/thumb/179.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 275",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=275"
+      ],
+      [
+        "صفحة الملف 276",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=276"
+      ]
+    ]
   ],
   "guess-check-grade4": [
     "خطة حل المسألة (التخمين ثم التحقق)",
@@ -4263,7 +4443,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-2025/Maths%20G4%20P2%202025/files/thumb/21.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 29",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=29"
+      ]
+    ]
   ],
   "choose-division-plan": [
     "استقصاء حل المسألة (اختيار خطة)",
@@ -4279,7 +4464,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-2025/Maths%20G4%20P2%202025/files/thumb/29.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 44",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=44"
+      ]
+    ]
   ],
   "shape-pattern-plan": [
     "خطة حل المسألة (البحث عن نمط)",
@@ -4295,7 +4485,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-2025/Maths%20G4%20P2%202025/files/thumb/47.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 76",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=76"
+      ]
+    ]
   ],
   "ordered-list-plan": [
     "خطة حل المسألة (إنشاء قائمة منظمة)",
@@ -4311,7 +4506,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-2025/Maths%20G4%20P2%202025/files/thumb/71.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 116",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=116"
+      ]
+    ]
   ],
   "measurement-logic": [
     "خطة حل المسألة (الاستدلال المنطقي)",
@@ -4327,7 +4527,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-2025/Maths%20G4%20P2%202025/files/thumb/112.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 173",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=173"
+      ]
+    ]
   ],
   "fraction-drawing-plan": [
     "خطة حل المسألة (رسم صورة)",
@@ -4343,7 +4548,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-2025/Maths%20G4%20P2%202025/files/thumb/129.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 204",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=204"
+      ]
+    ]
   ],
   "choose-fraction-plan": [
     "استقصاء حل المسألة (اختيار خطة)",
@@ -4359,7 +4569,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-2025/Maths%20G4%20P2%202025/files/thumb/157.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 232",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=232"
+      ]
+    ]
   ],
   "decimal-model-plan": [
     "خطة حل المسألة (إنشاء نموذج)",
@@ -4375,7 +4590,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-2025/Maths%20G4%20P2%202025/files/thumb/171.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 258",
+        "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=258"
+      ]
+    ]
   ],
   "simpler-area-plan": [
     "خطة حل المسألة (حل مسألة أبسط)",
@@ -4391,7 +4611,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-2014(1)/Maths%20G8%20P2%202014/files/thumb/23.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 29",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=29"
+      ]
+    ]
   ],
   "guess-check-grade8": [
     "خطة حل المسألة (التخمين والتحقق)",
@@ -4407,7 +4632,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-2014(1)/Maths%20G8%20P2%202014/files/thumb/78.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 112",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=112"
+      ]
+    ]
   ],
   "algebra-model-plan": [
     "خطة حل المسألة (إنشاء نموذج)",
@@ -4423,7 +4653,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-2014(1)/Maths%20G8%20P2%202014/files/thumb/128.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 188",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=188"
+      ]
+    ]
   ],
   "organized-table-grade8": [
     "خطة حل المسألة (إنشاء جدول)",
@@ -4439,7 +4674,12 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-2014(1)/Maths%20G8%20P2%202014/files/thumb/146.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 216",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=216"
+      ]
+    ]
   ],
   "probability-model-plan": [
     "خطة حل المسألة (تمثيل مسألة)",
@@ -4455,6 +4695,11 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-2014(1)/Maths%20G8%20P2%202014/files/thumb/199.jpg"
       ]
     ],
-    []
+    [
+      [
+        "صفحة الملف 294",
+        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=294"
+      ]
+    ]
   ]
 };

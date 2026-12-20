@@ -1,3 +1,4 @@
+import {renderComparison} from './comparison.mjs';
 import {labGlyph} from './lab-identity.mjs?v=semantic-icons';
 import {explanations} from './learn.mjs';
 import {wireDirectTools} from './direct-tools.mjs';
@@ -212,8 +213,10 @@ function showExperiment(container,lab,adapter) {
               <label>العلامة الأولى <input type="range" min="0" max="24" step="0.1" value="1" data-wave-range></label>
               <label>العلامة الثانية <input type="range" min="0" max="24" step="0.1" value="9" data-wave-range></label>
               <p data-wave-readout aria-live="polite"></p></details>`:''}
+            ${lab.id==='lens-focus'?'<p class="q-lab-tool-note">اقرأ المسافة على المحور الأفقي. يتغيّر مقياس الارتفاع لتظهر الأشعة كاملة.</p>':''}
             ${lab.id==='work-energy'?'<p class="q-lab-tool-note">اسحب الصندوق أو غيّر الإزاحة بالمؤشر.</p>':''}
             <div class="q-lab-actions">
+              <button type="button" class="btn secondary" data-replace-reading hidden>استبدل أقدم قراءة بالقراءة الحالية</button>
               <button type="button" class="btn primary" data-capture${automatic?' hidden':''}>سجّل الملاحظة</button>
               <button type="button" class="btn ${automatic?'primary':'secondary'}" data-go="2" disabled>استنتج</button>
             </div>
@@ -223,11 +226,12 @@ function showExperiment(container,lab,adapter) {
       <section data-panel="2" hidden>
         <h4 class="q-lab-section-title">استنتج من تجربتك</h4>
         <details><summary>ملاحظاتي</summary><ol class="q-lab-log" data-log></ol></details>
-        <details data-comparison><summary>قارن إعدادات قراءتين</summary>
+        <details data-comparison><summary>قارن قراءتين ونتيجتيهما</summary>
           <div class="q-lab-comparison-selects">
             <label>القراءة الأولى <select data-comparison-first></select></label>
             <label>القراءة الثانية <select data-comparison-second></select></label>
           </div>
+          <div data-comparison-results></div>
           <ul data-comparison-output aria-live="polite"></ul>
         </details>
         <form data-verify novalidate>
@@ -408,6 +412,8 @@ function showExperiment(container,lab,adapter) {
     const entries=[...observations.values()];
     const [first,last]=compareChoices.map(select=>entries[select.value]);
     const list=find('[data-comparison-output]');
+    const outcomes=find('[data-comparison-results]');
+    outcomes.replaceChildren();
     list.replaceChildren();
     if(!first||!last||first===last){
       const row=document.createElement('li');
@@ -415,6 +421,9 @@ function showExperiment(container,lab,adapter) {
       list.append(row);
       return;
     }
+    const results=[first,last].map(v=>evaluate(lab.id,v.slice(0,spec.length)));
+    const descriptions=compareChoices.map(select=>find('[data-log]').children[select.value].firstElementChild.textContent);
+    renderComparison(outcomes,lab.id,results,descriptions,num);
     first.forEach((value,i)=>{
       if(i>=spec.length||value===last[i])return;
       const row=document.createElement('li');
@@ -426,9 +435,9 @@ function showExperiment(container,lab,adapter) {
       row.textContent='الحرارة ثابتة تقريبًا مع تغيّر كمية كل حالة.';
       list.append(row);
     }
-    if(list.children.length>1){
+    if(!evidencePair(lab.id,[first,last])){
       const tip=document.createElement('li');
-      tip.textContent='لمعرفة أثر عامل واحد، ثبّت القيم الأخرى وسجّل قراءة جديدة.';
+      tip.textContent=evidenceGuidance(lab.id);
       list.append(tip);
     }
   }
@@ -441,6 +450,7 @@ function showExperiment(container,lab,adapter) {
     });
     const pair=qualifyingPair();
     if(pair){
+      if(lab.id==='solution'&&values[pair[0]][1]>values[pair[1]][1])pair.reverse();
       const selected=compareChoices.map(select=>values[select.value]);
       if(lab.id==='solution'||selected.some(value=>!value)||!evidencePair(lab.id,selected))
         compareChoices.forEach((select,i)=>select.value=pair[i]);
@@ -642,16 +652,25 @@ function showExperiment(container,lab,adapter) {
     input.addEventListener('change',finishReading);
   }
   for(const button of container.querySelectorAll('[data-go]')) button.onclick=()=>showStage(Number(button.dataset.go));
-  function recordObservation(manual){
+  function recordObservation(manual,replaceOldest=false){
     clearTimeout(autoPending);
     const values=read();
     const result=evaluate(lab.id,values);
     const sample=water?.sample();
     if(sample)values.push(Math.round(sample.energy));
     const key=values.join(',');
+    const replace=find('[data-replace-reading]');
+    replace.hidden=true;
     if(!result || observations.has(key)) return;
+    if(replaceOldest&&observations.size===12&&!qualified()){
+      const oldest=observations.keys().next().value;
+      observations.delete(oldest);
+      rulerReadings.delete(oldest);
+      find('[data-log]').firstElementChild.remove();
+    }
     if(observations.size>=12) {
-      QabasActionDialog.notify(find('[data-save]'),qualified()?'سجل الملاحظات ممتلئ. يمكنك الاستنتاج أو إعادة التجربة.':'سجل الملاحظات ممتلئ. أعد التجربة لتسجّل المقارنة المطلوبة.');
+      replace.hidden=qualified();
+      QabasActionDialog.notify(find('[data-save]'),qualified()?'سجل الملاحظات ممتلئ. يمكنك الاستنتاج أو إعادة التجربة.':'سجل الملاحظات ممتلئ. يمكنك استبدال أقدم قراءة لإكمال المقارنة.');
       return;
     }
     observations.set(key,values);
@@ -678,6 +697,7 @@ function showExperiment(container,lab,adapter) {
     refreshReport();
     refreshPhases();
   }
+  find('[data-replace-reading]').onclick=()=>recordObservation(true,true);
   find('[data-capture]').onclick=()=>recordObservation(true);
   function saveResult(correct) {
     const saved=adapter.save({lab:lab.id,lesson:lab.lesson,date,sessionOrdinal,
@@ -796,6 +816,7 @@ function showExperiment(container,lab,adapter) {
       safe:'متابعة التجربة',accept:'إعادة التجربة',tone:'danger',icon:'restart',trigger:event.currentTarget})) return;
     if(!container.isConnected) return;
     observations.clear();
+    find('[data-replace-reading]').hidden=true;
     find('[data-evidence-guidance]').hidden=true;
     rulerReadings.clear();
     clearTimeout(autoPending);

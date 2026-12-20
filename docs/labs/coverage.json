@@ -4402,7 +4402,7 @@
       "explanation": "implemented",
       "technical": "browser_passed_emulation",
       "approval": "awaiting_review",
-      "targetConcept": "هل يتضاعف ضلع المربع حين تتضاعف مساحته؟"
+      "targetConcept": "كيف تتغيّر مساحة المربّع إذا ضاعفنا طول ضلعه؟"
     },
     "iconReview": {
       "previous": "area",
@@ -5012,7 +5012,7 @@
       "explanation": "implemented",
       "technical": "browser_passed_emulation",
       "approval": "awaiting_review",
-      "targetConcept": "هل فرق ٢٠ يعطي نسبة التغير نفسها في كل موقف؟"
+      "targetConcept": "هل تعطي الزيادة نفسها النسبة المئوية نفسها عند اختلاف القيمة الأصلية؟"
     },
     "iconReview": {
       "previous": "bars",

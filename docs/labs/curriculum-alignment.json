@@ -3,7 +3,7 @@
   "count": 222,
   "coverage": {
     "student": 222,
-    "teacher": 153,
+    "teacher": 198,
     "terms": 19
   },
   "classic": [
@@ -1177,8 +1177,8 @@
       "unit": "الأعداد الحقيقية ونظرية فيثاغورس",
       "lesson": "الجذور التربيعية",
       "textbookLesson": "الجذور التربيعية",
-      "objective": "هل يتضاعف ضلع المربع حين تتضاعف مساحته؟",
-      "skill": "هل يتضاعف ضلع المربع حين تتضاعف مساحته؟",
+      "objective": "كيف تتغيّر مساحة المربّع إذا ضاعفنا طول ضلعه؟",
+      "skill": "كيف تتغيّر مساحة المربّع إذا ضاعفنا طول ضلعه؟",
       "vocabulary": [
         "الجذور التربيعية"
       ],
@@ -1219,7 +1219,7 @@
       },
       "design": {
         "type": "نمذجة رياضية ثنائية",
-        "interaction": "غيّر الضلع وقارن عدد مربعات الوحدة مع قراءة الجذر."
+        "interaction": "ضاعف طول الضلع، وقارن عدد مربعات الوحدة والجذر التربيعي للمساحة في الحالتين."
       },
       "functionTest": "مرت جولة استقصاء المتصفح على مقاسات الحاسوب واللوحي والهاتف",
       "approval": "مطابقة مشروطة بنطاق الدليل المثبت، بلا اعتماد ميداني"
@@ -1290,8 +1290,8 @@
       "unit": "النسبة المئوية",
       "lesson": "النسبة المئوية للتغير",
       "textbookLesson": "النسبة المئوية للتغير",
-      "objective": "هل فرق ٢٠ يعطي نسبة التغير نفسها في كل موقف؟",
-      "skill": "هل فرق ٢٠ يعطي نسبة التغير نفسها في كل موقف؟",
+      "objective": "هل تعطي الزيادة نفسها النسبة المئوية نفسها عند اختلاف القيمة الأصلية؟",
+      "skill": "هل تعطي الزيادة نفسها النسبة المئوية نفسها عند اختلاف القيمة الأصلية؟",
       "vocabulary": [
         "النسبة المئوية للتغير"
       ],
@@ -1333,7 +1333,7 @@
       },
       "design": {
         "type": "نمذجة رياضية ثنائية",
-        "interaction": "غيّر الأصل والجديد وقارن العمودين ونسبة التغير."
+        "interaction": "اختر قيمتين أصليتين مختلفتين وأضف المقدار نفسه إلى كل منهما، ثم قارن نسبتي التغيّر."
       },
       "functionTest": "مرت جولة استقصاء المتصفح على مقاسات الحاسوب واللوحي والهاتف",
       "approval": "مطابقة مشروطة بنطاق الدليل المثبت، بلا اعتماد ميداني"
@@ -5316,8 +5316,8 @@
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
           "pages": [
             {
-              "label": "الصفحة 77",
-              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=77"
+              "label": "صفحة الملف 112",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=112"
             }
           ],
           "status": "صفحة دليل مساندة مثبتة"
@@ -5371,8 +5371,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 112",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=112"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة يمر المستقيم الثاني بالنقطة وبالاتجاه الأفقي نفسه، والمسافة العمودية ثابتة.",
@@ -6624,8 +6629,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 155",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=155"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة يعتمد الاحتمال على عدد الكرات الحمراء من أصل ثمان متكافئات فرصة السحب. الحالات الممكنة نوعيًا تشمل المؤكد والمستحيل.",
@@ -6677,8 +6687,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 24",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=24"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة قسمة حاصل ضرب في عشرة أو مئة أو ألف على عامل الجزء الصحيح تعطي ناتج القسمة مضروبًا في القوة نفسها للعشرة.",
@@ -6787,8 +6802,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 50",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=50"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة خوارزمية القسمة على رقم واحد. عند عدم احتواء الجزء المنزلّي على المقسوم عليه نكتب صفرًا في موضعه بعد البدء في كتابة الناتج.",
@@ -6839,8 +6859,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 120",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=120"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة مسافة بين نقطتين وفق فيثاغورس على الضلعين الأفقي والرأسي. تُرسم الإزاحتان على شبكة متساوية التدريج.",
@@ -7003,8 +7028,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 232",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=232"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة تتقابل الزوايا المتساوية بالرأس؛ زاويتان متجاورتان على مستقيم مجموعهما ١٨٠°.",
@@ -7511,8 +7541,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 67",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=67"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة في س + ب/٤ = ج/٤، نطرح ب/٤ من الطرفين مع الحفاظ على مقام مشترك.",
@@ -7792,8 +7827,21 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 179",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf#page=179"
+            },
+            {
+              "label": "صفحة الملف 180",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf#page=180"
+            },
+            {
+              "label": "صفحة الملف 181",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf#page=181"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "اختلاف الطبعة تتبع مراحل نوعية من وظائف أجهزة الجسم الأربعة. يعرض النظام وظيفة العضو أو المسار، دون تقدير أزمنة أو مقادير.",
@@ -7848,8 +7896,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 187",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_1/e_books/SC-G4-P1-TG/SC-G4-P1-TG.pdf#page=187"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "اختلاف الطبعة ربط الكالسيوم والحديد والفوسفور بأمثلة أدوارها في الجسم كما يوردها كتاب الطالب. الاختيارات أمثلة تعليمية ولا تقيس تركيب وجبة. كتاب الطالب",
@@ -8083,8 +8136,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_2/e_books/SC-G4-P2-TG/SC-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 166",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_2/e_books/SC-G4-P2-TG/SC-G4-P2-TG.pdf#page=166"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "اختلاف الطبعة تمثل الخطوات قالبًا غائرًا في رسوبيات تتماسك بعد تحلل الجزء الذي ترك الطبعة. الصورة دليل مستقل على طبعة حفرية حقيقية.",
@@ -8261,8 +8319,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_2/e_books/SC-G8-P2-TG/SC-G8-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 87",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_2/e_books/SC-G8-P2-TG/SC-G8-P2-TG.pdf#page=87"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "اختلاف الطبعة الترتيب بعد الولادة يوضّح تغير القدرات والحاجة إلى الدعم، من الرضاعة والطفولة إلى المراهقة والرشد والتقدم في السن. الأعمار تقريبية ومتنوعة ولذلك لا تظهر في النموذج. كتاب الطالب",
@@ -9388,8 +9451,17 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 200",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=200"
+            },
+            {
+              "label": "صفحة الملف 203",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=203"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة رفع وحيدة الحد لقوة يرفع معاملها لتلك القوة ويضرب أس المتغير في الأس الخارجي.",
@@ -9783,8 +9855,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 206",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=206"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة ترجمة الزيادة والنقص إلى تعبير بمتغير ثم التعويض بقيمة معروفة.",
@@ -9889,8 +9966,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 185",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=185"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة استنتاج قاعدة واحدة من أزواج المدخلات والمخرجات، ثم اختبار صلاحيتها على السطر الأخير.",
@@ -10056,8 +10138,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 252",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=252"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة الصفر في منزلة وسطية جزء من كتابة العدد. ناتج ضرب ذلك الجزء صفر، وبقية المنازل تحسب من قيمها.",
@@ -10222,8 +10309,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 284",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=284"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة ضرب عدد ثلاثي الأرقام في عاملي الآحاد والعشرات من العدد الآخر ثم جمع الجزأين.",
@@ -10331,8 +10423,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 36",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=36"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة قسمة عدد على رقم واحد بالقيمة المنزلية. يكوّن النموذج خارج قسمة من رقمين ويعرض الباقي الحقيقي.",
@@ -10384,8 +10481,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 45",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=45"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة تقسيم المقسوم منزلًا منزلًا للحصول على خارج من ثلاثة أرقام، والتحقق بإعادة الضرب.",
@@ -10871,8 +10973,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 73",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=73"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة تمثيل مجموع الأعداد الفردية المتتالية بمربع يكبر صفًا وعمودًا في كل خطوة.",
@@ -11033,8 +11140,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 156",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=156"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة يرسم نموذج صفوف مقاعد مع ممر. حساب الشاغر يتطلب عدّ مواضع المقاعد دون الممر.",
@@ -11085,8 +11197,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 198",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=198"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة التناسب المئوي يربط الجزء بالكل كما تربط النسبة ب١٠٠.",
@@ -11137,8 +11254,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 205",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=205"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة إيجاد ١٥٪ أو ٢٥٪ بجمع أجزاء يسهل حسابها أو باستخدام الربع.",
@@ -11246,8 +11368,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 211",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=211"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة الجواب المعقول لنسبة تقع بين ٢٠٪ و٣٠٪ يجب أن يقع بين حدي القيمتين بعد تطبيقهما على الكل.",
@@ -11297,8 +11424,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 241",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_1/e_books/Maths-G8-P1-TG/Maths-G8-P1-TG.pdf#page=241"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "كتاب الطالب مباشرة استبعاد أشكال لا تحقق القيود الهندسية حتى يبقى المثلث الموافق لها.",
@@ -11460,8 +11592,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 43",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=43"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "أفهم المطالبة، أخطط للجمع، أحسب كلفة عنصرين، وأتحقق بإعادة الطرح.",
@@ -11512,8 +11649,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 66",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=66"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "اختيار جدول ادخار منتظم لتتبع عدد الأيام حتى الهدف، مع تحقق بالضرب والقسمة.",
@@ -11565,8 +11707,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 87",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=87"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "المقارنة بين الإجابة الدقيقة والتقدير للتخطيط، عند ثبات قاعدة تقريب السعرين.",
@@ -11617,8 +11764,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 128",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=128"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "استخدام جدول يربط عدد الأيام وعدد البطاقات لما تتكرر الزيادة يوميًا بالمقدار نفسه.",
@@ -11669,8 +11821,17 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 177",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=177"
+            },
+            {
+              "label": "صفحة الملف 180",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=180"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "تمثيل جانبي للمجموع والجزء المعلوم والجزء المجهول؛ طول الشريط يتناسب مع القيمة.",
@@ -11722,8 +11883,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 223",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=223"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "التحقق من معقولية حاصل ضرب بحدّي أقرب عشرات محيطة للعامل المتغيّر.",
@@ -11775,8 +11941,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 244",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=244"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "اختيار رسم صفوف أو عمليات ضرب لعدّ مجموعات الأشياء المتساوية.",
@@ -11827,8 +11998,17 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 275",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=275"
+            },
+            {
+              "label": "صفحة الملف 276",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_1/e_books/Maths-G4-P1-TG/Maths-G4-P1-TG.pdf#page=276"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "تمثيل الضرب بتوزيعه على عشرات العامل الثاني وآحاده، ثم جمع الناتجين الجزئيين. الأعداد جميعها صحيحة.",
@@ -11879,8 +12059,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 29",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=29"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "التخمين ثم التحقق لكلفة أربع هدايا من نوعين ثابتَي السعر، ومقارنتها بالميزانية.",
@@ -11931,8 +12116,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 44",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=44"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "اختيار القسمة لتوزيع عدد على سعة مركبة ثابتة واحتساب مركبة إضافية عند وجود باقٍ.",
@@ -11982,8 +12172,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 76",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=76"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "تكرار ترتيب أربعة ألوان، وتحديد موضع العنصر داخل الدورة باستخدام موضعه.",
@@ -12033,8 +12228,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 116",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=116"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "إنشاء قائمة بالأزواج المختلفة من ألوان محددة دون تكرار الزوج نفسه بترتيب معكوس.",
@@ -12085,8 +12285,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 173",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=173"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "توحيد وحدات الطول بالسنتيمتر لتحديد الأجسام الموافقة لمعلومة مقارنة.",
@@ -12137,8 +12342,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 204",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=204"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "رسم مجموعة مقسمة بالتساوي، وتعليل أخذ الكسر بعدد الصفوف والأجزاء المتساوية.",
@@ -12189,8 +12399,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 232",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=232"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "اختيار القسمة لإيجاد كسر من مجموعة، والتحقق بجدول المجموعات المتساوية.",
@@ -12241,8 +12456,13 @@
         "teacher": {
           "edition": "طبعة 2013",
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 258",
+              "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_3/Part_2/e_books/Maths-G4-P2-TG/Maths-G4-P2-TG.pdf#page=258"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "إنشاء نموذج لأشرطة بأعشار الوحدة للتعبير عن كمية مكونة من جزأين ومقارنتها بحد.",
@@ -12293,8 +12513,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 29",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=29"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "عد المربعات المحاذية لأضلاع شبكة من أصغرها إلى الأكبر، وإضافة مجاميع الأحجام.",
@@ -12345,8 +12570,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 112",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=112"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "اختيار قيمة مرشحة في معادلة ذات خطوتين ثم حساب يسارها ومقارنته بالهدف.",
@@ -12396,8 +12626,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 188",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=188"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "تكوين أشكال من مربعات متصلة ضلعًا بضلع، وحذف الأشكال المكافئة بالدوران أو الانعكاس لتعداد الأشكال المختلفة.",
@@ -12447,8 +12682,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 216",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=216"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "تنظيم قراءات فردية في جدول تكراري بفترات غير متداخلة للتحقق من عددها في كل فئة.",
@@ -12498,8 +12738,13 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf",
-          "pages": [],
-          "status": "لم تثبت مطابقة صفحة الدليل لهذا المختبر"
+          "pages": [
+            {
+              "label": "صفحة الملف 294",
+              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_3/Part_2/e_books/Maths-G8-P2-TG/Maths-G8-P2-TG.pdf#page=294"
+            }
+          ],
+          "status": "صفحة دليل مساندة مثبتة"
         }
       },
       "scopeReview": "تمثيل أربع محاولات مستقلة متكافئة بجدول من ستة عشر مسارًا ممكنًا وعدّ المسارات الموافقة.",

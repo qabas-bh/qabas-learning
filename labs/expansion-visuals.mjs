@@ -250,7 +250,12 @@ const builders={
     const inputs=[...new Set(r.pairs.map(p=>p[0]))];
     const outputs=[...new Set(r.pairs.map(p=>p[1]))];
     const y=index=>63+45*index;
-    return svg(r.pairs.map(([a,b])=>line(60,y(inputs.indexOf(a)),253,y(outputs.indexOf(b)),'measure')).join('')+
+    return svg(r.pairs.map(([a,b])=>{
+      const from=y(inputs.indexOf(a)),to=y(outputs.indexOf(b));
+      const angle=Math.atan2(to-from,193)*180/Math.PI;
+      return line(60,from,253,to,'measure')+
+        `<path class="axis" transform="rotate(${angle} 253 ${to})" d="M239 ${to-5} l9 5 -9 5"/>`;
+    }).join('')+
       inputs.map((a,i)=>dot(60,y(i))+put(40,y(i)+4,n(a))).join('')+
       outputs.map((b,i)=>dot(253,y(i))+put(275,y(i)+4,n(b))).join('')+
       put(55,28,'المدخلات')+put(252,28,'المخرجات')+
@@ -619,10 +624,10 @@ const builders={
   },
   'air-altitude':(r,n)=>{
     const y=145-r.altitude*0.035;
-    const width=(r.pressure-60)*2.5;
+    const width=r.pressure*1.45; // Linear scale from zero, in kPa.
     return svg(line(49,41,49,146)+seq(4).map(i=>line(49,145-i*35,55,145-i*35)+put(24,149-i*35,n(i))).join('')+
-      dot(49,y,5)+line(54,y,111,y,'measure')+box(142,72,width,25,'q-lab-added')+
-      put(57,24,'ارتفاع (كم)')+put(192,119,'ضغط الهواء')+put(192,147,`${n(Math.round(r.pressure*10)/10)} كيلوباسكال`));
+      dot(49,y,5)+line(54,y,111,y,'measure')+box(127,72,width,25,'q-lab-added')+line(127,99,287,99)+put(127,115,n(0))+
+      put(57,24,'ارتفاع (كم)')+put(204,119,'ضغط الهواء')+put(204,147,`${n(Math.round(r.pressure*10)/10)} كيلوباسكال`));
   },
   'paired-bars':(r,n)=>{
     const labels=['اليوم ١','اليوم ٢','اليوم ٣'];
@@ -701,16 +706,22 @@ const builders={
     return svg(body(44,'أ',r.hot,'#e6a450')+body(193,'ب',r.cool,'#70b8cc')+
       box(127,88,66,18,'q-lab-empty')+line(135,96,185,96,'trace')+
       '<path d="M176 89 l9 7 -9 7" fill="none" class="trace"/>'+
-      put(160,35,'جسمان متصلان ومعزولان')+put(160,168,'اتجاه انتقال الحرارة'));
+      put(160,18,'جسمان معزولان عن المحيط')+
+      // Equal heat capacities in this model. Both bars use the same scale (0–60 °C).
+      [r.hot,r.cool].map((t,i)=>box(44+i*149,55-30*t/60,83,30*t/60,i?'q-lab-base':'q-lab-acid')).join('')+
+      put(160,167,'انتقال الحرارة · سعتان حراريتان متساويتان'));
   },
   'lens-focus':(r,n)=>{
     const center=106,y=84,focus=center+r.focal*16,screen=center+r.screen*16;
-    const rays=[-24,0,24].map(dy=>{
-      const end=dy===0?screen:Math.min(screen,center+(1+50/Math.abs(dy))*(focus-center));
+    // Fit the vertical scale to this lens's farthest screen position.
+    // All three rays reach the screen even at f=2 cm and x=11 cm.
+    const scale=Math.min(8,48/(3*Math.max(1,11/r.focal-1)));
+    const rays=[-3*scale,0,3*scale].map(dy=>{
+      const end=screen;
       const tail=y+dy*(1-(end-center)/(focus-center));
       return `<path d="M25 ${y+dy} H${center} L${end} ${tail}" fill="none" stroke="#ad6e23" stroke-width="2"/>`;
     }).join('');
-    const spots=r.gap===0?dot(screen,y,6):[-8*r.gap,0,8*r.gap].filter(dy=>Math.abs(dy)<=50).map(dy=>dot(screen,y+dy,3)).join('');
+    const spots=r.gap===0?dot(screen,y,6):[-scale*r.gap,0,scale*r.gap].map(dy=>dot(screen,y+dy,3)).join('');
     return svg(line(24,y,295,y,'q-lab-guide')+
       `<g data-lens-screen>${box(screen-4,31,8,106,'q-lab-base')}${box(screen-12,27,24,116,'q-lab-hit')}</g>`+
       rays+`<ellipse cx="${center}" cy="${y}" rx="11" ry="49" fill="#9ad1da" fill-opacity=".42" stroke="#48839a"/>`+
@@ -917,11 +928,11 @@ const builders={
     box(143,49,83,45,'q-lab-unit')+put(183,77,`١٠ أس ${n(r.power)}`)+put(160,143,n(r.value))),
   heat:(r,n)=>{
     const hotA=r.a>r.b, equal=r.a===r.b;
-    const arrow=equal?'=':hotA?'→':'←';
+
     return svg(box(35,58,95,57,equal?'q-lab-unit':hotA?'q-lab-acid':'q-lab-base')+
       box(190,58,95,57,equal?'q-lab-unit':hotA?'q-lab-base':'q-lab-acid')+
       put(82,43,'أ')+put(237,43,'ب')+put(82,92,`${n(r.a)} °س`)+put(237,92,`${n(r.b)} °س`)+
-      put(160,90,arrow)+put(160,154,equal?'لا انتقال صافٍ':'اتجاه انتقال الطاقة الحرارية'));
+      (equal?put(160,90,'='):`<path class="trace" transform="rotate(${hotA?0:180} 160 86)" d="M139 86 H181 l-8 -6 m8 6 -8 6"/>`)+put(160,154,equal?'لا انتقال صافٍ':'اتجاه انتقال الطاقة الحرارية'));
   },
   compare:(r,n)=>svg([r.left,r.right].map((value,row)=>
     [...String(value)].map((digit,i)=>box(62+50*i,25+row*72,45,48,i===r.changed?'highlight':'q-lab-empty')+
@@ -992,13 +1003,40 @@ const builders={
       put(160,25,`${n(r.force)} نيوتن`)+put(160,163,`${n(r.area)} سم² · سطح التلامس`));
   }
 };
+// A process map, not an anatomical drawing. Each arrow leads to the next
+// station. Keep the names and direct keyboard controls in the existing list.
+function circulation(r,n){
+  const points=[[258,40],[160,40],[62,40],[62,136],[160,136],[258,136]];
+  const links=points.map(([x,y],i)=>{
+    const [u,v]=points[(i+1)%points.length];
+    const length=Math.hypot(u-x,v-y);
+    return `<g transform="translate(${x} ${y}) rotate(${Math.atan2(v-y,u-x)*180/Math.PI})" class="q-flow-link${i===r.index?' current':''}">
+      <path d="M15 0 H${length-17} m-8 -5 8 5 -8 5" fill="none"/>
+      ${i===r.index?'<circle cx="20" cy="0" r="4" class="q-flow-pulse"/>':''}</g>`;
+  }).join('');
+  return svg(links+points.map(([x,y],i)=>
+    `<circle cx="${x}" cy="${y}" r="13" class="${r.index===i?'highlight':'q-lab-unit'}"/>`+
+    put(x,y+4,n(i+1))+put(x,i<3?17:166,r.names[i])).join('')+
+    put(160,92,'من '+r.names[r.index]+' إلى '+r.names[(r.index+1)%6]));
+}
+function regulation(r){
+  const start=[81,32,130][r.index],end=[81,68,94][r.index];
+  return svg(box(62,64,206,34,'q-lab-unit')+put(165,85,'النطاق المعتاد')+
+    line(55,145,55,20)+line(55,145,280,145)+
+    `<path d="M50 28 L55 20 L60 28" class="axis" fill="none"/>
+    <path class="trace" d="M68 ${start} Q145 ${start} 250 ${end}" stroke-width="3" fill="none"/>`+
+    dot(68,start,5)+dot(250,end,5)+put(59,163,'البداية')+put(250,163,'بعد الاستجابة')+
+    put(160,184,'تغيّر سكر الدم · اتجاه تقريبي بلا مقياس'));
+}
+
+
 export function expansionVisual(r,view,n) {
   if(r.kind==='prism') return prismDiagram(r,view,n);
   if(r.kind==='chain') return `<div class="q-lab-system"><div>انتقال الطاقة من الغذاء إلى آكله</div>
-    <div class="q-lab-chain">${r.names.map((name,i)=>`${i?'<span aria-hidden="true">←</span>':''}
-      <button type="button" class="btn secondary" data-lab-control="0" data-value="${i}" aria-pressed="${r.index===i}">${name}</button>`).join('')}</div></div>`;
+    <ol class="q-lab-timeline">${r.names.map((name,i)=>`<li>
+      <button type="button" class="btn secondary" data-lab-control="0" data-value="${i}" aria-pressed="${r.index===i}">${name}</button></li>`).join('')}</ol></div>`;
   if(r.kind==='blood') return `<div class="q-lab-system"><div>مسار الدم المبسّط · انتقال بين الرئتين والجسم</div>
-    <ol class="q-lab-blood">${r.names.map((name,i)=>`<li><button type="button" class="btn secondary" data-lab-control="0"
+    ${circulation(r,n)}<ol class="q-lab-blood">${r.names.map((name,i)=>`<li><button type="button" class="btn secondary" data-lab-control="0"
       data-value="${i}" aria-pressed="${r.index===i}">${n(i+1)}. ${name}</button></li>`).join('')}</ol>
     <div>بعد الأذين الأيمن يعود المسار إلى البطين الأيمن.</div></div>`;
   if(r.kind==='ecosystem') {
@@ -1018,14 +1056,14 @@ export function expansionVisual(r,view,n) {
       <figcaption>صورة مرجعية للمستنقع · Kaira Liggett / USGS</figcaption></figure></div>`;
   }
   if(r.kind==='body-systems') return `<div class="q-lab-system">
-    <strong>${r.system}</strong><ol class="q-lab-blood">${r.steps.map((part,i)=>`<li><button type="button" class="btn secondary"
+    <strong>${r.system}</strong><ol class="q-lab-timeline">${r.steps.map((part,i)=>`<li><button type="button" class="btn secondary"
       data-lab-control="1" data-value="${i+1}" aria-pressed="${i===r.index}">${part}</button></li>`).join('')}</ol></div>`;
   if(r.kind==='life-stages') return `<div class="q-lab-system">
-    <ol class="q-lab-blood">${r.stages.map((part,i)=>`<li><button type="button" class="btn secondary"
+    <small>ترتيب المراحل تقريبي، ويختلف توقيت النمو بين الأفراد.</small><ol class="q-lab-timeline">${r.stages.map((part,i)=>`<li><button type="button" class="btn secondary"
       data-lab-control="0" data-value="${i}" aria-pressed="${i===r.index}">${part}</button></li>`).join('')}</ol></div>`;
   if(r.kind==='endocrine-signal') {
     const effect=['يستمر التنظيم','يساعد على خفض سكر الدم في النموذج','يساعد على رفع سكر الدم في النموذج'][r.index];
-    return `<div class="q-lab-system"><div class="q-lab-chain"><span>حالة سكر الدم</span><span aria-hidden="true">←</span>
+    return `<div class="q-lab-system">${regulation(r)}<div class="q-lab-chain"><span>حالة سكر الدم</span><span aria-hidden="true">←</span>
       <strong>البنكرياس</strong><span aria-hidden="true">←</span><strong>${r.signal}</strong></div><p>${effect}</p></div>`;
   }
   if(r.kind==='nutrient-role') return `<div class="q-lab-system"><div class="q-lab-chain"><strong>${r.values[0]}</strong>
