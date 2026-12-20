@@ -360,3 +360,21 @@ test('curriculum references distinguish textbook and guide evidence for every le
     }
   }
 });
+
+test('supplementary science sources match the partial evidence in the lab review',async()=>{
+  const {partialEvidence}=await import('../labs/curriculum-alignment.mjs');
+  const review=require('node:fs').readFileSync(require.resolve('../docs/labs/inquiry-review.csv'),'utf8').split(/\r?\n/);
+  const ids=['surface-friction','lens-focus','matter-properties','work-energy','light-years'];
+  for(const id of ids){
+    const {note,sources}=partialEvidence[id];
+    const row=review.find(line=>line.startsWith('"'+id+'",'));
+    assert(row.includes('"جزئي للمهارة"') && row.includes(note),id);
+    for(const [source,pages] of sources){
+      assert(row.includes(source)&&pages.length>0,id);
+      for(const [label,url] of pages){
+        assert(row.includes(label)&&row.includes(url),id);
+        assert.match(url,/^https:\/\/(?:www\.edunet\.bh|moedu\.gov\.bh)\/.*#(?:p|page)=\d+$/);
+      }
+    }
+  }
+});

@@ -298,14 +298,14 @@ function showExperiment(container,lab,adapter) {
     teacherGuide.dataset.loaded='true';
     const note=find('[data-curriculum-note]');
     try{
-      const {alignment,editions}=await import('./curriculum-alignment.mjs');
+      const {alignment,editions,partialEvidence}=await import('./curriculum-alignment.mjs');
       const [lesson,bookLesson,goal,vocabulary,key,bookPages,guidePages]=alignment[lab.id];
       const [bookEdition,guideEdition]=editions[key];
       const doc=note.ownerDocument;
       const digits=text=>text.replace(/\d/g,digit=>num(Number(digit)));
       const add=text=>{const p=doc.createElement('p');p.textContent=digits(text);note.append(p);return p;};
-      const refs=(label,edition,pages)=>{
-        const paragraph=add(label+' · '+edition);
+      const refs=(label,pages)=>{
+        const paragraph=add(label);
         if(!pages.length){paragraph.append(' · لم تثبت مطابقة صفحة الدليل لهذا النشاط.');return;}
         for(const [page,url] of pages){
           const a=doc.createElement('a');a.href=url;a.textContent=digits(page);
@@ -316,8 +316,13 @@ function showExperiment(container,lab,adapter) {
       if(bookLesson!==lesson)add('في مرجع المواءمة · '+bookLesson);
       add('الهدف · '+goal);
       add('مفردات النشاط · '+vocabulary.join('، '));
-      refs('كتاب الطالب',bookEdition,bookPages);
-      refs('دليل المعلم',guideEdition,guidePages);
+      refs('كتاب الطالب · '+bookEdition,bookPages);
+      refs('دليل المعلم · '+guideEdition,guidePages);
+      const evidence=partialEvidence?.[lab.id];
+      if(evidence){
+        add('سند جزئي للمهارة · '+evidence.note);
+        for(const [source,pages] of evidence.sources)refs(source,pages);
+      }
     }catch{
       note.textContent='تعذّر تحميل بيانات المواءمة.';
       delete teacherGuide.dataset.loaded;
