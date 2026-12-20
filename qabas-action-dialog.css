@@ -145,6 +145,5 @@ dialog.qabas-modal-surface {
     padding: 0;
   }
   .challenge-footer, .qdoc-actions { gap: .55rem; }
-  .exam-cancel-row { margin-block-start: .85rem; }
   .qabas-action-dialog .qdoc-actions > [data-qabas-action="danger"] { margin-inline-start:auto; }
 }

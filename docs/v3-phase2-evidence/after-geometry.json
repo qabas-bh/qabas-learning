@@ -1,0 +1,146 @@
+[
+  {
+    "width": 320,
+    "height": 568,
+    "ids": [
+      "0-0",
+      "timss8math-source-g8-digital-137-17"
+    ],
+    "firstTop": 535.40625,
+    "firstBottom": 579.40625,
+    "firstWidth": 263.625,
+    "visualHeight": 210.140625,
+    "visualWidth": 263.625,
+    "footerBottom": 952.171875,
+    "headTop": 55.890625,
+    "viewport": 568,
+    "scrollHeight": 1024,
+    "overflow": 0
+  },
+  {
+    "width": 360,
+    "height": 740,
+    "ids": [
+      "0-0",
+      "timss8math-source-g8-digital-137-17"
+    ],
+    "firstTop": 532.90625,
+    "firstBottom": 576.90625,
+    "firstWidth": 303.625,
+    "visualHeight": 234.03125,
+    "visualWidth": 303.625,
+    "footerBottom": 949.671875,
+    "headTop": 55.890625,
+    "viewport": 740,
+    "scrollHeight": 1021,
+    "overflow": 0
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "ids": [
+      "0-0",
+      "timss8math-source-g8-digital-137-17"
+    ],
+    "firstTop": 550.8125,
+    "firstBottom": 594.8125,
+    "firstWidth": 333.625,
+    "visualHeight": 251.9375,
+    "visualWidth": 333.625,
+    "footerBottom": 967.578125,
+    "headTop": 55.890625,
+    "viewport": 844,
+    "scrollHeight": 1039,
+    "overflow": 0
+  },
+  {
+    "width": 412,
+    "height": 915,
+    "ids": [
+      "0-0",
+      "timss8math-source-g8-digital-137-17"
+    ],
+    "firstTop": 563.9375,
+    "firstBottom": 607.9375,
+    "firstWidth": 355.625,
+    "visualHeight": 265.0625,
+    "visualWidth": 355.625,
+    "footerBottom": 980.703125,
+    "headTop": 55.890625,
+    "viewport": 915,
+    "scrollHeight": 1052,
+    "overflow": 0
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "ids": [
+      "0-0",
+      "timss8math-source-g8-digital-137-17"
+    ],
+    "firstTop": 626.546875,
+    "firstBottom": 670.546875,
+    "firstWidth": 695.625,
+    "visualHeight": 377.515625,
+    "visualWidth": 695.625,
+    "footerBottom": 935.3125,
+    "headTop": 55.890625,
+    "viewport": 1024,
+    "scrollHeight": 1024,
+    "overflow": 0
+  },
+  {
+    "width": 1024,
+    "height": 768,
+    "ids": [
+      "0-0",
+      "timss8math-source-g8-digital-137-17"
+    ],
+    "firstTop": 322.234375,
+    "firstBottom": 366.234375,
+    "firstWidth": 450.984375,
+    "visualHeight": 335.46875,
+    "visualWidth": 473.546875,
+    "footerBottom": 631,
+    "headTop": 59.03125,
+    "viewport": 768,
+    "scrollHeight": 768,
+    "overflow": 0
+  },
+  {
+    "width": 1363,
+    "height": 936,
+    "ids": [
+      "0-0",
+      "timss8math-source-g8-digital-137-17"
+    ],
+    "firstTop": 318.5625,
+    "firstBottom": 365.046875,
+    "firstWidth": 611.71875,
+    "visualHeight": 377.515625,
+    "visualWidth": 642.328125,
+    "footerBottom": 658.3125,
+    "headTop": 63.78125,
+    "viewport": 936,
+    "scrollHeight": 936,
+    "overflow": 0
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "ids": [
+      "0-0",
+      "timss8math-source-g8-digital-137-17"
+    ],
+    "firstTop": 319.484375,
+    "firstBottom": 365.96875,
+    "firstWidth": 648.390625,
+    "visualHeight": 377.515625,
+    "visualWidth": 680.8125,
+    "footerBottom": 659.234375,
+    "headTop": 64.703125,
+    "viewport": 900,
+    "scrollHeight": 900,
+    "overflow": 0
+  }
+]

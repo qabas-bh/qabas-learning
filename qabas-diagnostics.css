@@ -384,3 +384,120 @@ summary.q-workspace-tile-head::-webkit-details-marker { display:none; }
 .q-study-plan summary { cursor:pointer; min-block-size:44px; align-content:center; }
 .q-study-plan form { align-items:end; }
 .q-study-plan [role="status"]:empty { display:none; }
+
+/* Assessment phase 2: the existing bank and exam entry points share one layout. */
+@media screen {
+  #detailView .assessment-simplified {
+    max-inline-size:42rem;margin-inline:auto;display:grid;gap:.65rem;
+  }
+  #detailView .assessment-simplified .assessment-bank-primary {
+    grid-template-columns:repeat(2,minmax(0,1fr));margin:0;
+  }
+  #detailView .assessment-simplified .assessment-current-scope {
+    margin:0;font-weight:600;line-height:1.45;overflow-wrap:anywhere;
+  }
+  #detailView .assessment-simplified .grade4-scope-actions {
+    margin:0;display:grid;grid-template-columns:minmax(0,1fr);
+  }
+  #detailView .assessment-simplified [data-assessment-mode="simulation"] {min-block-size:48px;width:100%}
+  #detailView .assessment-simplified .assessment-customization {margin:0}
+  #detailView .assessment-simplified .assessment-customization > summary {min-block-size:44px;align-content:center}
+  #detailView .assessment-simplified .assessment-selection-count {margin:0;font-size:.87rem}
+  #detailView .assessment-simplified .assessment-browse {justify-self:start;margin:0}
+  #detailView #challengeBody[data-floating-activity="simulation"] .exam-subject {
+    display:none;font-family:var(--q-ui-body);font-weight:500;font-size:.85rem;color:var(--q-ui-muted);
+  }
+  #detailView #challengeBody[data-floating-activity="simulation"] .exam-question-layout {
+    display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;min-inline-size:0;
+  }
+  #detailView #challengeBody[data-floating-activity="simulation"] .exam-question-layout > * {min-inline-size:0}
+  #detailView #challengeBody[data-floating-activity="simulation"] .exam-question-copy .challenge-question {margin-block:.3rem .4rem}
+  #detailView #challengeBody[data-floating-activity="simulation"] .challenge-footer[data-exam-actions] {
+    grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:auto;
+  }
+  #detailView #challengeBody[data-floating-activity="simulation"] .exam-options {
+    inline-size:fit-content;max-inline-size:100%;margin-block:.45rem 0;
+  }
+  #detailView #challengeBody[data-floating-activity="simulation"] .exam-options > summary,
+  #detailView #challengeBody[data-floating-activity="simulation"] .math8-calculator > summary {
+    min-block-size:44px;align-content:center;cursor:pointer;color:var(--q-ui-ink,#164b43);
+    font-weight:600;
+  }
+  #detailView #challengeBody[data-floating-activity="simulation"] .exam-options > summary svg {
+    inline-size:1.15rem;block-size:1.15rem;vertical-align:middle;
+  }
+  #detailView #challengeBody[data-floating-activity="simulation"] .exam-options-actions {
+    display:flex;flex-wrap:wrap;gap:.55rem;padding-block:.25rem;
+  }
+  #detailView #challengeBody[data-floating-activity="simulation"] .exam-options-actions button {
+    min-block-size:44px;min-inline-size:0;margin:0;
+  }
+  #detailView #challengeBody[data-floating-activity="simulation"] .math8-calculator {
+    margin-block:.35rem;padding-block:0;border:0;
+  }
+  #detailView #challengeBody[data-floating-activity="simulation"] #challengeFeedback:empty {display:none}
+  body[data-activity-focused]:has(#challengeBody[data-floating-activity="simulation"]) :is([data-qabas-role-dock],.role-switch,#detailView > .detail-head,.qabas-site-footer,.qr-page-trigger) {
+    display:none!important;
+  }
+  body[data-activity-focused]:has(#challengeBody[data-floating-activity="simulation"]) .interior-brand {
+    display:flex!important;align-items:center;justify-content:center;gap:.45rem;padding:.15rem;
+    margin:0 auto .3rem;min-block-size:0;
+  }
+  body[data-activity-focused]:has(#challengeBody[data-floating-activity="simulation"]) .interior-brand-mark {
+    inline-size:2.8rem;block-size:auto;
+  }
+  body[data-activity-focused]:has(#challengeBody[data-floating-activity="simulation"]) .interior-brand-copy h1 {
+    font-size:1.05rem;line-height:1.3;margin:0;
+  }
+  body[data-activity-focused]:has(#challengeBody[data-floating-activity="simulation"]) .interior-brand-copy :is(p,small) {display:none}
+  body[data-activity-focused]:has(#challengeBody[data-floating-activity="simulation"]) #detailView {
+    margin-block:0;padding-block:0;
+  }
+  body[data-activity-focused] #detailView .challenge:has([data-floating-activity="simulation"]) {
+    padding:clamp(.7rem,1.4vw,1.25rem);margin-block:0;
+  }
+  body[data-activity-focused] #detailView #challengeBody[data-floating-activity="simulation"] {
+    padding-block-end:.5rem;min-block-size:0;
+  }
+  body[data-activity-focused] #detailView #challengeBody[data-floating-activity="simulation"] .challenge-top {
+    display:flex;align-items:center;justify-content:space-between;gap:.45rem;margin-block:0 .25rem;
+  }
+  body[data-activity-focused] #detailView #challengeBody[data-floating-activity="simulation"] .challenge-top h3 {
+    font-size:1.05rem;line-height:1.35;margin:0;
+  }
+  body[data-activity-focused] #detailView #challengeBody[data-floating-activity="simulation"] .exam-subject {display:block}
+  body[data-activity-focused] #detailView #challengeBody[data-floating-activity="simulation"] :is(.challenge-counter,#qbTime) {
+    margin-block:.25rem;
+  }
+  body[data-activity-focused] #detailView #challengeBody[data-floating-activity="simulation"] .progress-track {margin-block:.35rem .5rem}
+  body[data-activity-focused] #detailView #challengeBody[data-floating-activity="simulation"] .exam-question-layout .challenge-question {
+    line-height:1.65;margin-block:.2rem;
+  }
+  body[data-activity-focused] #detailView #challengeBody[data-floating-activity="simulation"] .exam-question-visual .qvisual {
+    margin-block:.15rem .3rem;
+  }
+  body[data-activity-focused] #detailView #challengeBody[data-floating-activity="simulation"] .exam-question-response .qb-choice-card {
+    scroll-margin-block:1rem;min-block-size:44px;
+  }
+}
+@media screen and (min-width:760px) {
+  #detailView #challengeBody[data-floating-activity="simulation"] .exam-question-compact-visual {
+    grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-areas:"copy visual" "response response";
+  }
+  #detailView #challengeBody[data-floating-activity="simulation"] .exam-question-compact-visual .exam-question-copy {grid-area:copy}
+  #detailView #challengeBody[data-floating-activity="simulation"] .exam-question-compact-visual .exam-question-visual {grid-area:visual}
+  #detailView #challengeBody[data-floating-activity="simulation"] .exam-question-compact-visual .exam-question-response {grid-area:response}
+}
+@media screen and (min-width:900px) {
+  body[data-activity-focused] #detailView #challengeBody[data-floating-activity="simulation"] .exam-question-with-visual {
+    grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+    grid-template-areas:"copy visual" "response visual";gap:.6rem 1.3rem;align-items:start;
+  }
+  body[data-activity-focused] #detailView #challengeBody[data-floating-activity="simulation"] .exam-question-with-visual .exam-question-copy {grid-area:copy}
+  body[data-activity-focused] #detailView #challengeBody[data-floating-activity="simulation"] .exam-question-with-visual .exam-question-visual {grid-area:visual}
+  body[data-activity-focused] #detailView #challengeBody[data-floating-activity="simulation"] .exam-question-with-visual .exam-question-response {grid-area:response}
+}
+@media screen and (max-width:640px) {
+  #detailView #challengeBody[data-floating-activity="simulation"] .challenge-footer[data-exam-actions] {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #detailView #challengeBody[data-floating-activity="simulation"] .challenge-footer[data-exam-actions] > button:first-child {grid-column:1/-1}
+}

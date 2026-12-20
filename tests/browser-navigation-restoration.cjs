@@ -45,7 +45,7 @@ async function bank(page,base,grade,subject){
   const lesson=controls.locator('select[id$="Lesson"]');
   await lesson.selectOption({index:1});
   const options=controls.locator('.assessment-customization');
-  await options.locator('summary').click();
+  await options.locator(':scope > summary').click();
   const origin=controls.locator('[data-assessment-filter="origin"]');
   await origin.selectOption('practice');
   await controls.getByRole('searchbox').fill('ال');
@@ -88,6 +88,7 @@ async function assessments(page,base){
 
   const attempts=await page.evaluate(()=>readAttempts().length);
   await controls.locator('[data-assessment-mode="simulation"]').evaluate(el=>el.click());
+  await page.locator('.exam-options > summary').click();
   await page.locator('.exam-cancel-trigger').click();
   await page.locator('.exam-cancel-confirm').click();
   await controls.waitFor();

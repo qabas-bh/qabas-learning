@@ -21,12 +21,11 @@ async function checkExamRow(body){
       const {x,y,width,height}=button.getBoundingClientRect();
       return {label:button.textContent.trim(),x,y,width,height};
     });
-    const cancel=row.parentElement.querySelector('.exam-cancel-row');
-    return {buttons,cancelBelow:cancel.getBoundingClientRect().top>=row.getBoundingClientRect().bottom,
-      divider:parseFloat(getComputedStyle(cancel).borderBlockStartWidth)};
+    return {buttons};
   });
-  assert.deepEqual(layout.buttons.map(button=>button.label),['تأكيد الإجابة','تخطَّ السؤال','تسليم الاختبار','ابدأ من جديد']);
-  assert(layout.cancelBelow&&layout.divider>0);
+  const previous=await body.locator('.challenge-previous').count();
+  assert.deepEqual(layout.buttons.map(button=>button.label),['تأكيد الإجابة','تخطَّ السؤال','تسليم الاختبار',...(previous?['السؤال السابق']:[])]);
+  assert.equal(await body.locator('.exam-options').getAttribute('open'),null);
   for(const [index,button] of layout.buttons.entries()){
     assert(button.height>=44&&button.width>=44);
     assert(Math.abs(button.height-layout.buttons[0].height)<1);
@@ -148,12 +147,13 @@ async function run(){
         const gold=await appearance(body.getByRole('button',{name:'تخطَّ السؤال',exact:true}),'guidance','skip');
         const submit=body.getByRole('button',{name:'تسليم الاختبار',exact:true});
         const blue=await appearance(submit,'document','submit');
+        await body.locator('.exam-options > summary').click();
         const cancel=body.getByRole('button',{name:'إلغاء الاختبار',exact:true});
         const red=await appearance(cancel,'danger','cancel');
         assert.equal(new Set([green,gold,blue,red]).size,4);
         assert.equal(await page.evaluate(()=>challengeState.limit>0),timed);
         if(capture)await body.locator('.challenge-footer').screenshot({path:path.join(capture,'exam-'+width+'-'+theme+'.png')});
-        const restart=body.locator('.challenge-footer').getByRole('button',{name:'ابدأ من جديد',exact:true});
+        const restart=body.locator('.exam-options').getByRole('button',{name:'ابدأ من جديد',exact:true});
         await appearance(restart,'danger','restart');
         await restart.click();
         const restartDialog=page.locator('dialog.exam-cancel-dialog[open]');
@@ -167,6 +167,7 @@ async function run(){
         const final=page.locator('dialog.exam-finish-dialog[open]');
         await appearance(final.getByRole('button',{name:'تسليم الاختبار',exact:true}),'document','submit');
         await final.getByRole('button',{name:'العودة إلى الأسئلة'}).click();
+        if(!await cancel.isVisible())await body.locator('.exam-options > summary').click();
         await cancel.click();
         const discard=page.locator('dialog.exam-cancel-dialog[open]');
         await appearance(discard.getByRole('button',{name:'نعم، إلغاء الاختبار'}),'danger','cancel');

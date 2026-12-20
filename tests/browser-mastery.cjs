@@ -150,7 +150,7 @@ async function verifyExamCancellation(open,go) {
     const {context,page}=await open(role,width,index%2?'light':'dark');
     try {
       await go(page,'simulation-'+subject+'~term=0&count=3');
-      await page.locator('.exam-cancel-trigger').waitFor();
+      await page.locator('.exam-options > summary').waitFor();
       await page.evaluate(()=>{qbFinishChallenge(challengeState);drawChallenge();});
       const origin='qb-sim-'+subject;
       await go(page,origin);
@@ -167,7 +167,7 @@ async function verifyExamCancellation(open,go) {
       await page.evaluate(target=>goPage(target),target);
       const cancel=page.locator('.exam-cancel-trigger');
       const dialog=page.locator('.exam-cancel-dialog');
-      await cancel.waitFor();
+      await cancel.waitFor({state:'attached'});
       const retained=await page.evaluate(()=>{
         const st=challengeState;
         const name=qbDraftName('timss4math','simulation',2,'full');
@@ -190,6 +190,7 @@ async function verifyExamCancellation(open,go) {
         await mirrored.getByRole('button',{name:'استئناف',exact:true}).click();
         assert.equal(await mirrored.evaluate(()=>challengeState.attemptId),retained.attemptId);
       }
+      if(!await cancel.isVisible())await page.locator('.exam-options > summary').click();
       await cancel.click();
       await dialog.getByRole('heading',{name:'هل تريد إلغاء الاختبار؟'}).waitFor();
       assert.match(await dialog.innerText(),/لن تُحتسب نتيجتك أو تُسجَّل هذه المحاولة ضمن تقدّمك/);
@@ -201,7 +202,8 @@ async function verifyExamCancellation(open,go) {
       await dialog.waitFor({state:'detached'});
       assert.deepEqual(await page.evaluate(()=>({i:challengeState.i,answers:challengeState.answers.slice(),id:challengeState.attemptId})),snapshot);
       if(index===1){
-        await page.locator('.challenge-footer').getByRole('button',{name:'ابدأ من جديد',exact:true}).click();
+        if(!await cancel.isVisible())await page.locator('.exam-options > summary').click();
+        await page.locator('.exam-options').getByRole('button',{name:'ابدأ من جديد',exact:true}).click();
         await dialog.getByRole('button',{name:'نعم، ابدأ من جديد'}).click();
         assert(await page.evaluate(id=>challengeState.attemptId!==id&&challengeState.i===0&&challengeState.answers.length===0,retained.attemptId));
       }
@@ -210,6 +212,7 @@ async function verifyExamCancellation(open,go) {
         await page.getByRole('button',{name:'استئناف',exact:true}).click();
         assert.equal(await page.evaluate(()=>challengeState.attemptId),retained.attemptId);
       }
+      if(!await cancel.isVisible())await page.locator('.exam-options > summary').click();
       await cancel.click();
       if(index===2) await page.evaluate(()=>{
         challengeState.startedAt=Date.now()-challengeState.limit-100;
@@ -242,18 +245,20 @@ async function verifyEstimationJourney(open,go) {
     return (q.answer+1)%q.options.length;
   });
   try{
+    // Keep assessment evidence earlier than the fixed plan creation date.
+    await page.clock.setFixedTime(new Date('2026-12-10T10:00:00Z'));
     await go(page,'qabas-guide');
     assert.match(await page.locator('#qabasGuideNext').innerText(),/أدلة غير كافية/);
     const diagnostic=await page.evaluate(({path,skill})=>QabasDiagnostics.route(path,[skill],'run',{per:6}),{path,skill});
     await go(page,diagnostic);
     const choice=page.locator('#challengeBody .qb-choice-card');
-    await choice.first().waitFor();
+    await page.locator('#challengeBody .challenge-counter').waitFor();
     const ids=await page.evaluate(()=>challengeState.questions.map(q=>q.id));
     assert(ids.length>=3);
     assert(ids.some(id=>id.startsWith('m4-2-2-estimate-review-')));
     await page.reload();
     await page.locator('#challengeBody').getByRole('button',{name:'استئناف',exact:true}).click();
-    await choice.first().waitFor();
+    await page.locator('#challengeBody .challenge-counter').waitFor();
     assert.deepEqual(await page.evaluate(()=>challengeState.questions.map(q=>q.id)),ids);
     const target=ids.indexOf('m4-2-2-estimate-review-1');
     assert(target>=0);
@@ -318,6 +323,7 @@ async function verifyEstimationJourney(open,go) {
     await page.clock.setFixedTime(new Date('2026-12-20T10:00:00Z'));
     await go(page,'timss');
     const plan=page.locator('.q-study-plan');
+    await plan.locator('[name=subject]').selectOption(path);
     await plan.locator('[name=target]').fill('2026-12-26');
     await plan.getByRole('button',{name:'حفظ الخطة'}).click();
     assert.match(await plan.locator('[data-plan-today]').innerText(),/التشخيص وتحديد الاحتياجات/);
@@ -449,11 +455,11 @@ async function main(){
       ['timss4math','grade4-math-bank'],['timss4science','grade4-science-bank'],
       ['timss8math','grade8-math-bank'],['timss8science','grade8-science-bank']
     ]) {
-      const setup=async()=>{
-        await go(page,bank+'~intent=simulation');
+      const setup=async(mode='simulation')=>{
+        await go(page,bank+(mode==='simulation'?'~intent=simulation':'~intent=worksheet'));
         const fields=page.locator('.assessment-customization');
         await fields.waitFor();
-        if(await fields.getAttribute('open')===null) await fields.locator('summary').first().click();
+        if(await fields.getAttribute('open')===null) await fields.locator(':scope > summary').click();
         const kind=fields.locator('[data-assessment-filter="origin"]');
         await kind.waitFor();
         return kind;
@@ -463,7 +469,7 @@ async function main(){
       assert.equal(await filter.inputValue(),'');
       const counts=await page.evaluate(path=>Object.fromEntries(['','original','practice'].map(origin=>{
         const scope={...assessmentScopeFromFields(path),origin};
-        return [origin,assessmentAvailable(assessmentScopedPool(scope,'worksheet'))];
+        return [origin,assessmentAvailable(assessmentScopedPool(scope,'simulation'))];
       })),path);
       for(const origin of ['original','practice','']){
         await filter.selectOption(origin);
@@ -500,7 +506,7 @@ async function main(){
         assert(supplement.length>8 && supplement.every(row=>row[2]===7));
       }
       for(const origin of ['original','practice']) for(const mode of ['simulation','worksheet','practice']) {
-        filter=await setup();
+        filter=await setup(mode);
         await filter.selectOption(origin);
         const count=Math.min(2,counts[origin]);
         const countField=page.locator('#grade4QuestionLimit');
