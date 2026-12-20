@@ -59,6 +59,9 @@
     const pageFooter=document.querySelector('body > .qabas-site-footer');
     if (pageFooter) {
       pageFooter.insertAdjacentHTML('afterbegin',siteMarkup());
+      if (pageFooter.hasAttribute?.('data-qabas-document-footer')) {
+        pageFooter.insertAdjacentHTML('beforeend','<span class="qabas-document-print-credit">'+markup()+'</span>');
+      }
       document.body.classList.add('qabas-footer-layout');
     }
     for (const element of document.querySelectorAll('[data-qabas-author]')) element.textContent=author;
