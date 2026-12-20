@@ -29,7 +29,7 @@ async function checkFooter(page,width){
   const result=await page.evaluate(selector=>{
     const button=document.querySelector(selector),region=button.parentElement,rect=button.getBoundingClientRect();
     const footer=document.querySelector('body > .qabas-site-footer');
-    const preparation=document.querySelector('#welcomeView .entry-credits');
+    const preparation=document.querySelector('body > .entry-credits');
     const credit=footer.querySelector('.qabas-credit');
     const creditBox=credit.getBoundingClientRect();
     const footerBox=footer.getBoundingClientRect();
@@ -40,6 +40,8 @@ async function checkFooter(page,width){
       left:rect.left,right:rect.right,height:rect.height,
       icon:!!button.querySelector('[aria-hidden="true"]'),credit:footer.textContent.trim(),
       preparationVisible:Boolean(preparation?.getClientRects().length),
+      preparationBox:preparation?.getBoundingClientRect().toJSON(),
+      screenWidth:document.documentElement.clientWidth,reportTop:rect.top,
       preparationEntries:[...document.querySelectorAll('.entry-credits > div > section')].filter(node=>node.getClientRects().length)
         .map(node=>node.textContent.trim().replace(/\s+/g,' ')),
       welcomeVisible:Boolean(document.querySelector('#welcomeView:not([hidden])')?.getClientRects().length),
@@ -55,6 +57,11 @@ async function checkFooter(page,width){
   assert.equal(result.dialog,'dialog');
   assert.equal(result.credit,'إعداد معلم مادة الرياضيات: أ. خليل إبراهيم إسماعيل',page.url());
   assert.equal(result.preparationVisible,result.welcomeVisible,page.url());
+  if(result.welcomeVisible){
+    const {left,right,bottom}=result.preparationBox;
+    assert.ok(Math.abs(left)<1&&Math.abs(right-result.screenWidth)<1,'Welcome credits must span the viewport');
+    assert.ok(result.reportTop>=bottom&&result.reportTop-bottom<=20,'Report button must follow the credits without overlap');
+  }
   assert.equal(result.footerVisible,!result.welcomeVisible,page.url());
   assert.equal(result.preparationEntries.length,result.welcomeVisible?4:0,page.url());
   assert.equal(result.inlinePreparation,false,page.url());

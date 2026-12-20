@@ -34,14 +34,71 @@
   border: 0;
   color: var(--qabas-footer-gold);
 }
-body[data-qabas-welcome]:has(#welcomeView:not([hidden]) .entry-credits) > .qabas-site-footer {
-  display: none;
-}
-#welcomeView .entry-credits {
-  grid-column: 1 / -1;
-  margin-block-start: .75rem;
-}
+.entry-credits { display:none; }
 @media screen {
+  /* The welcome credits and report control share the bottom of the flex page. */
+  @media (min-height:501px) {
+    body[data-qabas-welcome] #welcomeView:not([hidden]) {
+      display:grid;
+      flex:1 0 auto;
+      align-content:space-evenly;
+    }
+  }
+  body[data-qabas-welcome]:has(#welcomeView:not([hidden])) > .qabas-site-footer { display:none; }
+  body[data-qabas-welcome]:has(#welcomeView:not([hidden])) > .entry-credits {
+    display:block;
+    flex:none;
+    border-block-start:1px solid var(--q-gold,#c99c48);
+    text-align:center;
+    background:var(--panel,#fffdf7);
+    padding-block-start:.5rem;
+    padding-inline:max(2%,env(safe-area-inset-right),env(safe-area-inset-left));
+  }
+  /* Reserve the two rows populated on startup, before the first paint. */
+  body[data-qabas-welcome] #welcomeView .role-grid:empty {
+    min-block-size:clamp(7.6rem,35.5vw,9.7rem);
+  }
+  body[data-qabas-welcome] > .entry-credits:not(:has(+ .qr-page-trigger)) {
+    margin-block-end:calc(44px + .5rem + max(.625rem,env(safe-area-inset-bottom)));
+  }
+  body[data-qabas-welcome] > .qr-page-trigger {
+    margin-block-start:0;
+    padding-block:.5rem max(.625rem,env(safe-area-inset-bottom));
+    background:var(--panel,#fffdf7);
+  }
+  .entry-credits h2 {
+    margin:0 0 .3rem;
+    font:600 clamp(.875rem,1.2vw,1rem)/1.45 var(--font-body);
+    color:#795b27;
+  }
+  .entry-credits > div {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-auto-rows:1fr;
+  }
+  .entry-credits section {
+    display:grid;
+    grid-template-rows:1fr auto;
+    align-items:center;
+    gap:.15rem;
+    padding:.25rem clamp(.5rem,1vw,1rem);
+    line-height:1.5;
+    text-wrap:balance;
+    overflow-wrap:anywhere;
+  }
+  .entry-credits section + section { border-inline-start:1px solid #c6ac7080; }
+  .entry-credits small { font-size:clamp(.75rem,3.35vw,.875rem); font-weight:500; color:#435f68; }
+  .entry-credits strong { min-block-size:1.5em; font-size:clamp(.8125rem,3.8vw,1rem); font-weight:700; color:#174e68; }
+  @media (max-width:47.99rem) {
+    .entry-credits > div { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .entry-credits section:nth-child(odd) { border-inline-start:0; }
+    .entry-credits section:nth-child(n+3) { border-block-start:1px solid #c6ac7080; }
+  }
+  @media (max-width:18rem) {
+    .entry-credits > div { grid-template-columns:1fr; }
+    .entry-credits section + section { border-inline-start:0; border-block-start:1px solid #c6ac7080; }
+  }
+
   :root[data-theme="dark"] .qabas-site-footer {
     --qabas-footer-gold: var(--q-night-gold);
     background: var(--q-night-panel);

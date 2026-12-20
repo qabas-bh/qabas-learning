@@ -98,7 +98,7 @@ html[data-qabas-standalone="game"] body:has(:is(#dive,#play):not(.hidden)) > qab
   body > qabas-floating-navigation:not([home-href]) > .qabas-float-action {
     max-width:calc((100vw - 2 * var(--qabas-float-edge) - 9px) / 2);
   }
-  body:has(> qabas-floating-navigation:not([home-href],[data-mobile-ready])):not(:has(#challengeBody[data-floating-activity])) > .container {
+  body:not([data-qabas-welcome]):has(> qabas-floating-navigation:not([home-href],[data-mobile-ready])):not(:has(#challengeBody[data-floating-activity])) > .container {
     padding-block-end:calc(var(--qabas-float-size) + var(--qabas-float-bottom) + 8px);
   }
 }
