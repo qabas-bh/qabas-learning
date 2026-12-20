@@ -9,12 +9,16 @@ const root=path.resolve(__dirname,'..'),scope='/qabas-learning/';
 const worker=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
 const mime={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',json:'application/json',
   webmanifest:'application/manifest+json',woff2:'font/woff2',webp:'image/webp',png:'image/png',svg:'image/svg+xml',pdf:'application/pdf',wasm:'application/wasm'};
-let revision=1,workerRequests=0;
+let revision=1,workerRequests=0,blockDownload=false,interrupted;
 const server=http.createServer((req,res)=>{
   const {pathname}=new URL(req.url,'http://localhost');
   const name=decodeURIComponent(pathname.slice(scope.length))||'index.html';
   const file=path.resolve(root,name);
   if(!pathname.startsWith(scope)||!file.startsWith(root+path.sep)||!fs.statSync(file,{throwIfNoEntry:false})?.isFile())return res.writeHead(404).end();
+  if(blockDownload && name==='qabas-pwa-update.js'){
+    interrupted();
+    return res.writeHead(503).end();
+  }
   res.writeHead(200,{'Content-Type':mime[path.extname(file).slice(1)]||'application/octet-stream','Cache-Control':'no-store'});
   if(name==='service-worker.js'){
     workerRequests++;
@@ -181,6 +185,58 @@ async function phone(browser,base){
   }finally{await context.close();}
 }
 
+async function tablet(browser,base){
+  revision=1;
+  const context=await browser.newContext({viewport:{width:768,height:1024},isMobile:true,hasTouch:true});
+  await setup(context);
+  try{
+    const page=await open(context,base,'?source=app#qabas-guide');
+    await active(page);
+    const url=page.url();
+    assert.equal(await page.evaluate(async()=>(await navigator.serviceWorker.ready).updateViaCache),'none');
+    assert.equal(await page.locator('[data-qabas-updated]').count(),0);
+    await page.evaluate(({sampleKey,sample})=>{
+      localStorage.setItem(sampleKey,sample);
+      window.scrollTo(0,120);
+    },{sampleKey,sample});
+    await page.waitForFunction(()=>scrollY===120);
+    const top=await page.evaluate(()=>scrollY);
+    const before=await loads(page);
+    const failed=new Promise(resolve=>{interrupted=resolve;});
+    blockDownload=true;
+    revision=2;
+    const start=Date.now();
+    await page.evaluate(async()=>{
+      const reg=await navigator.serviceWorker.ready;
+      reg.addEventListener('updatefound',()=>{window.detected=Date.now();},{once:true});
+    });
+    // No focus, navigation, or connectivity events: only the foreground poll can find it.
+    await page.waitForFunction(()=>window.detected,null,{timeout:75000});
+    const elapsed=await page.evaluate(()=>window.detected)-start;
+    await Promise.race([failed,wait(15000).then(()=>{throw Error('missing failed download')})]);
+    await context.setOffline(true);
+    await page.waitForFunction(async()=>!(await navigator.serviceWorker.ready).installing);
+    assert.equal(await marker(page),'1');
+    assert.equal(await loads(page),before);
+    assert((await page.evaluate(()=>fetch('qabas-pwa-update.js').then(r=>r.text()))).endsWith('/* release-fixture-1 */'));
+    blockDownload=false;
+    const returnTime=Date.now();
+    await context.setOffline(false);
+    await nextRelease(page,2);
+    await page.locator('[data-qabas-updated]').waitFor();
+    const recovered=Date.now()-returnTime;
+    assert.equal(page.url(),url);
+    assert.equal(await page.evaluate(key=>localStorage.getItem(key),sampleKey),sample);
+    await wait(3400);
+    assert.equal(await page.locator('[data-qabas-updated]').count(),0);
+    assert.equal(await loads(page),before+1);
+    assert.equal(await page.evaluate(()=>scrollY),top);
+    await page.reload({waitUntil:'load'});
+    assert.equal(await page.locator('[data-qabas-updated]').count(),0);
+    console.log('Tablet: poll after '+elapsed+' ms, interrupted install, recovery in '+recovered+' ms, single toast, progress, URL and scroll retained',top);
+  }finally{blockDownload=false;await context.close();}
+}
+
 async function installed(base){
   revision=1;
   const profileRoot=fs.realpathSync(process.env.QABAS_PWA_PROFILE_ROOT||os.tmpdir());
@@ -247,7 +303,7 @@ async function main(){
   const base='http://127.0.0.1:'+server.address().port+scope;
   const browser=process.env.QABAS_INSTALLED_ONLY?null:await chromium.launch({executablePath:process.env.QABAS_CHROME||undefined});
   try{
-    if(browser){await desktop(browser,base);await phone(browser,base);}
+    if(browser){await desktop(browser,base);await phone(browser,base);await tablet(browser,base);}
     if(process.env.QABAS_TEST_INSTALLED)await installed(base);
   }
   finally{if(browser)await browser.close();server.close();}

@@ -1,4 +1,4 @@
-const version='qabas-v3-lab-science-b1b89da';
+const version='qabas-auto-check-a0f488c';
 // Question diagrams are needed by the assessment engine even on the first offline attempt.
 const assessmentQuestionGraphs=[
   'timss4math-source-ch1-19-graph.webp',
@@ -474,7 +474,7 @@ self.addEventListener('install',event=>{
         }));
       }
       // A deployment can change while the files are downloading. Never activate such a bundle.
-      const response=await fetch(new Request(new URL('service-worker.js',self.registration.scope),{cache:'reload'}));
+      const response=await fetch(new Request(new URL('service-worker.js',self.registration.scope),{cache:'no-store'}));
       const published=response.ok && /^const version='([^']+)'/m.exec(await response.text())?.[1];
       if(published!==version)throw new Error('The release changed while preparing its offline files');
     }catch(error){
@@ -532,7 +532,8 @@ async function activateWhenSafe() {
     if (!prepared.every(Boolean)) return;
     const current=await updateClients();
     if (current.length!==clients.length || current.some(client=>!clients.some(original=>original.id===client.id))) return;
-    for (const client of clients) client.postMessage({type:'QB_UPDATE_COMMIT',id});
+    const speaker=current.find(client=>client.focused) || current.find(client=>client.visibilityState==='visible') || current[0];
+    for (const client of clients) client.postMessage({type:'QB_UPDATE_COMMIT',id,announce:client.id===speaker?.id});
     await self.skipWaiting();
     committed=true;
   } finally {

@@ -21,8 +21,11 @@ test('installed apps store each file once and serve registered aliases offline',
   let network=true;
   const fetch=async request=>{
     assert(network,'Offline assets must be served by the installed worker');
+    if(request.url===new URL('service-worker.js',scope).href){
+      assert.equal(request.cache,'no-store');
+      return new Response(source);
+    }
     assert.equal(request.cache,'reload');
-    if(request.url===new URL('service-worker.js',scope).href)return new Response(source);
     assert(!downloaded.has(request.url));
     downloaded.add(request.url);
     return new Response('asset');
@@ -69,7 +72,7 @@ test('a waiting worker activates only with consent from every platform window',a
   async function attempt({busy=false,newWindow=false,legacy=false}={}){
     const handlers={},messages=[];let activated=0,queries=0;
     const client=(id,ready)=>({id,url:scope+id,postMessage(message,ports){
-      messages.push([id,message.type]);
+      messages.push([id,message.type,message.announce]);
       if(ports){ports[0].postMessage(ready);ports[0].close();}
     }});
     const first=client('first',true), second=client('second',!busy);
@@ -84,6 +87,7 @@ test('a waiting worker activates only with consent from every platform window',a
   const safe=await attempt();
   assert.equal(safe.activated,1);
   assert.equal(safe.messages.filter(([,type])=>type==='QB_UPDATE_COMMIT').length,2);
+  assert.equal(safe.messages.filter(([,type,announce])=>type==='QB_UPDATE_COMMIT'&&announce).length,1);
   const busy=await attempt({busy:true});
   assert.equal(busy.activated,0);
   assert(!busy.messages.some(([,type])=>type==='QB_UPDATE_PREPARE'));
