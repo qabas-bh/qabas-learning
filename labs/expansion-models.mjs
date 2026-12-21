@@ -673,7 +673,7 @@ export const expansion={
   'light-years':{
     inputs:[['بُعد نجم افتراضي (سنة ضوئية)',1,12,1,4]],
     run:years=>({kind:'light-years',years}),
-    text:(r,n)=>`بعد ${n(r.years)} سنة ضوئية · يصل الضوء بعد ${n(r.years)} سنوات في النموذج`
+    text:(r,n)=>`المسافة بالسنوات الضوئية ${n(r.years)} · زمن وصول الضوء بالسنوات ${n(r.years)}`
   },
   'sound-pitch':{
     inputs:[['تردد النغمة (هرتز)',200,800,100,400]],

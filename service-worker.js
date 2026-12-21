@@ -1,4 +1,4 @@
-const version='qabas-theme-touch-ccc5ac3';
+const version='qabas-labs-five-e6b23cc';
 // Question diagrams are needed by the assessment engine even on the first offline attempt.
 const assessmentQuestionGraphs=[
   'timss4math-source-ch1-19-graph.webp',

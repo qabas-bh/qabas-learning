@@ -378,3 +378,28 @@ test('supplementary science sources match the partial evidence in the lab review
     }
   }
 });
+
+test('five science investigations keep core checks distinct from numerical extensions',async()=>{
+  const {controls,evaluate}=await import('../labs/models.mjs');
+  const {catalog}=await import('../labs/catalog.mjs');
+  const {alignment,partialEvidence}=await import('../labs/curriculum-alignment.mjs');
+  const expected={
+    'surface-friction':'الاحتكاك','lens-focus':'عند البؤرة','matter-properties':'الحجم',
+    'work-energy':'عندما تحرّك في اتجاه السحب فقط','light-years':'المسافة إلى النجم'
+  };
+  for(const [id,answer] of Object.entries(expected)){
+    const lab=catalog.find(x=>x.id===id);
+    assert.equal(lab.answers[lab.correct],answer);
+    assert.equal(alignment[id][2],curriculum.labs.find(x=>x.id===id).objective);
+    assert.ok(partialEvidence[id].sources.some(([,pages])=>pages.some(([,url])=>url.includes('/index.html#p='))));
+    const values=controls[id].map(([,lo,hi,step])=>Array.from({length:1+(hi-lo)/step},(_,i)=>lo+i*step));
+    for(const a of values[0])for(const b of values[1]??[undefined]){
+      const r=evaluate(id,b===undefined?[a]:[a,b]);
+      if(id==='work-energy')assert.equal(r.work,a*b);
+      if(id==='lens-focus')assert.equal(r.gap===0,a===b);
+      if(id==='surface-friction'&&a>0)assert.ok(r.meters<evaluate(id,[a-1,b]).meters);
+      if(id==='matter-properties')assert.equal(r.mass,b===0?a/2:a*2);
+      if(id==='light-years')assert.equal(r.years,a);
+    }
+  }
+});
