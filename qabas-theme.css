@@ -5,6 +5,8 @@
     filter:none;
   }
   [data-qabas-theme-header] { position:relative }
+  /* Backdrop blur isolates the header. Lift it only while its menu extends over the page. */
+  .official:has(.qabas-theme-control[data-open]) { z-index:2 }
   .qabas-theme-control {
     position:absolute; z-index:3;
     left:max(6px,env(safe-area-inset-left,0px)); top:4px;

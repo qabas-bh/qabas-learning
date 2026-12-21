@@ -90,7 +90,16 @@ async function main(){
        return Math.abs((frame.left+frame.right-crest.left-crest.right)/2);
      });
      assert.ok(await center()<=1.5);
-     await page.locator('.official .qabas-theme-trigger button').click();
+     const appearance=page.locator('.official .qabas-theme-trigger button');
+     if(width<850){
+       const original=await page.evaluate(()=>document.documentElement.dataset.themeMode);
+       for(const mode of ['dark','light',original]){
+         await appearance.tap();
+         await page.locator('.official .qabas-theme-options [data-mode="'+mode+'"]').tap();
+         assert.equal(await page.evaluate(()=>document.documentElement.dataset.themeMode),mode);
+       }
+     }
+     await appearance.click();
      assert.ok(await center()<=1.5);
      await page.keyboard.press('Escape');
      if(process.env.QABAS_WELCOME_OUT)await chooser.screenshot({path:path.join(process.env.QABAS_WELCOME_OUT,role+'-welcome.png')});
