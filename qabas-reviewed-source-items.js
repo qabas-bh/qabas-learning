@@ -106,7 +106,7 @@
     {},['timss4math-04',63]);
   const data4=(page,position,skill,cognitive,prompt,answer,explanation,graphic)=>add(
     'timss4math-02',page,position,page===32||page===36?'3-5':'',skill,cognitive,prompt,answer,explanation,
-    {chapter:'تنظيم البيانات وعرضها وتفسيرها',chapterId:3,domain:'البيانات والاحتمال',...graphic},['timss4math-05',page]);
+    {chapter:'تنظيم البيانات وعرضها وتفسيرها',chapterId:3,domain:'البيانات',...graphic},['timss4math-05',page]);
   const juice=['البرتقال','المنجا','الأناناس'];
   data4(32,28,'مطابقة تمثيلين للبيانات',reason,
     'سألت ليال ٢٠ من زملائها أي عصير يفضلونه بين البرتقال والمنجا والأناناس. عرضت نتائجها في الرسم بالأعمدة، ثم مثّلت المعلومات ذاتها بالقطاعات الدائرية. أكمل التمثيل.',
@@ -148,9 +148,10 @@
     'تشير ج إلى مركز الأرض في الشكل، وهو الأكثر سخونة بين الطبقات المبينة.',
     graph('timss4science-paper20-earth',227,137,'مقطع للأرض بثلاث طبقات مشار إليها بالحروف أ وب وج.'));
 
+  const measuredScales=new Set(['41-19','43-1','55-13','93-10','108-4']);
   const math8=(page,position,lesson,skill,cognitive,prompt,answer,explanation,extra={})=>add(
     'timss8math-02',page,position,lesson,skill,cognitive,prompt,answer,explanation,
-    {domain:'الأعداد',...extra},['timss8math-01',page]);
+    {domain:measuredScales.has(page+'-'+position)?'الهندسة والقياس':'الأعداد',...extra},['timss8math-01',page]);
   math8(12,11,'2-3','تقدير ناتج ضرب وقسمة أعداد عشرية',apply,
     'أي مما يأتي يعتبر أقرب تقدير لـ ⁦(٣٫٨٦ × ٧٫٢١) ÷ ١٠٫٠٩⁩؟',
     choice(['⁦(٣ × ٧) ÷ ١٠⁩','⁦(٤ × ٧) ÷ ١٠⁩','⁦(٣ × ٧) ÷ ١١⁩','⁦(٤ × ٧) ÷ ١١⁩'],1),

@@ -1376,6 +1376,8 @@ body:not(.entry-mode) .interior-brand {
 <script src="./labs/identity.js"></script>
 <script src="./qabas-progress-data.js?v=drive-resume"></script>
 <script src="./qabas-family.js?v=quality-v8"></script>
+<link rel="stylesheet" href="./timss-sim/view.css">
+<script type="module" src="./timss-sim/view.mjs"></script>
 <script src="./qabas-study-plan.js?v=learning-v4"></script>
 <script src="./qabas-activity-focus.js"></script>
 <script src="./qabas-progress-report.js?v=semantic-icons"></script>
@@ -10049,14 +10051,23 @@ function math4ScopeFromFields() {
 }
 const math4SearchText=value=>math4Normalize(value).normalize('NFD')
   .replace(/[\u0640\u064b-\u065f\u0670]/g,'').replace(/[أإآ]/g,'ا').trim().toLowerCase();
+// TIMSS 2027, pp. 9–11. An item may measure distance instead of reading a numeral.
+const math4SourceDomains=new Map([
+  ['الأعداد',[1,2,4,5,6,7,11,12]],['البيانات',[3]],['الهندسة والقياس',[8,9,10]]
+].flatMap(([domain,chapters])=>chapters.map(chapter=>[chapter,domain])));
+const math4NumberLineReadings=new Set([7,8,9,10].map(n=>'timss4math-source-memo2-spatial-'+n));
+function math4SourceDomain(row,lesson) {
+  if (math4NumberLineReadings.has(row.id)) return 'الأعداد';
+  return row.domain || math4SourceDomains.get(lesson?.chapterId);
+}
 const math4OfficialActivities=new Map((globalThis.qabasLocalAssessmentSources?.timss4math || [])
   .map(row=>[row.id,{...assessmentSourceItem(row),grade:4,subject:'رياضيات',
-    domain:grade4MathLessonById.get(row.lessonId)?.domain}]));
+    domain:math4SourceDomain(row,grade4MathLessonById.get(row.lessonId))}]));
 for (const row of [...(globalThis.QabasEducationalSources?.math4Supplement || []),...reviewedSourceSupplement('timss4math')]) {
   const lesson=grade4MathLessonById.get(row.lessonId);
   const duplicateOf=globalThis.QabasEducationalSources?.duplicateDecisions?.find(entry=>entry.previousId===row.id)?.retainedId;
   math4OfficialActivities.set(row.id,{...row,chapter:lesson?.chapter ?? row.chapter,chapterId:lesson?.chapterId ?? row.chapterId,
-    lesson:lesson?.title,domain:lesson?.domain ?? row.domain,skillId:lesson?.skillId,family:duplicateOf || row.family || row.id,timss2027:true,duplicateOf});
+    lesson:lesson?.title,domain:math4SourceDomain(row,lesson),skillId:lesson?.skillId,family:duplicateOf || row.family || row.id,timss2027:true,duplicateOf});
 }
 const math4AssessmentBank=[...math4Core,...[...math4OfficialActivities.values()].filter(q=>!q.duplicateOf)];
 function math4ScopedPool(scope) {
@@ -10207,7 +10218,10 @@ const science8SourceActivities=new Map((globalThis.qabasLocalAssessmentSources?.
 }));
 for (const row of [...(globalThis.QabasEducationalSources?.science8Supplement || []),...reviewedSourceSupplement('timss8science')]) {
   const lesson=science8Lessons.find(entry=>entry.id===row.lessonId);
-  science8SourceActivities.set(row.id,{...row,chapter:lesson?.chapter || '',lesson:lesson?.title || 'معارف تراكمية',
+  // Preserve the source edition's term separately from the target curriculum.
+  const placement=row.sourceGrade===7 && lesson
+    ? {sourceSemester:row.semester,semester:lesson.semester} : {};
+  science8SourceActivities.set(row.id,{...row,...placement,chapter:lesson?.chapter || '',lesson:lesson?.title || 'معارف تراكمية',
     chapterId:lesson?.chapterId,family:row.id,timss2027:true,curriculumScope:lesson?'curriculum':'cumulative'});
 }
 const science8ConceptHints={
@@ -10554,10 +10568,14 @@ function math8Metadata(q,lessonId,scope,source) {
     timss2027:l?.chapterId!==1,source,verificationStatus:'مراجع',status:'APPROVED',family:q.family || q.id,
   };
 }
+// Prerequisites are not evidence of completing the related grade-eight lesson.
+const math8PrerequisiteLinks=new Map([['school-4','2-1'],['school-5','7-4']]);
 const math8Legacy=formBank.timss8math.map(q=>{
   const lesson=math8LegacyLinks[q.id];
   const scope=lesson?(q.cognitive==='الاستدلال'?'integrated':'curriculum'):'cumulative';
   const record=math8Metadata(q,lesson,scope,'بنك قَبَس السابق');
+  const related=math8PrerequisiteLinks.get(q.id);
+  if (!lesson && related) record.relatedLessonIds=[...new Set([...record.relatedLessonIds,related])];
   return math8DuplicateOf.has(q.id)?{...record,status:'DUPLICATE',duplicateOf:math8DuplicateOf.get(q.id)}:record;
 });
 const math8SourceNotes={
@@ -10690,8 +10708,12 @@ function qbWrite(name,value) {
   catch { return false; }
 }
 // The existing optional local learner identity distinguishes saved lesson positions.
-function qbLessonProfileSuffix(){
-  const {name,section}=QabasPdfName.profile();
+function simReportsEntry(scope=''){
+  if(window.QabasSimReports)return window.QabasSimReports(scope);
+  return '<span data-ts-placeholder="'+(/^(timss[48](math|science))$/.test(scope)?scope:'')+'"></span>';
+}
+function qbLessonProfileSuffix(source){
+  const {name,section}=QabasPdfName.profile(source);
   if(!name&&!section)return '';
   const label=JSON.stringify([name,section]);
   let hash=14695981039346656037n;
@@ -11529,7 +11551,7 @@ function qbMapData(path) {
   return qbPathSkills(path).map(row=>{const evidence=book.get(row.key)||[];return {...row,...QabasMastery.assessment(evidence),evidence};});
 }
 function renderQbMap(path) {
-  qbPage(path,'خريطة أدائي',`${qbEvidence(path).some(row=>row.curriculumReview)?'<p>تبقى الدرجات القديمة في سجل التقدّم، ويُستخدم في تقييم المهارة ما يمكن ربطه بسؤال موثّق.</p>':''}
+  qbPage(path,'خريطة أدائي',`${simReportsEntry(path)}${qbEvidence(path).some(row=>row.curriculumReview)?'<p>تبقى الدرجات القديمة في سجل التقدّم، ويُستخدم في تقييم المهارة ما يمكن ربطه بسؤال موثّق.</p>':''}
     <div class="qb-toolbar qb-no-print"><label>الفصل الدراسي<select id="qbMapTerm" onchange="qbRefreshMap()">
       <option value="">جميع المهارات</option><option value="1">الفصل الأول</option><option value="2">الفصل الثاني</option><option value="unmapped">تصنيف الفصل غير موثّق</option></select></label></div>
     ${QabasRoles.role==='student'?'<div class="qb-toolbar qv3-evidence-filter qb-no-print" role="group" aria-label="عرض أدلة المهارات">'+
@@ -12391,6 +12413,7 @@ function renderQbTeacher(panel='') {
   const selectedPanel=view?.panel||panel;
   const title=QabasRoles.journey('qb-teacher~'+panel)?.[1]||'صفوفي';
   showLearningPage('qb-teacher',`<div class="qb-teacher">
+    ${((location.origin==='https://qabas-bh.github.io'&&location.pathname.startsWith('/qabas-learning/'))||(location.hostname==='127.0.0.1'&&new URLSearchParams(location.search).get('timssReview')==='1'))&&QabasRoles.role==='teacher'?'<button class="btn secondary qb-no-print" data-grade-sim>تصحيح محاكاة تيمز</button>':''}
     <div id="qbTeachContent" data-start-panel="${selectedPanel}"></div><p id="qbTeachNotice" role="status"></p>
     </div>`,title);
   qbTeacherDraw();
@@ -13360,7 +13383,8 @@ function renderJourney(id,journey) {
   const last=group==='learn'&&QabasRoles.role==='student'?qbRead('last-subject',''):'';
   const recentLink=recent?'<div class="qb-toolbar qabas-recent-learning">'+actionButton(recent.route,recent.button+' · '+recent.label,'lessons')+'</div>':
     Object.hasOwn(routesData,last)?'<div class="qb-toolbar qabas-recent-learning">'+actionButton('qb-lessons-'+last,'آخر مادة · '+subjectTitle(last),'lessons')+'</div>':'';
-  showLearningPage('learning-hub',recentLink+'<div class="learning-grid qabas-journey-subjects">'+rows+'</div>'+
+  const demo=group==='test'&&QabasRoles.role==='student'?'<button type="button" class="ts-entry" data-ts-open><img src="./assets/visual-v2/mascot/analyse.webp" alt=""><span><b>محاكاة تيمز</b><small>اختبر جاهزيتك للاختبار الدولي</small></span></button>':'';
+  showLearningPage('learning-hub',demo+recentLink+'<div class="learning-grid qabas-journey-subjects">'+rows+'</div>'+
     (explore?actionButton('daily','تحدّي اليوم'):''),title);
 }
 
@@ -18141,7 +18165,7 @@ function exportScienceRound(mode,index) {
     filename:{...pdfPathParts(config.path),scope:math4Term(config.term),type:'تقرير '+config.name,dated:true}});
 }
 const progressViewAdapter={
-    show:(body,title)=>showLearningPage('progress',body,title),
+    show:(body,title)=>showLearningPage('progress',(simReportsEntry())+body,title),
     masteryBook:qbMasteryBook,
     subject:key=>routesData[key].subject,
     label:subjectTitle,skills:qbPathSkills,certificate:familyCertificate,
@@ -18249,6 +18273,7 @@ function renderProgress(diagnosticPath='',subjectPath='') {
     (subjectPath?[subjectPath]:QabasDiagnostics.subjects).map(QabasDiagnostics.progress).join('');
   showLearningPage('progress', `<div class="qprogress-page" data-student-progress>
     ${studentProgressPlan(planPath)}
+    ${simReportsEntry(subjectPath)}
     <section class="learning-box qprogress-history" aria-labelledby="progress-history-title">
       <h3 id="progress-history-title">سجل المحاولات والتقارير</h3>
       ${!attempts?'<p>التخزين المحلي غير متاح في هذا المتصفح.</p>':
@@ -18803,6 +18828,7 @@ document.getElementById('homeLink').addEventListener('click',goHome);
 connectPlatformSearch();
 window.setInterval(() => { qbTick(); qbClassTick(); },1000);
 window.QabasPwaActivityBusy=()=>Boolean(
+  window.QabasTimssBusy?.() ||
   (document.querySelector('#challengeBody')?.hasChildNodes() && challengeState) ||
   (document.querySelector('#qbStudy') && qbStudy && !qbStudy.done) || qbClassEnd>Date.now()
 );

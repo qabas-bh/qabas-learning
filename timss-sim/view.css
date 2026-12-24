@@ -1,0 +1,82 @@
+.ts-dialog,button.ts-entry{
+  --paper:#fffaf0;--ink:#134e49;--soft:#e5f4ec;--gold:#ccaa61;
+  font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--gold);
+  border-radius:22px;text-align:start;box-shadow:0 6px 22px #0c423814
+}
+[data-theme=dark] :is(.ts-dialog,button.ts-entry){--paper:#143333;--ink:#fff8df;--soft:#21504b}
+button.ts-entry{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px auto;width:100%;padding:10px;cursor:pointer;font-size:1.15rem}
+.ts-entry small{display:block}
+.ts-entry img,.ts-intro img{width:72px;height:72px;object-fit:contain}
+dialog.ts-dialog{inset:0;margin:auto;width:min(700px,95vw);height:fit-content;max-height:94dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(14px,3vw,30px);line-height:1.65;box-sizing:border-box}
+.ts-dialog::backdrop{background:#062827ba}
+.ts-dialog :is(.ts-actions,.ts-brand,.ts-intro,.ts-line,.ts-tools,nav){display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.ts-dialog :is(.ts-line,.ts-brand){justify-content:space-between}
+.ts-dialog .ts-intro{flex-wrap:nowrap}
+.ts-dialog .ts-brand{border-bottom:1px solid var(--gold);padding-bottom:10px}
+.ts-dialog .ts-brand b,.ts-dialog time{font-size:1.25rem;font-weight:900}
+.ts-dialog time{direction:ltr;font-variant-numeric:tabular-nums}
+.ts-dialog h2{font-size:1.15rem;margin:10px 0;color:inherit}
+.ts-dialog p{margin:8px 0}
+.ts-dialog :is(select,button,.ts-question label){display:inline-flex;align-items:center;gap:10px;min-height:44px;min-width:44px;justify-content:center;border-radius:14px;border:1px solid var(--gold);color:inherit;background:var(--paper);font:inherit;font-weight:700;padding:6px 12px;cursor:pointer;box-sizing:border-box}
+.ts-dialog :is(select,.ts-question label){width:100%;margin:5px 0 10px;justify-content:start}
+.ts-dialog .ts-question{border:none;padding:0;margin:14px 0;min-width:0}
+.ts-question legend{font-size:1.15rem;font-weight:800;margin-bottom:10px}
+.ts-dialog .ts-policy,.ts-dialog nav button.done,.ts-dialog button:hover,.ts-dialog [data-notice]:not(:empty),.ts-dialog .ts-question label:has(:checked){background:var(--soft)}
+.ts-dialog :is(.ts-policy,[data-notice]:not(:empty)){padding:10px;border-radius:12px}
+dialog.ts-dialog button.primary,dialog.ts-dialog nav button[aria-current=step]{background:#086557;color:white}
+.ts-dialog progress{width:100%;accent-color:#168878;height:10px}
+.ts-dialog input{accent-color:#087360}
+.ts-dialog .ts-actions{margin-top:16px}
+.ts-dialog .ts-tools details[open]{width:100%;min-width:0}
+.ts-dialog .ts-tools input{max-width:100%;box-sizing:border-box}
+.ts-dialog .ts-tools:empty{display:none}
+.ts-dialog button.stop{border-color:#bd6854}
+.ts-dialog :focus-visible,button.ts-entry:focus-visible{outline:3px solid var(--gold)}
+@media(max-width:500px){.ts-dialog .ts-actions button{flex:auto}.ts-dialog .ts-brand span{font-size:.85rem}}
+.ts-dialog .ts-line nav{flex-wrap:nowrap;overflow-x:auto;width:100%;padding:4px;box-sizing:border-box;scroll-padding-inline:5px}
+.ts-dialog nav button{flex:none}
+.ts-dialog .ts-data{max-width:100%;overflow:auto;margin-bottom:10px}
+.ts-dialog .ts-data table{width:100%;border-collapse:collapse;color:inherit;font-size:inherit}
+.ts-dialog .ts-data :is(th,td){border:1px solid var(--gold);padding:5px;text-align:center;background:var(--paper);color:inherit}
+.ts-dialog .ts-data th{background:var(--soft)}
+.ts-dialog .ts-question label{white-space:normal;text-align:start}
+.ts-dialog .ts-question legend{max-width:100%;white-space:normal}
+
+.ts-dialog .ts-question input{flex:none}
+.ts-order{padding:0;list-style:none}
+.ts-order li{display:flex;align-items:center;gap:6px;margin-block:6px;padding:6px;background:var(--soft);border-radius:12px}
+.ts-order li span{flex:1}
+.ts-dialog input[name=numeric]{font:inherit;width:52%;min-width:0;padding:10px;color:inherit;background:var(--soft);border:1px solid var(--gold);border-radius:12px;text-align:center}
+.ts-records :is(article,details){padding:10px 0;border-bottom:1px solid var(--gold);overflow-wrap:anywhere}
+.ts-records summary{cursor:pointer;font-weight:bold;padding-block:6px}
+.ts-records select{max-width:100%;font:inherit}
+.ts-records a{color:inherit;text-decoration:underline}
+.ts-records button{margin:4px}
+.ts-records table{width:100%;text-align:center}
+.ts-records td{background:var(--soft)}
+.ts-work{padding:12px;max-width:100%;border:1px solid #bc9749;border-radius:16px}
+.ts-work summary{cursor:pointer;font-weight:700}
+.ts-work [data-pad]{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.ts-work [data-pad] button{min-width:0;margin:0;padding:4px;min-height:44px}
+.ts-work output{display:grid;justify-items:center;margin:8px;overflow-wrap:anywhere}
+.ts-work output span+span{border-top:2px solid}
+.ts-board{position:relative;overflow:hidden;background:#fffaf0;touch-action:none;color:#15443e}
+.ts-board [data-grid]{display:block;width:100%;height:auto}
+.ts-board [data-instrument]{display:none;cursor:move;position:absolute;left:10%;top:20%;width:80%;height:auto;transform-origin:50% 96.774%}
+.ts-board [data-instrument=ruler]{transform-origin:50% 0}
+.ts-work input{max-width:100%;min-width:0}
+.ts-question .ts-letter{display:inline-grid;place-items:center;border:1px solid currentColor;border-radius:50%;min-width:2em;height:2em;margin-inline:5px}
+.ts-invest summary{cursor:pointer;font-weight:700;margin-block:10px}
+.ts-invest textarea,.ts-invest table,.ts-invest meter{width:100%;box-sizing:border-box}
+.ts-invest th,.ts-invest td{text-align:center;padding:4px}
+.ts-dialog .ts-pulse,.ts-records .ts-pulse{display:block;width:min(100%,560px);height:auto;margin:10px auto}
+.ts-dialog .ts-question label:has([name=free]){display:grid;grid-template-columns:minmax(0,1fr)}
+.ts-dialog .ts-question [name=free]{font:inherit;color:inherit;background:var(--soft);border:1px solid var(--gold);border-radius:12px;width:100%;min-height:44px;box-sizing:border-box;padding:8px;resize:vertical}
+
+.ts-dialog[data-review-desk] :is(summary,label),.ts-dialog .ts-exchange summary{display:block;padding:10px 0}
+.ts-dialog[data-review-desk] summary,.ts-dialog .ts-exchange summary{cursor:pointer;font-weight:700;list-style-position:inside}
+.ts-dialog[data-review-desk] summary,.ts-dialog .ts-exchange summary{display:list-item}
+.ts-dialog[data-review-desk] details{border-bottom:1px solid var(--gold)}
+.ts-dialog[data-review-desk] textarea{display:block;width:100%;box-sizing:border-box;font:inherit;border:1px solid var(--gold);border-radius:12px;color:inherit;background:var(--soft);padding:8px}
+.ts-dialog[data-review-desk] input,.ts-dialog .ts-exchange input{display:block;max-width:100%;margin-block:8px}
+.ts-dialog[data-review-desk] .ts-prose{white-space:pre-wrap;overflow-wrap:anywhere}

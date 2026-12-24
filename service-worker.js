@@ -1,4 +1,4 @@
-const version='qabas-labs-five-e6b23cc';
+const version='qabas-timss-2027-training-729-r1';
 // Question diagrams are needed by the assessment engine even on the first offline attempt.
 const assessmentQuestionGraphs=[
   'timss4math-source-ch1-19-graph.webp',
@@ -369,6 +369,8 @@ paths.push('./qabas-icons.js?v=functional-actions','./qabas-action-dialog.js?v=f
 paths.push('./qabas-icons.js?v=session-icons','./qabas-action-dialog.js?v=session-icons');
 paths.push('./qabas-action-dialog.js?v=direct-session-controls','./qabas-action-dialog.css?v=direct-session-controls');
 paths.push('./qabas-learn-master.js?v=learning-evidence','./qabas-learn-master.css?v=learning-evidence');
+paths.push(...['math4','math8','science4','science8'].map(name=>'./timss-sim/banks/'+name+'.mjs'));
+paths.push('./timss-sim/review-forms.mjs','./timss-sim/teacher-review.mjs','./timss-sim/local-review.mjs','./timss-sim/official.mjs','./timss-sim/workshop.mjs','./timss-sim/banks/previous.mjs','./timss-sim/session.mjs','./timss-sim/view.mjs','./timss-sim/assessment.mjs','./timss-sim/rubric.mjs','./timss-sim/practice.mjs','./timss-sim/reports.mjs','./timss-sim/view.css');
 paths.push('./qabas-study-plan.js','./qabas-family.js?v=learning-evidence','./qabas-diagnostics.js?v=learning-evidence','./qabas-diagnostics.css?v=learning-evidence');
 paths.push('./qabas-diagnostics.css?v=lesson-groups');
 paths.push('./qabas-diagnostics.css?v=lesson-section-cards');

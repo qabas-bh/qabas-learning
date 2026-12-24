@@ -10,7 +10,7 @@
   function add(page,number,skill,cognitive,prompt,response,explanation,media={},continuation,lessonId='3-5'){
     const id='timss4math-data-source-'+page+'-'+number;
     sources.byQuestionId[id]=[reference(page,number,'direct'),...(continuation?[reference(continuation,number,'continuation')]:[])];
-    batch.push({id,page,number,grade:4,semester:1,subject:'رياضيات',domain:'البيانات والاحتمال',chapterId:3,
+    batch.push({id,page,number,grade:4,semester:1,subject:'رياضيات',domain:'البيانات',chapterId:3,
       chapter:'تنظيم البيانات وعرضها وتفسيرها',lessonId,skill,cognitive,version:1,prompt,explanation,...response,...media});
   }
   add(65,1,'قراءة تكرارات من جدول',read,'باع التلاميذ في صف محمد علبًا من الكعك. يشير الجدول إلى عدد العلب التي باعها كل تلميذ. ما عدد التلاميذ الذين باعوا أكثر من ١٠ علب من الكعك؟',

@@ -442,7 +442,27 @@ async function main(){
       return [path,{items:items.length,gradable:gradable.size,repeated:[...repeated],review,
         formSize:form.length,uniqueFormFamilies:new Set(form.map(q=>q.family||q.id)).size}];
     })));
+    // Validate the assembled banks, including items added by supplementary scripts.
+    const audit=await page.evaluate(()=>{
+      const lookup=(path,id)=>assessmentScopedPool({path,semester:0},'paper').find(q=>q.id===id);
+      const g7=lookup('timss8science','timss8science-g7-6-1');
+      const prior=lookup('timss8math','school-5');
+      return [
+        lookup('timss4math','timss4math-source-memo2-spatial-9').domain,
+        lookup('timss4math','timss4math-source-memo2-measure-27').domain,
+        lookup('timss4math','timss4math-data-source-98-6').domain,
+        lookup('timss4science','timss4science-textbook-1-20-5').domain,
+        lookup('timss8math','timss8math-reviewed-02-41-19').domain,
+        [prior.curriculumScope,prior.lessonId,prior.relatedLessonIds],
+        [g7.sourceGrade,g7.sourceSemester,g7.semester,g7.lessonId],
+      ];
+    });
+    assert.deepEqual(audit,['الأعداد','الهندسة والقياس','البيانات','علوم الحياة','الهندسة والقياس',
+      ['cumulative',null,['7-4']],[7,2,1,'3-1']]);
     for(const bank of Object.values(catalog)) {
+      assert.deepEqual(bank.repeated,[]);
+      assert.deepEqual(bank.review.contentDomain||[],[]);
+      assert.deepEqual(bank.review.cognitiveDomain||[],[]);
       assert(bank.items>=bank.gradable);
       assert.equal(bank.formSize,20);
       assert.equal(bank.uniqueFormFamilies,20);

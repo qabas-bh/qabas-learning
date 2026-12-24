@@ -13,6 +13,7 @@
     sources.byQuestionId[id]=[{fileId:bank+'-textbook-'+semester,file:files[semester-1],page,number,
       sourceGrade:4,relationship:'direct',verified:true}];
     sources.reviewedBatch[bank].push({id,page,number,semester,grade:4,subject:'علوم',lessonId,skill,cognitive,
+      domain:['1-1','1-2','6-1','6-2'].includes(lessonId)?'علوم الحياة':undefined,
       prompt,explanation,version:1,...response,...media});
   }
   const words=['الخلية','جهازًا','المملكة','البكتيريا','النباتات','نسيجًا','الفطريات'];

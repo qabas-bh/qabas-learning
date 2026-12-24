@@ -15,7 +15,7 @@
   const isBusy=()=>{
     if (document.readyState==='loading' || printing || Date.now()-lastInteraction<1200) return true;
     if (window.QabasPwaActivityBusy?.()) return true;
-    if (hasVisible('dialog[open], #qbJourney, [data-experiment], #math4Question[data-question], .worksheet, #dive:not(.hidden), #play:not(.hidden), #result:not(.hidden), [aria-busy="true"]')) return true;
+    if (hasVisible('dialog[open]:not([data-ts-saved]), #qbJourney, [data-experiment], #math4Question[data-question], .worksheet, #dive:not(.hidden), #play:not(.hidden), #result:not(.hidden), [aria-busy="true"]')) return true;
     if (document.body?.matches('.qprint-active,.qb-print,.print-worksheet')) return true;
     for (const field of editedFields) {
       if (!field.isConnected) editedFields.delete(field);
