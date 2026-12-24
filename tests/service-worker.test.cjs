@@ -41,8 +41,16 @@ test('installed apps store each file once and serve registered aliases offline',
   const graphs=fs.readdirSync(graphDirectory).filter(file=>/-graph(?:-display)?\.webp$/.test(file));
   assert(graphs.length>0,'Assessment graph inventory must be present');
   for(const graph of graphs)assert(stored.has(new URL('assets/assessment-questions/'+graph,scope).href),graph);
+  const written=fs.readFileSync(path.join(__dirname,'..','docs','timss-2027','additional-forms.csv'),'utf8')
+    .trim().split(/\r?\n/).slice(1).map(row=>row.split(',')).filter(row=>row[4]==='written')
+    .map(row=>'assets/assessment-questions/'+row[3]+'.webp');
+  assert.equal(new Set(written).size,329);
+  for(const file of written){
+    assert(fs.existsSync(path.join(__dirname,'..',file)),file);
+    assert(stored.has(new URL(file,scope).href),file);
+  }
   network=false;
-  for(const entry of ['index.html','qabas-navigation.js?v=quality-v5','qabas-class-report-ui.js?v=quality-v5',
+  for(const entry of [...written,'timss-sim/review-forms.mjs','timss-sim/teacher-review.mjs','index.html','qabas-navigation.js?v=quality-v5','qabas-class-report-ui.js?v=quality-v5',
     'games/bahrain-knowledge-drive.html','games/number-treasures.html','games/play-runtime.js','games/play-runtime.css?v=touch-guide',
     'qabas-science-games.js?v=play-repair','games/science.css?v=play-repair',
     'assets/assessment-questions/timss8math-source-g8-digital-137-17-graph.webp']){
