@@ -1,6 +1,6 @@
 import {report} from './assessment.mjs';
 import {bindWorkshop,workshop} from './workshop.mjs';
-import {available,allowedSession,startSession} from './official.mjs';
+import {approvedMinutes,available,allowedSession,startSession} from './official.mjs';
 import {entry,archive} from './reports.mjs';
 function mountReportEntries(){
   window.QabasSimReports=entry;
@@ -94,7 +94,7 @@ function setup(){
     <label>النطاق${options('scope',{both:preview?'الرياضيات والعلوم':'شاملة · الرياضيات والعلوم',math:preview?'الرياضيات':'تشخيصية · الرياضيات',science:preview?'العلوم':'تشخيصية · العلوم'})}</label>
     ${preview?'<label>النموذج<select name="set"></select></label>':""}
     <label>النمط${options('mode',{training:'تدريبي',strict:'صارم'})}</label>
-    <p data-length></p><div class="ts-actions">${button('ready','فحص الجاهزية وتجربة الأدوات','primary')}${button('close','رجوع')}</div>`;
+    <div data-length aria-live="polite" aria-atomic="true"></div><div class="ts-actions">${button('ready','فحص الجاهزية وتجربة الأدوات','primary')}${button('close','رجوع')}</div>`;
 }
 function refreshSets(){
   const select=find('[name=set]');
@@ -116,7 +116,7 @@ function instructions(){
   const strict=config.mode==='strict';
   return `<h2>فحص الجاهزية</h2><p>${ok?'جاهز · الحفظ المحلي وقفل المحاولة متاحان':'تعذّر التحقق من الحفظ المحلي. راجع إعدادات المتصفح.'}</p>
   <p>${navigator.onLine?'المتصفح متصل':'المتصفح دون اتصال'} · ${document.fullscreenEnabled?'ملء الشاشة اختياري':'ملء الشاشة غير متاح على هذا الجهاز'}</p>
-  <p>${lengthText()}</p>
+  ${lengthText()}
   <p class="ts-policy"><b>سياسة قَبَس التجريبية · ${strict?'صارم':'تدريبي'}</b><br>
   ${strict?'إذا بقيت صفحة الحل مخفية ٥ ثوانٍ متصلة، بما فيها تبديل التبويب أو قفل الشاشة، تُحفظ الإجابات وتنتهي المحاولة غير مكتملة. يُفحص الوقت عند العودة أيضًا.':'عند إخفاء الصفحة يظهر تنبيه لدى العودة ويستمر الوقت، حتى إن أغلقت المتصفح.'}
   الخروج من ملء الشاشة وحده تنبيه فقط. قد لا يميّز المتصفح سبب الإخفاء. لا يسري الرصد أثناء الاستراحة.</p>
@@ -125,14 +125,20 @@ function instructions(){
   <div class="ts-actions">${ok&&readyToStart()?button('start','ابدأ','primary'):''}${button('setup','تعديل الإعدادات')}${button('close','رجوع')}</div>`;
 }
 function lengthText(){
-  if(preview){
-    const parts=partsFor(config);
-    if(!parts.length)return 'تعذّر التحقق من بنود هذا النطاق. البدء معطّل.';
-    const counts=parts.map(list=>subjects[list[0].subject]+' · '+ar(list.length)).join('، ');
-    return counts+' | '+ar(reviewMinutes(config))+(parts.length===2?' دقيقة لكل جزء وبينهما استراحة.':' دقيقة بتوقيت محلي.')+' نقطة محلية لكل إجابة صحيحة.';
-  }
-  const duration=config.scope==='both'?'جزآن، لكل جزء '+ar(minutes(config.grade))+' دقيقة، بينهما استراحة.':'المدة التشخيصية تدريبية تحدّد بحسب النموذج.';
-  return duration+(available(config).length?'':' لا يتوفر نموذج مستوفٍ لشروط التوثيق والإذن حاليًا. يمكنك تجربة الأدوات.');
+  const parts=preview?partsFor(config):null;
+  if(parts&&!parts.length)return 'تعذّر التحقق من بنود هذا النطاق. البدء معطّل.';
+  const both=config.scope==='both';
+  const duration=preview?reviewMinutes(config):both?minutes(config.grade):approvedMinutes(config);
+  const note=parts?parts.map(list=>subjects[list[0].subject]+' · '+ar(list.length)).join('، ')+' · نقطة محلية لكل إجابة صحيحة.':
+    available(config).length?'':'لا يتوفر نموذج مستوفٍ لشروط التوثيق والإذن حاليًا. يمكنك تجربة الأدوات.';
+  if(!duration)return note;
+  const perPart=ar(duration)+' دقيقة';
+  return `<section class="ts-duration" dir="rtl">
+    <strong><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>مدة الاختبار</strong>
+    ${both?`<div class="ts-parts"><span>الجزء الأول<b>${perPart}</b></span><small>استراحة</small><span>الجزء الثاني<b>${perPart}</b></span></div>`:'<div>اختبار مادة واحدة · '+subjects[config.scope]+'</div>'}
+    <strong>إجمالي زمن الإجابة <b>${ar(duration*(both?2:1))} دقيقة</b></strong>
+    ${both?'<small>الاستراحة خارج زمن الإجابة</small>':''}
+  </section>${note?'<p>'+note+'</p>':''}`;
 }
 function stimulus(rows){
   if(!rows)return '';
@@ -208,7 +214,7 @@ function render(next){
   }
   dialog.innerHTML='<div class="ts-brand"><b>'+title+'</b><span>'+(preview?'تدريب قَبَس':s&&s.edition!==edition?'النموذج السابق':'قَبَس ٢٠٢٧')+'</span></div><div data-notice role="status"></div>'+body;
   dialog.toggleAttribute('data-ts-saved',next==='complete'||next==='incomplete');
-  if(next==='setup'){refreshSets();find('[data-length]').textContent=lengthText();}
+  if(next==='setup'){refreshSets();find('[data-length]').innerHTML=lengthText();}
   let lines=state?.parts[state.part].answers[state.index]?.lines||[];
   const text=find('.ts-question textarea');
   if(text){
@@ -285,7 +291,7 @@ function changed({target:t}){
     find('nav + span').textContent='أجبت عن '+ar(done)+' من '+ar(questions(state).length);
   }else if(screen==='setup'&&t.matches('select')){
     config[t.name]=['grade','set'].includes(t.name)?+t.value:t.value;
-    {refreshSets();find('[data-length]').textContent=lengthText();}
+    {refreshSets();find('[data-length]').innerHTML=lengthText();}
   }
 }
 function openView(){

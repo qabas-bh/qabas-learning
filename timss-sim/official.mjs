@@ -1,3 +1,4 @@
+export const minutes=grade=>grade===4?36:45;
 // Only bundled, reviewed records can authorize a form. Never trust imported answers,
 // local storage, sourceType, or a question's own assertion of publication.
 const approvedItems = new Map();
@@ -22,7 +23,7 @@ export function permitted(config,id,previous=[]){
   return model.parts.length===subjects.length&&model.parts.every((part,i)=>{
     const key=subjects[i]+grade;
     if(!targets[key]||part.subject!==subjects[i]||!part.items.length||!part.review||
-       !(part.minutes>0)||(scope==='both'&&part.minutes!==(grade===4?36:45)))return false;
+       !(part.minutes>0)||(scope==='both'&&part.minutes!==minutes(grade)))return false;
     let sum=0;
     for(const code of part.items){
       const q=approvedItems.get(code);
@@ -56,4 +57,8 @@ export function startSession(config,id,time){
   const s=approved.build(config,id,time);
   if(!allowedSession(s))throw Error("Unreviewed selection");
   return s;
+}
+
+export function approvedMinutes(config){
+  return approvedForms.get(available(config)[0])?.parts[0].minutes;
 }

@@ -13,7 +13,8 @@ const previous='qb27-1';
 // Keep old forms available only for restoring an existing attempt.
 const legacy='demo-1';
 export const leaveGrace=5000;
-export const minutes=grade=>grade===4?36:45;
+import {minutes} from './official.mjs';
+export {minutes};
 export const subjects={math:'الرياضيات',science:'العلوم'};
 export const samples={
   4:{
