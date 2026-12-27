@@ -30,7 +30,11 @@ async function run(base){
  await p.locator('.ts-question input[name=response]').first().tap();
  await p.tap('[data-ts=go][data-value="10"]');await p.fill('.ts-question textarea','إجابة دون اتصال');
  await p.tap('[data-pen]');await p.tap('svg[data-ink]');await p.waitForSelector('svg[data-ink] polyline',{state:'attached'});
- await p.reload();await p.waitForSelector('.ts-question textarea');
+ await p.evaluate(()=>history.replaceState(history.state,'','#qabas-guide'));
+ await p.reload();
+ await p.waitForSelector('[data-ts-home] [data-ts-resume]');
+ await p.tap('[data-ts-home]');
+ await p.waitForSelector('.ts-question textarea');
  assert.equal(await p.inputValue('.ts-question textarea'),'إجابة دون اتصال');
  assert.equal(await p.locator('svg[data-ink] polyline').count(),1);
  if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/offline-mobile-science.png'});

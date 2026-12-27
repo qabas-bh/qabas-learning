@@ -20,8 +20,14 @@ let dialog,key,state,screen,interval,owner=false,release,dirty=false,notice='',o
 let config={grade:4,scope:'both',mode:'training'};
 const current=()=>QabasRoles.role==='student'&&key===slot();
 const find=selector=>dialog.querySelector(selector);
-function read(){
-  const raw=storage.getItem(key);
+function refreshEntry(){
+  if(QabasRoles.role!=='student')return;
+  let resume=false;
+  try{resume=!!resumable(read(slot()).session)}catch{}
+  document.querySelectorAll('[data-ts-resume]').forEach(el=>el.hidden=!resume);
+}
+function read(source=key){
+  const raw=storage.getItem(source);
   if(raw===null)return {version:1,history:[],session:null};
   const data=JSON.parse(raw);
   if(data.version!==1||!Array.isArray(data.history)||(data.session!==null&&(!validate(data.session)||!active(data.session))))throw Error('version');
@@ -232,7 +238,7 @@ function closeView(){
   if(ownedFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   ownedFullscreen=false;
   dialog?.close();dialog?.remove();dialog=null;
-  state=null;dirty=false;notice='';owner=false;release?.();
+  state=null;dirty=false;notice='';owner=false;release?.();refreshEntry();
 }
 function visibility(){
   if(state?.phase!=='answer')return;
@@ -336,7 +342,7 @@ function openView(){
 }
 document.addEventListener('click',e=>{
   if(preview&&e.target.closest('[data-grade-sim]'))import('./teacher-review.mjs').then(m=>m.openTeacher());
-  if(e.target.closest('[data-ts-open]'))bankReady.then(openView);
+  if(e.target.closest('[data-ts-open],[data-ts-home]'))bankReady.then(openView);
   const b=e.target.closest('[data-ts-records]');
   if(b&&!window.QabasTimssBusy()){
     if(dialog)closeView();
@@ -356,6 +362,9 @@ document.addEventListener('fullscreenchange',()=>{
 });
 window.addEventListener('offline',()=>{if(dispatch('technical'))warn('انقطع الاتصال. يستمر الحفظ على هذا الجهاز.')});
 window.addEventListener('pagehide',()=>{if(dialog){dispatch('hidden');closeView()}});
+document.addEventListener('qabas-guide-ready',()=>bankReady.then(refreshEntry));
+window.addEventListener('storage',event=>{if(event.key===slot())bankReady.then(refreshEntry)});
+bankReady.then(refreshEntry);
 async function resumeOnShow(){await bankReady;
   if(QabasRoles.role!=='student'||!document.querySelector('[data-ts-open]'))return;
   try{key=slot();if(resumable(read().session))openView()}catch{}

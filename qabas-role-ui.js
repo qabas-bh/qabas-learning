@@ -149,16 +149,24 @@
       ' data-qabas-destination="'+QabasPrint.escape(route)+'" aria-label="'+label+'">'+
       QabasIcons.html(icon)+'<span>'+label+'</span></'+tag+'>';
   }
+  function simulationEntry(home=false) {
+    if(R.role!=='student')return '';
+    return '<button type="button" class="ts-entry" '+(home?'data-ts-home':'data-ts-open')+' aria-haspopup="dialog">'+
+      '<img src="./assets/visual-v2/mascot/analyse.webp" width="72" height="72" alt="">'+
+      '<span><b>'+(home?'محاكاة <bdi dir="ltr">TIMSS 2027</bdi>':'محاكاة تيمز')+'</b>'+
+      '<small>اختبر جاهزيتك للاختبار الدولي</small><small data-ts-resume hidden>استئناف المحاولة المحفوظة</small></span></button>';
+  }
   function home(nav) {
     nav.dataset.role=R.role;
     const [primary,learning,services]=R.destinations();
-    nav.innerHTML=[primary,learning].map((tier,index)=>'<div class="home-card-grid" data-home-tier="'+
+    nav.innerHTML=simulationEntry(true)+[primary,learning].map((tier,index)=>'<div class="home-card-grid" data-home-tier="'+
       ['primary','learning'][index]+'">'+tier.map(entry=>cardLink(entry)).join('')+'</div>').join('')+
       '<details class="qabas-guide-services"><summary>خدمات المنصة</summary><div class="qabas-guide-service-links">'+
       [...services,['school-help','مساعدة قَبَس','','teacher-guide']].map(serviceLink).join('')+'</div></details>';
+    document.dispatchEvent(new Event('qabas-guide-ready'));
     renderIdentity(document.getElementById('qabasRoleHomeTitle'));
     const upper=nav.closest('.entry-layout')?.querySelector('[data-qabas-role-top]');
     globalThis.QabasVisualV2?.home(upper,R.role);
   }
-  globalThis.QabasRoleUI=Object.freeze({init,switchTo,adapt,cardLink,home,choose,placeControls});
+  globalThis.QabasRoleUI=Object.freeze({init,switchTo,adapt,cardLink,simulationEntry,home,choose,placeControls});
 })();

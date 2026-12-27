@@ -13383,7 +13383,7 @@ function renderJourney(id,journey) {
   const last=group==='learn'&&QabasRoles.role==='student'?qbRead('last-subject',''):'';
   const recentLink=recent?'<div class="qb-toolbar qabas-recent-learning">'+actionButton(recent.route,recent.button+' · '+recent.label,'lessons')+'</div>':
     Object.hasOwn(routesData,last)?'<div class="qb-toolbar qabas-recent-learning">'+actionButton('qb-lessons-'+last,'آخر مادة · '+subjectTitle(last),'lessons')+'</div>':'';
-  const demo=group==='test'&&QabasRoles.role==='student'?'<button type="button" class="ts-entry" data-ts-open><img src="./assets/visual-v2/mascot/analyse.webp" alt=""><span><b>محاكاة تيمز</b><small>اختبر جاهزيتك للاختبار الدولي</small></span></button>':'';
+  const demo=group==='test'?QabasRoleUI.simulationEntry():'';
   showLearningPage('learning-hub',demo+recentLink+'<div class="learning-grid qabas-journey-subjects">'+rows+'</div>'+
     (explore?actionButton('daily','تحدّي اليوم'):''),title);
 }
@@ -18595,6 +18595,8 @@ function qabasReportContext({detail,route,path,activity,paper,activeLab},{q,kind
 function buildPlatformSearchIndex() {
   const entries=QabasRoles.visible().map(tool=>({title:QabasRoles.title(tool),href:'#'+tool.route,
     keywords:tool.keywords+' '+QabasRoles.description(tool),category:QabasRoles.labels[tool.group]}));
+  if(QabasRoles.role==='student')entries.unshift({title:'محاكاة TIMSS 2027',href:'#learning-hub~test',simulation:true,
+    category:'اختبر جاهزيتك للاختبار الدولي',keywords:'تيمز تيمس محاكي الاختبار المحاكي محاكاة تيمز ٢٠٢٧ الرابع الثامن الرياضيات العلوم'});
   const groups=[
     ['timss4math',math4Core],['timss4science',science4Active()],
     ['timss8math',formBank.timss8math],['timss8science',formBank.timss8science],
@@ -18643,7 +18645,7 @@ function connectPlatformSearch() {
     index ??= buildPlatformSearchIndex();
     const matches=findPlatformSearchResults(index.filter(entry=>QabasRoles.allowed(entry.href)),input.value);
     status.textContent=matches.length?'':'لا توجد نتائج مطابقة.';
-    const resultRow=({title,category,href})=>{
+    const resultRow=({title,category,href,simulation})=>{
       const row=document.createElement('li');
       const link=document.createElement('a');
       const label=document.createElement('strong');
@@ -18651,6 +18653,11 @@ function connectPlatformSearch() {
       label.textContent=title;
       context.textContent=category;
       link.href=href;
+      if(simulation){
+        link.dataset.tsOpen='';
+        link.setAttribute('aria-haspopup','dialog');
+        link.addEventListener('click',event=>event.preventDefault());
+      }
       link.append(label,context);
       row.append(link);
       return row;
