@@ -35,3 +35,21 @@ test('strict grace and expiry precedence',async()=>{
   assert.equal(back(hidden(s.deadline-100),s.deadline+6000).parts[0].reason,'time');
   assert.equal(back(hidden(100),s.deadline+6000).parts[0].reason,'departure');
 });
+
+test('strict interruptions preserve marks, timing and one terminal event',async()=>{
+ const {advance,createPractice,validate}=await moduleReady;
+ for(const type of ['copy','cut','paste','fullscreen-exit','page-exit','reload']){
+  const initial=createPractice({grade:8,mode:'strict',scope:'both'},'strict',100);
+  const apply=(s,type,t)=>advance(s,{type,part:0,index:0,value:1},t);
+  const saved=apply(initial,'select',200);
+  const hidden=apply(saved,'hidden',300);
+  const stopped=apply(hidden,type,400);
+  assert.equal(stopped.phase,'incomplete');assert(validate(stopped));
+  assert.equal(stopped.parts[0].answers[0],1);
+  assert.equal(stopped.deadline,initial.deadline);
+  assert.deepEqual(stopped.events,[{type,part:0,at:400}]);
+  assert.equal(apply(stopped,'page-exit',410),stopped);
+  const pause=apply(saved,'submit',500);
+  assert.equal(apply(pause,type,600),pause);
+ }
+});

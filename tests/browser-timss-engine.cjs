@@ -58,8 +58,7 @@ async function run(url){
     await p.selectOption('[name=scope]','math');await click('ready');await click('start');
     await radio(2);await shot('desktop');
     assert.equal(await p.locator('nav [aria-current=step].done').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(8, 101, 87)');
-    await click('fullscreen');await p.waitForFunction(()=>!!document.fullscreenElement);
-    await click('fullscreen');await p.waitForFunction(()=>!document.fullscreenElement);
+    assert(await p.evaluate(()=>document.fullscreenElement===document.documentElement));
     await p.evaluate(()=>{dispatchEvent(new Event('blur'));dispatchEvent(new Event('offline'))});
     await p.click('.ts-dialog summary');await p.fill('.ts-dialog input[name=left]','١٢');
     await p.fill('.ts-dialog input[name=right]','٣');

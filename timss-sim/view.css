@@ -95,3 +95,53 @@ dialog.ts-dialog button.primary,dialog.ts-dialog nav button[aria-current=step]{b
 [data-ts-home] img {width:clamp(56px,15vw,72px);height:auto}
 .ts-entry [data-ts-resume][hidden] {display:none}
 .ts-entry [data-ts-resume]:not([hidden]) {font-weight:700;text-decoration:underline}
+
+/* The document owns native fullscreen. The dialog keeps focus inside the exam. */
+dialog.ts-dialog.ts-exam[open]{
+  width:100%;height:100dvh;max-width:none;max-height:none;inset:0;margin:0;
+  padding:clamp(12px,3vw,36px);border:0;border-radius:0;overscroll-behavior:contain
+}
+dialog.ts-dialog.ts-solving[open]{
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
+}
+.ts-dialog.ts-solving>.ts-brand{display:none}
+.ts-solving :is(.ts-head,.ts-stage,.ts-foot){min-width:0;padding:8px clamp(10px,3vw,50px)}
+.ts-solving .ts-head{border-bottom:1px solid var(--gold)}
+.ts-solving .ts-head .ts-line{display:flex;flex-wrap:nowrap;justify-content:space-between;margin:0;gap:8px;line-height:1.35}
+.ts-solving .ts-head nav{flex:1;min-width:0}
+.ts-solving .ts-head progress{display:block;height:5px;margin:4px 0}
+.ts-solving .ts-stage{overflow:auto;overscroll-behavior:contain;scroll-padding:12px}
+.ts-solving .ts-question legend{font-size:.95rem}
+.ts-solving .ts-prompt{font-size:clamp(1.12rem,1.7vw,1.5rem);font-weight:700;margin-bottom:1rem}
+.ts-solving .ts-foot{border-top:1px solid var(--gold);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;overflow:auto;max-height:32dvh}
+.ts-solving .ts-foot :is(.ts-tools,.ts-actions){margin:0;gap:6px}
+.ts-solving .ts-foot .ts-tools:has(details[open]){width:100%}
+.ts-solving .ts-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.ts-solving .ts-choices:is(.pair,.long){grid-template-columns:repeat(2,minmax(0,1fr))}
+.ts-solving .ts-choices label{position:relative;margin:0;min-height:64px;min-width:0;padding:10px;overflow-wrap:anywhere}
+.ts-solving .ts-choices input[type=radio]{position:absolute;inset:0;width:100%;height:100%;-webkit-tap-highlight-color:transparent;opacity:0;margin:0;cursor:pointer}
+.ts-solving .ts-choices label:has(:focus-visible){outline:3px solid var(--gold)}
+.ts-solving .ts-choices label:has(:checked){box-shadow:inset 0 0 0 2px var(--ink)}
+.ts-solving .ts-choices :checked+.ts-letter{background:var(--ink);color:var(--paper)}
+.ts-solving .ts-question input[name=numeric]{width:min(50%,20rem);font:inherit;min-height:44px}
+@media(max-width:900px){
+ .ts-solving .ts-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ts-solving .ts-head .ts-line>span{display:none}
+ .ts-solving .ts-foot button{padding:5px 9px}
+}
+@media(max-width:560px){
+ .ts-solving .ts-choices:not(.pair){grid-template-columns:1fr;gap:7px}
+ .ts-solving .ts-choices label{min-height:50px;padding:6px}
+ .ts-solving .ts-head strong{font-size:.91rem}
+ .ts-solving .ts-foot{flex-wrap:wrap}
+ .ts-solving .ts-foot .ts-actions{flex-wrap:wrap}
+ .ts-solving .ts-foot :is(button,b){white-space:nowrap}
+ .ts-solving .ts-foot:has(details[open]){flex-wrap:wrap}
+}
+@media(max-height:480px){
+ .ts-solving :is(.ts-head,.ts-foot){padding-block:2px}
+ .ts-solving .ts-head progress{display:none}
+ .ts-solving .ts-foot,.ts-solving .ts-foot .ts-actions{flex-wrap:nowrap;white-space:nowrap}
+ .ts-solving .ts-head{max-height:33dvh;overflow:auto}
+}

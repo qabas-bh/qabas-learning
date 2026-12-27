@@ -8,7 +8,7 @@ function mountReportEntries(){
 }
 if(preview)bankReady.then(mountReportEntries);else mountReportEntries;
 import {bindInk,sheet,bankReady,preview,storageName,partsFor,reviewMinutes,reviewEdition} from './local-review.mjs';
-import {startReview,active,advance,minutes,questions,score,edition,banks,subjects,validate} from './session.mjs';
+import {itemsFor,startReview,active,advance,minutes,questions,score,edition,banks,subjects,validate} from './session.mjs';
 
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const clock=ms=>[Math.floor(ms/60000),Math.floor(ms/1000)%60].map(n=>ar(String(n).padStart(2,'0'))).join(':');
@@ -59,6 +59,7 @@ function save(next){
 }
 function dispatch(type,value,index){
   if(!state||dirty)return false;
+  if(state.mode==='strict'&&state.phase==='answer'&&!full()&&['go','select','submit'].includes(type))return false;
   const prior=state;
   const next=advance(state,{type,value,index,part:state.part},Date.now());
   if(!save(next))return false;
@@ -82,6 +83,7 @@ function warn(text){
   if(el)el.textContent=text;
 }
 function fullscreen(){
+  if(state?.mode==='strict'&&state.phase==='answer')return '';
   if(!document.documentElement.requestFullscreen||!document.fullscreenEnabled)return '';
   return button('fullscreen',document.fullscreenElement?'إنهاء ملء الشاشة':'ملء الشاشة');
 }
@@ -121,11 +123,12 @@ function instructions(){
   }catch{ok=false}
   const strict=config.mode==='strict';
   return `<h2>فحص الجاهزية</h2><p>${ok?'جاهز · الحفظ المحلي وقفل المحاولة متاحان':'تعذّر التحقق من الحفظ المحلي. راجع إعدادات المتصفح.'}</p>
-  <p>${navigator.onLine?'المتصفح متصل':'المتصفح دون اتصال'} · ${document.fullscreenEnabled?'ملء الشاشة اختياري':'ملء الشاشة غير متاح على هذا الجهاز'}</p>
+  <p>${navigator.onLine?'المتصفح متصل':'المتصفح دون اتصال'} · ${document.fullscreenEnabled?(strict?'ملء الشاشة إلزامي':'ملء الشاشة متاح'):'ملء الشاشة غير متاح على هذا الجهاز'}</p>
   ${lengthText()}
   <p class="ts-policy"><b>سياسة قَبَس التجريبية · ${strict?'صارم':'تدريبي'}</b><br>
   ${strict?'إذا بقيت صفحة الحل مخفية ٥ ثوانٍ متصلة، بما فيها تبديل التبويب أو قفل الشاشة، تُحفظ الإجابات وتنتهي المحاولة غير مكتملة. يُفحص الوقت عند العودة أيضًا.':'عند إخفاء الصفحة يظهر تنبيه لدى العودة ويستمر الوقت، حتى إن أغلقت المتصفح.'}
-  الخروج من ملء الشاشة وحده تنبيه فقط. قد لا يميّز المتصفح سبب الإخفاء. لا يسري الرصد أثناء الاستراحة.</p>
+  ${strict?'الخروج من ملء الشاشة أو مغادرة الصفحة أو تحديثها أو محاولة النسخ أو القص أو اللصق ينهي المحاولة ويحفظ إجاباتك.':'الخروج من ملء الشاشة لا يوقف الوقت.'} قد لا يميّز المتصفح سبب الإخفاء. لا يسري الرصد أثناء الاستراحة.</p>
+  ${strict?'<details><summary>إرشادات الإشراف على الجهاز</summary>للمعلم قبل البدء، استخدم وضع Kiosk في Windows أو الوصول الموجّه في iPad وiPhone أو تثبيت الشاشة في Android. هذه وسائل مساندة ولا تضمن رصد كل نشاط. عند الطوارئ اختر إنهاء المحاولة. إن تعذّر ملء الشاشة فاستخدم جهازًا مدعومًا بإشراف المعلم.</details>':''}
   <h3>جرّب الأدوات قبل البدء</h3>${tools(config.grade)}${workshop()}
   <fieldset><legend>جرّب تحديد اختيار وتغييره</legend><label><input type="radio" name="try"> أ</label><label><input type="radio" name="try"> ب</label></fieldset>
   <div class="ts-actions">${ok&&readyToStart()?button('start','ابدأ','primary'):''}${button('setup','تعديل الإعدادات')}${button('close','رجوع')}</div>`;
@@ -165,7 +168,7 @@ function controls(type,choices,i,value){
       (n<3?'<button type="button" data-ts="down" aria-label="خفض '+choices[k]+'">↓</button>':'')+'</li>').join('')+
       '</ol>'+button('accept-order','اعتماد الترتيب المعروض')+button('clear-order','مسح الترتيب');
   }
-  return choices.map((v,k)=>'<label><input type="radio" name="response" data-index="'+i+'" value="'+k+'" '+(value===k?'checked':'')+'><span class="ts-letter">'+('أبجدهوز'[k]||ar(k+1))+'</span>'+v+'</label>').join('');
+  return '<div class="ts-choices '+(choices.length===2?'pair':choices.some(v=>String(v).length>26)?'long':'')+'">'+choices.map((v,k)=>'<label><input type="radio" name="response" data-index="'+i+'" value="'+k+'" '+(value===k?'checked':'')+'><span class="ts-letter">'+('أبجدهوز'[k]||ar(k+1))+'</span><span>'+v+'</span></label>').join('')+'</div>';
 }
 function move(from,to){
   const i=state.index;
@@ -185,22 +188,27 @@ function panel(){
   const done=a.filter(x=>x!==null).length;
   const review=screen==='review';
   const nav=a.map((v,k)=>`<button type="button" data-ts="go" data-value="${k}" aria-current="${!review&&i===k?'step':'false'}" aria-label="السؤال ${ar(k+1)} · ${v===null?'دون إجابة':'تمت الإجابة'}" class="${v===null?'':'done'}">${ar(k+1)}${v===null?'':' •'}</button>`).join('');
-  return `<div class="ts-line"><strong>${subjects[p.subject]} · الجزء ${ar(s.part+1)} من ${ar(s.parts.length)}</strong><time role="timer" aria-label="الوقت المتبقي"></time></div>
+  const points=s.edition===edition?itemsFor(s,p.subject)[i].points:1;
+  return `<div class="ts-head"><div class="ts-line"><strong>محاكاة <bdi>TIMSS 2027</bdi> · ${subjects[p.subject]} · الجزء ${ar(s.part+1)} من ${ar(s.parts.length)}${s.mode==='strict'?' · صارم':''}</strong><time role="timer" aria-label="الوقت المتبقي"></time></div>
     <progress aria-label="الأسئلة المجاب عنها" value="${done}" max="${a.length}"></progress>
     <div class="ts-line"><nav aria-label="أسئلة الجزء">${nav}</nav><span>أجبت عن ${ar(done)} من ${ar(a.length)}</span></div>
-    ${tools(s.grade)}
+    </div><div class="ts-stage">
     ${review?`<h2>مراجعة الجزء</h2><p>${done===a.length?'أجبت عن جميع الأسئلة.':'أسئلة دون إجابة'}</p>${a.map((v,k)=>v===null?`<button data-ts="go" data-value="${k}">السؤال ${ar(k+1)}</button>`:'').join('')}`:
-    `<fieldset class="ts-question"><legend>السؤال ${ar(i+1)} · ${prompt}</legend>
+    `<fieldset class="ts-question"><legend>السؤال ${ar(i+1)} · الدرجة ${ar(points)}</legend><div class="ts-prompt">${prompt}</div>
     ${type==='written'&&graph?sheet(graph,a[i],true):graph?'<img class="ts-pulse" src="'+graph+'" alt="الرسم المرافق للسؤال">':''}${stimulus(table)}
     ${controls(type,choices,i,a[i])}</fieldset>`}
-    <div class="ts-actions">${review?button('answer','العودة للأسئلة'):(i?button('previous','السابق'):'')+(i<a.length-1?button('next','التالي','primary'):'')+button('review','مراجعة الجزء')}
-    ${button('confirm','تسليم الجزء',review?'primary':'')}${button('stop-check','إنهاء المحاولة','stop')}</div>`;
+    </div><div class="ts-foot"><div class="ts-actions"><b>${ar(i+1)} من ${ar(a.length)}</b>${review?button('answer','العودة للأسئلة'):(i?button('previous','السابق'):'')+(i<a.length-1?button('next','التالي','primary'):'')+button('review','مراجعة الجزء')}
+    ${button('confirm','تسليم الجزء',review?'primary':'')}${button('stop-check','إنهاء المحاولة','stop')}</div>${tools(s.grade)}</div>`;
 }
 function render(next){
+  if(state?.phase==='answer'&&state.mode==='strict'&&!full()&&!['restore','stop-check'].includes(next))next='restore';
+  dialog.classList.toggle('ts-exam',!!state&&active(state));
+  dialog.classList.toggle('ts-solving',['answer','review'].includes(next));
   screen=next;
   const s=state;
   let body='';
   switch(next){
+    case 'restore':body='<time role="timer"></time><h2>استعد ملء الشاشة للمتابعة</h2><p>إجاباتك محفوظة ويستمر الوقت.</p>'+button('resume','استعادة ملء الشاشة','primary')+button('stop-check','إنهاء المحاولة');break;
     case 'setup':body=setup()+entry();break;
     case 'ready':body=instructions();break;
     case 'answer':case 'review':body=panel();break;
@@ -215,8 +223,8 @@ function render(next){
       const earned=score(s),pending=preview&&next==='complete'?report(s)?.pending||0:0;
       const maximum=s.parts.reduce((n,p)=>n+(s.edition===edition?banks[s.grade][p.subject].reduce((sum,q)=>sum+q.points,0):p.answers.length),0);
       body=next==='complete'?'<h2>'+(preview?'اكتملت المحاكاة':'اكتملت المحاكاة')+'</h2><p>نقاط التدريب · '+ar(earned)+' من '+ar(maximum-pending)+(pending?' · بانتظار مراجعة المعلم '+ar(pending):'')+'</p>':
-        '<h2>محاولة غير مكتملة</h2><p>'+(s.parts[s.part].reason==='departure'?'انتهت المحاولة لأن الصفحة بقيت مخفية وفق السياسة المعلنة.':'أنهيت المحاولة قبل إكمالها.')+'</p>';
-      body+='<p>حُفظت الإجابات محليًا · عدد الإجابات المسجّلة '+ar(count)+' · لم تتغيّر مؤشرات تقدّمك.</p>'+button('close','العودة إلى أختبر نفسي','primary')+entry();break}
+        '<h2>محاولة غير مكتملة'+(s.parts[s.part].reason==='departure'?' بسبب مخالفة':'')+'</h2><p>'+(s.parts[s.part].reason==='departure'?'انتهت المحاولة وفق قواعد النمط الصارم.':'أنهيت المحاولة قبل إكمالها.')+'</p>';
+      body+='<p>حُفظت الإجابات محليًا · عدد الإجابات المسجّلة '+ar(count)+' · لم تتغيّر مؤشرات تقدّمك.</p>'+button('close','العودة','primary')+entry();break}
   }
   dialog.innerHTML='<div class="ts-brand"><b>'+title+'</b><span>'+(preview?'تدريب قَبَس':s&&s.edition!==edition?'النموذج السابق':'قَبَس ٢٠٢٧')+'</span></div><div data-notice role="status"></div>'+body;
   dialog.toggleAttribute('data-ts-saved',next==='complete'||next==='incomplete');
@@ -228,8 +236,9 @@ function render(next){
     bindInk(dialog,current=>{text.ink=current;changed({target:text})});
   }
   bindWorkshop(dialog);
+  if(dialog.classList.contains('ts-solving'))find('.ts-head').append(find('[data-notice]'));
   warn(notice);dialog.scrollTop=0;
-  centerNav();dialog.focus({preventScroll:true});
+  fitKeyboard();centerNav();dialog.focus({preventScroll:true});
   tick();
 }
 window.QabasTimssBusy=()=>!!dirty||active(state);
@@ -243,7 +252,7 @@ function closeView(){
 function visibility(){
   if(state?.phase!=='answer')return;
   if(document.hidden)dispatch('hidden');
-  else if(dispatch('visible'))warn('عُدت إلى المحاكاة. استمر المؤقت أثناء غيابك.');
+  else {if(dispatch('visible'))warn('عُدت إلى المحاكاة. استمر المؤقت أثناء غيابك.');enforceScreen()}
 }
 async function changeSize(){
   try{
@@ -251,7 +260,39 @@ async function changeSize(){
     else{await document.documentElement.requestFullscreen();ownedFullscreen=true}
   }catch{if(dialog){dispatch('technical');warn('تعذّر ملء الشاشة. يمكنك المتابعة.')}}
 }
+const full=()=>document.fullscreenElement===document.documentElement;
+let entering=false;
+async function enterPart(action){
+  if(entering||dirty||!owner||!current())return;
+  const ref=dialog,strict=(state||config).mode==='strict';
+  entering=true;
+  try{
+    if(!full()&&document.fullscreenEnabled){
+      try{await document.documentElement.requestFullscreen({navigationUI:'hide'});ownedFullscreen=full()}catch{}
+    }
+    if(dialog!==ref||!current()||document.hidden||!owner)return;
+    if(strict&&!full()){
+      warn('لم يبدأ الجزء. يتطلب النمط الصارم ملء شاشة حقيقيًا. استخدم متصفحًا مدعومًا أو اطلب مساعدة المعلم.');
+      return;
+    }
+    notice='';
+    if(action==='start'&&screen==='ready'&&!state&&readyToStart()){
+      if(save((preview?startReview:startSession)(config,crypto.randomUUID(),Date.now())))render('answer');
+    }else if(action==='continue'&&state?.phase==='break')dispatch('continue');
+    else if(action==='resume'&&state?.phase==='answer')render('answer');
+  }finally{entering=false}
+}
+function enforceScreen(){
+  if(!dialog||dirty||state?.phase!=='answer'||state.mode!=='strict'||full())return;
+  if(screen!=='restore')render('restore');
+}
+function clipboard(e){
+  if(state?.phase!=='answer'||state.mode!=='strict'||!dialog?.contains(e.target))return;
+  e.preventDefault();dispatch(e.type);
+}
+for(const type of ['copy','paste','cut'])document.addEventListener(type,clipboard,true);
 function action(e){
+  if(entering)return;
   const b=e.target.closest('[data-ts]');
   if(!b)return;
   const a=b.dataset.ts;
@@ -265,8 +306,8 @@ function action(e){
     case 'accept-order':move(0,0);break;
     case 'clear-order':if(dispatch('select',null,state.index))render('answer');break;
     case 'setup':case 'ready':case 'review':case 'answer':case 'confirm':case 'stop-check':render(a);break;
-    case 'start':if(screen==='ready'&&!state&&readyToStart()&&save((preview?startReview:startSession)(config,crypto.randomUUID(),Date.now())))render('answer');break;
-    case 'submit':case 'stop':case 'continue':dispatch(a);break;
+    case 'start':case 'continue':case 'resume':enterPart(a);break;
+    case 'submit':case 'stop':dispatch(a);break;
     case 'retry':if(dirty&&save(dirty)){render(state.phase);visibility()}break;
     case 'go':case 'previous':case 'next':
       if(dispatch('go',a==='go'?Number(b.dataset.value):state.index+(a==='previous'?-1:1)))render('answer');break;
@@ -335,6 +376,10 @@ function openView(){
     const hold=new Promise(resolve=>release=resolve);
     // Preserve retired sessions byte-for-byte, without resuming authored items.
     if(state&&!resumable(state)){state=null;notice='تعذّر استئناف النموذج التدريبي السابق. بقيت الإجابات محفوظة على الجهاز.'}
+    if(state?.phase==='answer'&&state.mode==='strict'){
+      if(performance.getEntriesByType('navigation')[0]?.type==='reload'&&state.started<performance.timeOrigin)dispatch('reload');
+      else dispatch('technical');
+    }
     render(state?.phase||'setup');visibility();
     interval=setInterval(tick,250);
     await hold;
@@ -350,18 +395,30 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('visibilitychange',visibility);
+function fitKeyboard(){
+  if(!dialog)return;
+  const viewport=window.visualViewport;
+  if(viewport&&viewport.scale===1&&dialog.classList.contains('ts-solving')&&viewport.height<innerHeight-80){
+    dialog.style.height=viewport.height+'px';
+    dialog.style.top=viewport.offsetTop+'px';
+    if(dialog.contains(document.activeElement)&&document.activeElement.matches('textarea,input'))
+      document.activeElement.scrollIntoView({block:'nearest'});
+  }else{dialog.style.removeProperty('height');dialog.style.removeProperty('top')}
+}
+window.visualViewport?.addEventListener('resize',fitKeyboard);
 window.addEventListener('resize',centerNav);
 document.addEventListener('fullscreenchange',()=>{
   if(!dialog)return;
   const b=find('[data-ts="fullscreen"]');
   if(b)b.outerHTML=fullscreen();
-  if(!document.fullscreenElement){
+  if(!full()){
     ownedFullscreen=false;
+    if(document.hidden||state?.hiddenAt!=null||screen==='restore'||state?.phase!=='answer')return;
     if(dispatch('fullscreen-exit'))warn('خرجت من ملء الشاشة. يستمر الوقت.');
   }
 });
 window.addEventListener('offline',()=>{if(dispatch('technical'))warn('انقطع الاتصال. يستمر الحفظ على هذا الجهاز.')});
-window.addEventListener('pagehide',()=>{if(dialog){dispatch('hidden');closeView()}});
+window.addEventListener('pagehide',()=>{if(dialog){dispatch(state?.mode==='strict'?'page-exit':'hidden');closeView()}});
 document.addEventListener('qabas-guide-ready',()=>bankReady.then(refreshEntry));
 window.addEventListener('storage',event=>{if(event.key===slot())bankReady.then(refreshEntry)});
 bankReady.then(refreshEntry);

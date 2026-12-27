@@ -1,3 +1,4 @@
+import {leaveGrace} from './session.mjs';
 import {studentExchange,applyDecisions} from './teacher-review.mjs';
 import {sheet,preview,storageName,reviewEdition} from './local-review.mjs';
 import {edition,subjects,questions,validate} from './session.mjs';
@@ -39,9 +40,9 @@ export function entry(scope=''){
   }catch{}
   return '';
 }
-const events={hidden:'خروج الصفحة من العرض',visible:'عودة الصفحة',technical:'حدث تقني', 'fullscreen-exit':'خروج من ملء الشاشة'};
+const events={copy:'محاولة نسخ',paste:'محاولة لصق',cut:'محاولة قص',reload:'تحديث صفحة الاختبار','page-exit':'مغادرة صفحة الاختبار',hidden:'خروج الصفحة من العرض',visible:'عودة الصفحة',technical:'حدث تقني', 'fullscreen-exit':'خروج من ملء الشاشة'};
 function log(s){
-  return s.events.length?'<details><summary>أحداث الجلسة · '+ar(s.events.length)+'</summary>'+s.events.map(e=>'<p>'+fmt(e.at)+' · '+esc(events[e.type]||'حدث')+'</p>').join('')+'</details>':'';
+  return s.events.length?'<details><summary>أحداث الجلسة · '+ar(s.events.length)+'</summary>'+s.events.map(e=>'<p>'+fmt(e.at)+' · الجزء '+ar(e.part+1)+' · '+esc(e.type==='hidden'&&s.parts[e.part]?.reason==='departure'&&s.parts[e.part].closed===e.at+leaveGrace?'استمر إخفاء الصفحة ٥ ثوانٍ':events[e.type]||'حدث')+'</p>').join('')+'</details>':'';
 }
 function answer(q,v){
   if(v==null)return '—';
@@ -84,7 +85,7 @@ function reviewTask(r,family){
 function view(s,a,steps){
   const local=s.edition===reviewEdition;
   const head='<h2>قَبَس · '+(local?'محاكاة من بنك قَبَس':'سجل التدريب السابق')+'</h2><p>الصف '+label(s)+(local?' · نموذج '+ar(s.set||1):'')+' · '+(s.mode==='strict'?'صارمة':'تدريبية')+'</p>';
-  if(s.phase!=='complete')return head+'<p>غير مكتملة · '+(s.parts[s.part].reason==='departure'?'مغادرة وفق سياسة المحاكاة':'إنهاء مبكر')+' · لا تدخل في المتوسط.</p>'+log(s);
+  if(s.phase!=='complete')return head+'<p>غير مكتملة · '+(s.parts[s.part].reason==='departure'?'محاولة غير مكتملة بسبب مخالفة':'إنهاء مبكر')+' · لا تدخل في المتوسط.</p>'+log(s);
   if(!local&&s.edition!==edition){
     const all=s.parts.flatMap((p,part)=>questions({...s,part}).map((q,i)=>p.answers[i]===q[2]));
     return head+'نموذج سابق · '+ar(all.filter(Boolean).length)+' من '+ar(all.length)+log(s);

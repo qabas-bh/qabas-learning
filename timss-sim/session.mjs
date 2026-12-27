@@ -144,7 +144,12 @@ export function advance(state,action,now){
     case 'submit':case 'stop':close(s,action.type,now);break;
     case 'hidden':if(s.hiddenAt!==null)return state;s.hiddenAt=now;record('hidden');break;
     case 'visible':if(s.hiddenAt===null)return state;s.hiddenAt=null;record('visible');break;
-    case 'fullscreen-exit':case 'technical':record(action.type);break;
+    case 'fullscreen-exit':case 'copy':case 'cut':case 'paste':case 'page-exit':case 'reload':
+      if(s.hiddenAt!==null&&s.events.at(-1)?.type==='hidden')s.events.pop();
+      record(action.type);
+      if(s.mode==='strict')close(s,'departure',now);
+      break;
+    case 'technical':record(action.type);break;
     default:return state;
   }
   return change();

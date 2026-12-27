@@ -2,6 +2,6 @@
 module.exports=async context=>{
   await context.route('**/timss-sim/official.mjs',route=>route.fulfill({
     contentType:'text/javascript',
-    body:"export {createPractice as startSession} from './session.mjs';export const available=()=>['fixture'],allowedSession=s=>!!s;"
+    body:"export const minutes=g=>g===4?36:45,approvedMinutes=c=>minutes(c.grade);export {createPractice as startSession} from './session.mjs';export const available=()=>['fixture'],allowedSession=s=>!!s;"
   }));
 };
