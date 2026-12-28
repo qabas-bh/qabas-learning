@@ -89,7 +89,7 @@ function identity(s,a){
  const grade=s.grade===4?'الرابع':'الثامن';
  const section=profile.section?.includes(grade.slice(2))?profile.section.split('/').pop():'';
  const name=profile.name||'';
- return {name,section,grade,title:[name.split(/\s+/).slice(0,3).join(' ')||'تقرير محاكاة تيمز','الصف '+grade,section].filter(Boolean).join(' – ').replace(/[\\/:*?"<>|]/g,'-')};
+ return {name,section,grade};
 }
 const itemCount=q=>q.localId&&q.type==='written'?criteria(q).length:1;
 function summary(s,a,result){
@@ -252,6 +252,11 @@ async function printable(s,a,brief,dialog,print=false){
  const status=dialog.querySelector('[role=status]');
  try{
    status.textContent='جارٍ إعداد التقرير…';
+   const student=QabasPdfName.profile(a.source);
+   const grade=s.grade===4?'رابع':'ثامن';
+   const filename={type:'تقرير محاكاة تيمز',grade,student:{
+     name:student.name,section:student.section?.startsWith(grade+'/')?student.section:''
+   }};
    const data=await simulationReport(s,a,brief);
    if(print){
      clearResultPrint();
@@ -260,17 +265,14 @@ async function printable(s,a,brief,dialog,print=false){
      document.body.classList.add('print-result-report');
      const restore=()=>{clearResultPrint();dialog.style.removeProperty('display')};
      dialog.style.setProperty('display','none','important');
-     if(QabasPdfName.title(window,identity(s,a).title,restore))window.print();
+     if(QabasPdfName.title(window,QabasPdfName.filename(filename),restore))window.print();
      else restore();
      return;
    }
    const attempts=transferRows(s,report(s));
-   const student=QabasPdfName.profile(a.source);
    const pdf=await QabasReportPdf.documentPdf(diagnosticContent(data),{title:data.title,subject:data.subject,
      reportData:attempts.length&&student?.name?{student,attempts}:undefined});
-   const link=document.createElement('a');
-   link.href=URL.createObjectURL(pdf);link.download=identity(s,a).title+'.pdf';link.click();
-   setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+   QabasPdfName.download(pdf,filename);
    status.textContent='';
  }catch(error){if(print){clearResultPrint();dialog.style.removeProperty('display')}console.error(error);status.textContent='تعذّر إعداد التقرير. تحقق من توفر ملفات الأسئلة وحاول مرة أخرى.'}
 }

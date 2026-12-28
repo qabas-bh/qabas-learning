@@ -9,6 +9,8 @@ async function run(base){
  await p.addInitScript(()=>{if(!localStorage.getItem('qabas-roles-v1'))localStorage.setItem('qabas-roles-v1','{"role":"student"}')});
  const url=base+'index.html?timssReview=1#';
  await p.goto(url+'learning-hub~test');
+ const studentName='سالم أحمد عبد علي';
+ await p.evaluate(name=>QabasPdfName.saveProfile({name,section:'رابع/١'}),studentName);
  const audit=await p.evaluate(async()=>{
  const {partsFor,bankReady,storageName}=await import('./timss-sim/local-review.mjs');await bankReady;
  const {startReview,advance,validate,score}=await import('./timss-sim/session.mjs');
@@ -81,7 +83,7 @@ async function run(base){
  }
  console.log(JSON.stringify(audit).slice(0,600));
  assert.equal(audit.reviewed,104);assert.equal(audit.count,104);assert.equal(audit.items,479);assert.deepEqual(audit.issues,[]);
- const key='qabas-next-v1-timss-demo:local-bank80';
+ const key=await p.evaluate(async()=>qbKey((await import('./timss-sim/local-review.mjs')).storageName+qbLessonProfileSuffix()));
  p.setDefaultTimeout(6000);
  for(const route of ['progress','qb-map-timss4math','qb-map-timss8science']){
    console.log(route);await p.goto(url+route);await p.reload();await p.waitForSelector('[data-ts-records]',{state:'attached'});if(await p.locator('#qprofile-panel-1 [data-ts-records]').count())await p.click('[aria-controls=qprofile-panel-1]');
@@ -93,6 +95,7 @@ async function run(base){
    await p.click('[data-dismiss]');
  }
  const before=await p.evaluate(k=>localStorage.getItem(k),key);
+ assert.ok(before);
  await p.evaluate(()=>localStorage.setItem('qabas-roles-v1','{"role":"parent"}'));
  await p.goto(url+'progress');
  await p.reload();await p.waitForSelector('[data-ts-records]',{state:'attached'});if(await p.locator('#qprofile-panel-1 [data-ts-records]').count())await p.click('[aria-controls=qprofile-panel-1]');p.setDefaultTimeout(5500);
@@ -104,19 +107,21 @@ async function run(base){
    assert.match(await p.textContent('.ts-records main'),/تصحيح المعلم/);
    assert.match(await p.textContent('.ts-records main'),/راجع المطلب الأول/);
  }
- await p.evaluate(()=>{window.print=()=>{window.testPrint=true}});
+ await p.evaluate(()=>{window.print=()=>{window.testPrint=document.title}});
  await p.setViewportSize({width:768,height:1024});
  if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/family-final.png'});
  for(const button of ['brief','print']){
    const pending=p.waitForEvent('download',{timeout:160000});
    await p.click('[data-'+button+']');
    const file=await pending;
+   assert.equal(file.suggestedFilename(),studentName+' - رابع-١.pdf');
    assert(require('fs').statSync(await file.path()).size>1000);
  }
  assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),before);
  assert.deepEqual(errors,[]);
  await p.click('[data-paper]',{timeout:120000});
  await p.waitForFunction(()=>window.testPrint);
+ assert.equal(await p.evaluate(()=>window.testPrint),studentName+' - رابع-١');
  assert.equal(await p.locator('#resultPrintSheet .ts-exchange,#resultPrintSheet input,#resultPrintSheet button:visible').count(),0);
  assert.match(await p.textContent('#resultPrintSheet'),/المعلم/);
  const bytes=await p.pdf({format:'A4',printBackground:true,preferCSSPageSize:true});
