@@ -56,14 +56,12 @@ dialog.ts-dialog button.primary,dialog.ts-dialog nav button[aria-current=step]{b
 .ts-records td{background:var(--soft)}
 .ts-work{padding:12px;max-width:100%;border:1px solid #bc9749;border-radius:16px}
 .ts-work summary{cursor:pointer;font-weight:700}
-.ts-work [data-pad]{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.ts-work [data-pad] button{min-width:0;margin:0;padding:4px;min-height:44px}
 .ts-work output{display:grid;justify-items:center;margin:8px;overflow-wrap:anywhere}
 .ts-work output span+span{border-top:2px solid}
 .ts-board{position:relative;overflow:hidden;background:#fffaf0;touch-action:none;color:#15443e}
 .ts-board [data-grid]{display:block;width:100%;height:auto}
 .ts-board [data-instrument]{display:none;cursor:move;position:absolute;left:10%;top:20%;width:80%;height:auto;transform-origin:50% 96.774%}
-.ts-board [data-instrument=ruler]{transform-origin:50% 0}
+.ts-board [data-instrument=ruler]{transform-origin:center}
 .ts-work input{max-width:100%;min-width:0}
 .ts-question .ts-letter{display:inline-grid;place-items:center;border:1px solid currentColor;border-radius:50%;min-width:2em;height:2em;margin-inline:5px}
 .ts-invest summary{cursor:pointer;font-weight:700;margin-block:10px}
@@ -145,3 +143,34 @@ dialog.ts-dialog.ts-solving[open]{
  .ts-solving .ts-foot,.ts-solving .ts-foot .ts-actions{flex-wrap:nowrap;white-space:nowrap}
  .ts-solving .ts-head{max-height:33dvh;overflow:auto}
 }
+
+/* Keep the question independently scrollable beside the open tool. */
+.ts-dialog [data-calculator]{display:inline-grid;place-items:center;min-width:44px;min-height:44px}
+.ts-dialog .ts-device{position:relative;z-index:1;align-self:center;box-sizing:border-box;width:min(280px,100%);margin:6px auto;padding:8px;border:1px solid var(--gold);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 5px 16px #123c3621;overflow:auto;overscroll-behavior:contain}
+.ts-device header{display:flex;align-items:center;justify-content:space-between}
+.ts-device strong{flex:1;padding:5px}
+.ts-device[data-kind=pad] strong{cursor:move;touch-action:none;user-select:none}
+.ts-dialog .ts-device output{display:grid;margin:3px 0;padding:4px;background:var(--soft);text-align:center;font-size:1.2rem;overflow-wrap:anywhere;border-radius:8px}
+.ts-dialog .ts-device button{font:inherit;min-width:0;min-height:42px;margin:0;padding:3px;border:1px solid var(--gold);border-radius:9px;color:var(--ink);background:var(--paper)}
+.ts-dialog .ts-device button:is(:active,[aria-pressed=true]),.ts-device [data-keys] button:nth-child(4n){background:var(--soft)}
+.ts-dialog .ts-device header button{width:42px;font-size:1.4rem}
+.ts-device [data-keys]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.ts-dialog .ts-device output button{min-height:32px;border:none;border-radius:0;background:transparent;max-width:100%;overflow-wrap:anywhere}
+.ts-dialog .ts-device output button+button{border-top:2px solid currentColor}
+.ts-dialog .ts-device output [aria-pressed=true]{outline:2px solid var(--gold);outline-offset:-3px}
+.ts-dialog .ts-device :is([data-key=ok],[data-key="="]){background:#14685e;color:white}
+.ts-device [data-key=ok]{grid-column:span 2}
+dialog.ts-dialog.ts-solving.ts-device-open[open]{grid-template-rows:auto minmax(0,1fr) auto auto}
+.ts-solving .ts-device{max-height:41dvh;margin:2px auto}
+@media(min-width:850px){
+ dialog.ts-dialog.ts-solving.ts-device-open[open]{grid-template-columns:minmax(0,1fr) 296px;grid-template-rows:auto minmax(0,1fr) auto}
+ .ts-device-open :is(.ts-head,.ts-foot){grid-column:1/-1}
+ .ts-solving .ts-device{max-height:100%}
+}
+@media(max-height:520px){
+ .ts-solving .ts-device{max-height:30dvh}
+}
+
+.ts-fraction{display:grid;justify-content:center;text-align:center;overflow-wrap:anywhere}
+.ts-fraction span+span{border-top:2px solid}
+.ts-device-open .ts-fraction{display:none}

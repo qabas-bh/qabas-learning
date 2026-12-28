@@ -1,3 +1,4 @@
+import {permissions,calculatorButton,bindDevices} from './devices.mjs';
 import {report} from './assessment.mjs';
 import {bindWorkshop,workshop} from './workshop.mjs';
 import {approvedMinutes,available,allowedSession,startSession} from './official.mjs';
@@ -87,8 +88,14 @@ function fullscreen(){
   if(!document.documentElement.requestFullscreen||!document.fullscreenEnabled)return '';
   return button('fullscreen',document.fullscreenElement?'إنهاء ملء الشاشة':'ملء الشاشة');
 }
-function tools(grade){
-  return '<div class="ts-tools">'+fullscreen()+(grade===8?math8Calculator():'')+'</div>';
+function policy(){
+ if(screen==='ready')return permissions(config.grade,config.scope==='both'?'math':config.scope);
+ if(screen!=='answer'||!state)return permissions();
+ const subject=state.parts[state.part].subject;
+ return permissions(state.grade,subject,itemsFor(state,subject)[state.index]);
+}
+function tools(){
+  return '<div class="ts-tools">'+fullscreen()+calculatorButton(policy().calculator)+'</div>';
 }
 function options(name,list){
   return '<select name="'+name+'">'+Object.entries(list).map(([k,v])=>'<option value="'+k+'" '+(String(config[name])===k?'selected':'')+'>'+v+'</option>').join('')+'</select>';
@@ -129,7 +136,7 @@ function instructions(){
   ${strict?'إذا بقيت صفحة الحل مخفية ٥ ثوانٍ متصلة، بما فيها تبديل التبويب أو قفل الشاشة، تُحفظ الإجابات وتنتهي المحاولة غير مكتملة. يُفحص الوقت عند العودة أيضًا.':'عند إخفاء الصفحة يظهر تنبيه لدى العودة ويستمر الوقت، حتى إن أغلقت المتصفح.'}
   ${strict?'الخروج من ملء الشاشة أو مغادرة الصفحة أو تحديثها أو محاولة النسخ أو القص أو اللصق ينهي المحاولة ويحفظ إجاباتك.':'الخروج من ملء الشاشة لا يوقف الوقت.'} قد لا يميّز المتصفح سبب الإخفاء. لا يسري الرصد أثناء الاستراحة.</p>
   ${strict?'<details><summary>إرشادات الإشراف على الجهاز</summary>للمعلم قبل البدء، استخدم وضع Kiosk في Windows أو الوصول الموجّه في iPad وiPhone أو تثبيت الشاشة في Android. هذه وسائل مساندة ولا تضمن رصد كل نشاط. عند الطوارئ اختر إنهاء المحاولة. إن تعذّر ملء الشاشة فاستخدم جهازًا مدعومًا بإشراف المعلم.</details>':''}
-  <h3>جرّب الأدوات قبل البدء</h3>${tools(config.grade)}${workshop()}
+  <h3>جرّب الأدوات قبل البدء</h3>${tools()}${workshop()}
   <fieldset><legend>جرّب تحديد اختيار وتغييره</legend><label><input type="radio" name="try"> أ</label><label><input type="radio" name="try"> ب</label></fieldset>
   <div class="ts-actions">${ok&&readyToStart()?button('start','ابدأ','primary'):''}${button('setup','تعديل الإعدادات')}${button('close','رجوع')}</div>`;
 }
@@ -159,7 +166,7 @@ function controls(type,choices,i,value){
   if(type==='multiple-select')return '<p>اختر كل الإجابات المناسبة.</p>'+choices.map(v=>'<label><input type="checkbox" name="multi" data-index="'+i+'" value="'+escapeText(v)+'" '+((value||'').split('؛').includes(v)?'checked':'')+'>'+escapeText(v)+'</label>').join('');
   if(type==='written')return '<label>إجابتك لمراجعة المعلم<textarea name="free" data-index="'+i+'" rows="4" maxlength="2000">'+escapeText(value?.text??value??'')+'</textarea></label>';
   if(type==='short-answer')return '<label>اكتب الإجابة<input name="free" data-index="'+i+'" maxlength="120" autocomplete="off" value="'+escapeText(value||'')+'"></label>';
-  if(type==='number')return '<label>إجابة عددية<input name="numeric" data-index="'+i+'" dir="ltr" inputmode="numeric" maxlength="8" autocomplete="off" value="'+(value===null?'':ar(value))+'"></label>';
+  if(type==='number')return '<label>إجابة عددية<input name="numeric" data-index="'+i+'" dir="ltr" inputmode="none" maxlength="32" autocomplete="off" value="'+(value===null?'':ar(value))+'"></label>';
   if(type==='order'){
     const order=value||'0123';
     return '<p>استخدم السهمين أو اسحب العنصر إلى موضعه. الترتيب من الأعلى إلى الأسفل.</p><ol class="ts-order">'+
@@ -195,16 +202,16 @@ function panel(){
     </div><div class="ts-stage">
     ${review?`<h2>مراجعة الجزء</h2><p>${done===a.length?'أجبت عن جميع الأسئلة.':'أسئلة دون إجابة'}</p>${a.map((v,k)=>v===null?`<button data-ts="go" data-value="${k}">السؤال ${ar(k+1)}</button>`:'').join('')}`:
     `<fieldset class="ts-question"><legend>السؤال ${ar(i+1)} · الدرجة ${ar(points)}</legend><div class="ts-prompt">${prompt}</div>
-    ${type==='written'&&graph?sheet(graph,a[i],true):graph?'<img class="ts-pulse" src="'+graph+'" alt="الرسم المرافق للسؤال">':''}${stimulus(table)}
+    ${type==='written'&&graph?sheet(graph,a[i],true,policy().plot):graph?'<img class="ts-pulse" src="'+graph+'" alt="الرسم المرافق للسؤال">':''}${stimulus(table)}
     ${controls(type,choices,i,a[i])}</fieldset>`}
     </div><div class="ts-foot"><div class="ts-actions"><b>${ar(i+1)} من ${ar(a.length)}</b>${review?button('answer','العودة للأسئلة'):(i?button('previous','السابق'):'')+(i<a.length-1?button('next','التالي','primary'):'')+button('review','مراجعة الجزء')}
-    ${button('confirm','تسليم الجزء',review?'primary':'')}${button('stop-check','إنهاء المحاولة','stop')}</div>${tools(s.grade)}</div>`;
+    ${button('confirm','تسليم الجزء',review?'primary':'')}${button('stop-check','إنهاء المحاولة','stop')}</div>${tools()}</div>`;
 }
 function render(next){
   if(state?.phase==='answer'&&state.mode==='strict'&&!full()&&!['restore','stop-check'].includes(next))next='restore';
   dialog.classList.toggle('ts-exam',!!state&&active(state));
   dialog.classList.toggle('ts-solving',['answer','review'].includes(next));
-  screen=next;
+  screen=next;dialog.classList.remove('ts-device-open');
   const s=state;
   let body='';
   switch(next){
@@ -237,6 +244,7 @@ function render(next){
     bindInk(dialog,current=>{text.ink=current;changed({target:text})});
   }
   bindWorkshop(dialog);
+  bindDevices(dialog,policy(),screen==='ready');
   if(dialog.classList.contains('ts-solving'))find('.ts-head').append(find('[data-notice]'));
   warn(notice);dialog.scrollTop=0;
   fitKeyboard();centerNav();dialog.focus({preventScroll:true});
@@ -318,17 +326,17 @@ function changed({target:t}){
   let input=t.value;
   if(t.name==='numeric'){
     const raw=t.value.replace(/[٠-٩۰-۹]/g,c=>c.charCodeAt(0)%16);
-    if(/[^0-9]/.test(raw)){
+    if(!/^-?\d*(?:[./]\d*)?$/.test(raw.replace('٫','.').replace('−','-'))){
       const previous=state.parts[state.part].answers[state.index];
       t.value=previous===null?'':ar(previous);
-      warn('اكتب العدد بالأرقام فقط. لم يُحفظ الإدخال الأخير.');
+      warn('اكتب العدد أو الكسر فقط.');
       return;
     }
     if(notice.startsWith('اكتب العدد'))warn('');
-    input=raw;t.value=ar(raw);
+    input=raw.replace('٫','.').replace('−','-');t.value=ar(raw);
   }
   if(t.name==='multi')input=Array.from(dialog.querySelectorAll('[name=multi]:checked'),el=>el.value).join('؛');
-  const response=t.ink?.length?{text:input,lines:t.ink}:input.trim()===''?null:['free','multi'].includes(t.name)?input:+input;
+  const response=t.ink?.length?{text:input,lines:t.ink}:input.trim()===''?null:['free','multi'].includes(t.name)?input:t.name==='numeric'&&!/^\d{1,8}$/.test(input)?input:+input;
   if(['response','numeric','free','multi'].includes(t.name)&&dispatch('select',response,+t.dataset.index)){
     const k=state.index;
     const nav=find('nav').children[k];

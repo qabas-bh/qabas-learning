@@ -60,11 +60,11 @@ async function run(url){
     assert.equal(await p.locator('nav [aria-current=step].done').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(8, 101, 87)');
     assert(await p.evaluate(()=>document.fullscreenElement===document.documentElement));
     await p.evaluate(()=>{dispatchEvent(new Event('blur'));dispatchEvent(new Event('offline'))});
-    await p.click('.ts-dialog summary');await p.fill('.ts-dialog input[name=left]','١٢');
-    await p.fill('.ts-dialog input[name=right]','٣');
+    await p.click('[data-calculator]');
+    await p.keyboard.type('12+3=');
+    assert.equal(await p.innerText('.ts-device output'),'١٥');
     assert.equal((await data()).session.phase,'answer');
-    await p.click('.ts-dialog form button');
-    assert.equal(await p.innerText('.ts-dialog output'),'١٥');
+    await p.click('[data-key=close]');
     await hide(true);await jump(5100);await hide(false);
     const {history,session}=await data();
     assert.equal(session,null);assert.equal(history.length,2);
@@ -73,7 +73,7 @@ async function run(url){
     await shot('strict');await click('close');
     await p.setViewportSize({width:320,height:700});
     await open();await p.selectOption('[name=scope]','science');await click('ready');await click('start');
-    await p.click('.ts-dialog summary');
+    await p.click('[data-calculator]');
     const fits=()=>p.locator('.ts-dialog').evaluate(el=>el.scrollWidth<=el.clientWidth);
     assert(await fits());
     await p.setViewportSize({width:768,height:1024});

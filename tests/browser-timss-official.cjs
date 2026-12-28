@@ -30,16 +30,23 @@ async function run(url){
   assert.equal(await dialog.locator('[data-ts=start]').count(),0);
   await p.context().setOffline(true);
   await p.click('.ts-work summary');
-  await p.fill('[data-number]','١/٠');assert.match(await p.innerText('.ts-work output'),/المقام/);
-  await p.fill('[data-number]','٣/٤');assert.equal(await p.locator('.ts-work output span').count(),2);
+  await p.fill('[data-number]','١/٠');assert.match(await p.innerText('.ts-work > output'),/المقام/);
+  await p.fill('[data-number]','٣/٤');assert.equal(await p.locator('.ts-work > output span').count(),2);
   for(const type of [0,1,2,3]){
     await p.selectOption('[data-shape]',{index:type});
     await p.click('[data-grid]',{position:{x:35,y:35}});
     if(type===1||type===2)await p.click('[data-grid]',{position:{x:80,y:80}});
     assert.equal(await p.locator('[data-grid] g>*').count(),1);
+    if(type===3){
+      const rect=p.locator('[data-grid] rect');
+      assert.equal(await rect.getAttribute('width'),'20');
+      assert.equal(Number(await rect.getAttribute('x'))%20,0);
+      assert.equal(Number(await rect.getAttribute('y'))+Number(await rect.getAttribute('height')),200);
+    }
     await p.click('[data-undo]');assert.equal(await p.locator('[data-grid] g>*').count(),0);
   }
-  for(const kind of ['ruler','angle']){
+  assert.equal(await p.locator('[data-instrument=angle],option[value=angle]').count(),0);
+  for(const kind of ['ruler']){
     await p.selectOption('[data-measure]',kind);
     await p.locator('.ts-board').scrollIntoViewIfNeeded();
     const tool=p.locator('[data-instrument='+kind+']'),box=await tool.boundingBox();

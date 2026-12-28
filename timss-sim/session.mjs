@@ -1,3 +1,4 @@
+import {permissions} from './devices.mjs';
 import {moderated} from './teacher-review.mjs';
 import {currentLayout,validInk,reviewEdition,partsFor,reviewMinutes,localItems} from './local-review.mjs';
 import {mark} from './rubric.mjs';
@@ -67,7 +68,8 @@ function validAnswer(q,v){
   if(q[4]==='multiple-select')return typeof v==='string'&&v.length<=500&&v.split('؛').every(x=>q[1].includes(x));
   if(q[4]==='written'&&validInk(v))return true;
   if(q[4]==='written'||q[4]==='short-answer')return typeof v==='string'&&v.length<=(q[4]==='written'?2000:120);
-  if(q[4]==='number')return Number.isSafeInteger(v)&&v>=0&&v<1e8;
+  if(q[4]==='number')return (Number.isSafeInteger(v)&&v>=0&&v<1e8)||
+    (typeof v==='string'&&v.length>0&&v.length<=32&&/^-?\d*(?:[./]\d*)?$/.test(v));
   if(q[4]==='order')return typeof v==='string'&&v.split('').sort().join('')==='0123';
   return Number.isInteger(v)&&!!q[1][v];
 }
@@ -136,6 +138,14 @@ export function advance(state,action,now){
   const record=type=>s.events.push({type,part:s.part,at:now});
   switch(action.type){
     case 'select':
+      if(action.value && typeof action.value==='object'){
+        if(!validInk(action.value))return state;
+        const prior=s.parts[s.part].answers[s.index]?.lines||[];
+        const allowed=permissions(s.grade,s.parts[s.part].subject,itemsFor(s,s.parts[s.part].subject)[s.index]).plot;
+        // Preserve existing strokes, including historical freehand annotations.
+        if(!allowed && JSON.stringify(prior)!==JSON.stringify(action.value.lines))return state;
+        if(action.value.lines.some((line,i)=>line!==prior[i]&&line.split(' ').length!==2))return state;
+      }
       if(action.index!==s.index||!validAnswer(questions(s)[s.index],action.value))return state;
       s.parts[s.part].answers[s.index]=action.value;break;
     case 'go':

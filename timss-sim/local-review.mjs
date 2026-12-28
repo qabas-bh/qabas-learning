@@ -254,17 +254,17 @@ export function validInk(value){
     value.lines.length>0&&value.lines.length<=100&&value.lines.join('').length<=24000&&
     value.lines.every(line=>typeof line==='string'&&/^\d{1,3},\d{1,3}( \d{1,3},\d{1,3})*$/.test(line));
 }
-export function sheet(src,value,editable=false){
+export function sheet(src,value,editable=false,plot=false){
   const lines=validInk(value)?value.lines:[];
   const ink=lines.map(line=>'<polyline points="'+line+'"/>').join('');
   return (editable?'<div style="max-width:100%;overflow:auto;max-height:62vh">':'')+'<div style="position:relative;background:white;margin:8px auto;max-width:800px">'+
     '<img style="width:100%;display:block" src="'+src+'" alt="السؤال المصوّر">'+
     '<svg data-ink viewBox="0 0 1000 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" fill="none" stroke="#1351bb" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">'+ink+'</svg></div>'+
-    (editable?'</div><button type="button" data-magnify aria-pressed="false">تكبير السؤال</button> <button type="button" data-pen aria-pressed="false">الرسم على السؤال</button> <button type="button" data-undo>تراجع عن خط</button>':'');
+    (editable?'</div><button type="button" data-magnify aria-pressed="false">تكبير السؤال</button>'+(plot?' <button type="button" data-pen aria-pressed="false">رسم خط على الصورة</button> <button type="button" data-undo>تراجع عن خط</button> <button type="button" data-erase-lines>مسح الخطوط</button>':''):'');
 }
 export function bindInk(dialog,save){
   const svg=dialog.querySelector('[data-ink]'),pen=dialog.querySelector('[data-pen]');
-  if(!pen)return;
+  if(!svg)return;
   const zoom=dialog.querySelector('[data-magnify]');
   zoom.onclick=()=>{
     const large=zoom.getAttribute('aria-pressed')!=='true';
@@ -273,7 +273,9 @@ export function bindInk(dialog,save){
     svg.parentElement.style.width=large?'200%':'100%';
     svg.parentElement.style.maxWidth=large?'none':'800px';
   };
+  if(!pen)return;
   let stroke,pointer;
+  dialog.querySelector('[data-erase-lines]').onclick=()=>{if(!stroke){svg.replaceChildren();save([])}};
   const lines=()=>Array.from(svg.children,node=>node.getAttribute('points'));
   pen.onclick=()=>{
     const enabled=pen.getAttribute('aria-pressed')!=='true';
@@ -300,12 +302,13 @@ export function bindInk(dialog,save){
   svg.onpointermove=e=>{
     if(!stroke||pointer!==e.pointerId)return;
     const old=stroke.getAttribute('points'),next=point(e);
-    if(old.length<24000&&!old.endsWith(' '+next))stroke.setAttribute('points',old+' '+next);
+    stroke.setAttribute('points',old.split(' ')[0]+' '+next);
   };
   svg.onlostpointercapture=()=>{
     if(!stroke||!svg.isConnected)return;
     const current=lines();
-    if(validInk({text:'',lines:current}))save(current);
+    if(stroke.getAttribute('points').split(' ')[0]===stroke.getAttribute('points').split(' ')[1])stroke.remove();
+    else if(validInk({text:'',lines:current}))save(current);
     else{stroke.remove();dialog.querySelector('[data-notice]').textContent='بلغت حد الرسم. تراجع عن خط أو أكمل إجابتك كتابةً.'}
     stroke=null;
   };

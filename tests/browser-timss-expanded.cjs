@@ -10,7 +10,7 @@ async function run(base){
  await p.goto(base+'index.html?timssReview=1#learning-hub~test');
  await p.click('[data-ts-open]');
  await p.waitForSelector('.ts-dialog [name=set]');
- const counts=await p.evaluate(async()=>{
+ const auditArchive=()=>p.evaluate(async()=>{
  const {partsFor}=await import('./timss-sim/local-review.mjs');
  const {startReview,advance,validate}=await import('./timss-sim/session.mjs');
  const {mark,report}=await import('./timss-sim/assessment.mjs');
@@ -34,8 +34,8 @@ async function run(base){
  for(const grade of [4,8])for(const scope of ['math','science','both']){
  const size=scope==='both'?Math.min(...['math','science'].map(k=>assignments[k+grade].length)):assignments[scope+grade].length;
  for(let set=2;set<=size+1;set++){
- const cfg={grade,scope,set,mode:'training'},parts=partsFor(cfg);
- let s=startReview(cfg,crypto.randomUUID(),1000),t=1000,pending=0,total=0;
+ const cfg={grade,scope,set,layout:2,mode:'training'},parts=partsFor(cfg);
+ if(!parts.length)throw Error(scope+grade+" set "+set);let s=startReview(cfg,crypto.randomUUID(),1000),t=1000,pending=0,total=0;
  const act=(type,value)=>{s=advance(s,{type,value,index:s.index,part:s.part},++t)};
  for(const [pi,questions] of parts.entries()){
  if(pi)act('continue');
@@ -65,38 +65,39 @@ async function run(base){
  }}
  return {counts,issues};
  });
- console.log(JSON.stringify(counts).slice(0,1200));
- assert.deepEqual(counts.issues,[]);
- assert.deepEqual(counts.counts,{forms:34,combined:12,images:421,choice:218,written:329,'short-answer':93,'multiple-select':9});
  const click=x=>p.click('.ts-dialog [data-ts="'+x+'"]',{timeout:5000});
  const jump=i=>p.click('.ts-dialog [data-ts=go][data-value="'+i+'"]',{timeout:5000});
  await p.selectOption('.ts-dialog [name=scope]','math');
- await p.selectOption('.ts-dialog [name=set]','10');
+ await p.selectOption('.ts-dialog [name=set]','6');
  await click('ready');await click('start');
- await jump(4);
+ await jump(15);
  const multi=p.locator('.ts-question input[name=multi]');
  for(const i of [2,4,5,8,10,11])await multi.nth(i).check();
- await jump(7);await p.fill('.ts-question input[name=free]','١٤');
- await jump(10);await p.fill('.ts-question textarea','محاولة <b>١</b>');
- await p.click('[data-pen]');
+ await jump(13);await p.fill('.ts-question input[name=free]','٣');
+ await jump(8);await p.fill('.ts-question textarea','محاولة <b>١</b>');
  const svg=p.locator('.ts-question [data-ink]');
  await svg.scrollIntoViewIfNeeded();
  const box=await svg.boundingBox();
- await p.mouse.move(box.x+8,box.y+10);await p.mouse.down();
- await p.mouse.move(box.x+50,box.y+20,{steps:6});await p.mouse.up();
- await p.waitForFunction(()=>localStorage.getItem('qabas-next-v1-timss-demo:local-bank80').includes('"lines"'),null,{timeout:3000});
- const points=await svg.locator('polyline').getAttribute('points');
  await p.click('[data-magnify]');
  assert((await svg.boundingBox()).width>box.width);
- assert.equal(await svg.locator('polyline').getAttribute('points'),points);
  await p.click('[data-magnify]');
+ assert.equal(await p.locator('[data-pen]').count(),0);
+ // A stored pre-update drawing must survive a reload even without an active tool.
+ const storageKey=await p.evaluate(async()=>qbKey((await import('./timss-sim/local-review.mjs')).storageName+qbLessonProfileSuffix()));
+ await p.addInitScript(key=>{
+   const data=JSON.parse(localStorage.getItem(key));
+   if(!data?.session)return;
+   const s=data.session,answers=s.parts[s.part].answers;
+   answers[s.index]={text:answers[s.index],lines:['20,20 90,80']};
+   localStorage.setItem(key,JSON.stringify(data));
+ },storageKey);
  await p.reload();
  await p.waitForSelector('.ts-question textarea',{timeout:5000});
  assert.equal(await svg.locator('polyline').count(),1);
  assert.equal(await p.inputValue('.ts-question textarea'),'محاولة <b>١</b>');
  assert(await p.locator('.ts-question').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
- await jump(4);assert.equal(await p.locator('.ts-question :checked').count(),6);
- await jump(7);assert.equal(await p.inputValue('.ts-question input[name=free]'),'١٤');
+ await jump(15);assert.equal(await p.locator('.ts-question :checked').count(),6);
+ await jump(13);assert.equal(await p.inputValue('.ts-question input[name=free]'),'٣');
  await click('review');await click('confirm');await click('submit');
  await p.click('.ts-dialog [data-ts-records]');
  await p.waitForSelector('.ts-records h3');
@@ -106,6 +107,9 @@ async function run(base){
  assert.match(text,/خاطئة ٠/);assert.match(text,/محاولة <b>١<\/b>/);
  assert.deepEqual(errors,[]);
  console.log('PASS expanded UI, reload and pending grade');
+ const counts=await auditArchive();
+ assert.deepEqual(counts.issues,[]);
+ assert.deepEqual(counts.counts,{forms:34,combined:12,images:421,choice:218,written:329,'short-answer':93,'multiple-select':9});
  }finally{await b.close()}
 }
 module.exports=run;

@@ -29,7 +29,16 @@ async function run(base){
  await tap('ready');await tap('start');
  await p.locator('.ts-question input[name=response]').first().tap();
  await p.tap('[data-ts=go][data-value="8"]');await p.fill('.ts-question textarea','إجابة دون اتصال');
- await p.tap('[data-pen]');await p.tap('svg[data-ink]');await p.waitForSelector('svg[data-ink] polyline',{state:'attached'});
+ assert.equal(await p.locator('[data-pen]').count(),0);
+ // A stored pre-update drawing must survive a reload even without an active tool.
+ const storageKey=await p.evaluate(async()=>qbKey((await import('./timss-sim/local-review.mjs')).storageName+qbLessonProfileSuffix()));
+ await p.addInitScript(key=>{
+   const data=JSON.parse(localStorage.getItem(key));
+   if(!data?.session)return;
+   const s=data.session,answers=s.parts[s.part].answers;
+   answers[s.index]={text:answers[s.index],lines:['20,20 90,80']};
+   localStorage.setItem(key,JSON.stringify(data));
+ },storageKey);
  await p.evaluate(()=>history.replaceState(history.state,'','#qabas-guide'));
  await p.reload();
  await p.waitForSelector('[data-ts-home] [data-ts-resume]');
@@ -42,7 +51,7 @@ async function run(base){
  await tap('review');await tap('confirm');await tap('submit');
  await p.tap('.ts-dialog [data-ts-records]');await p.waitForSelector('.ts-records h3');
  assert.equal(await p.evaluate(k=>localStorage.getItem(k),k),sample);
- console.log('PASS phone touch, drawing, answers, report and history offline');
+ console.log('PASS phone touch, legacy drawing, answers, report and history offline');
  }finally{await b.close()}
 }
 module.exports=run;

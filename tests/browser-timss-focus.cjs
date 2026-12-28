@@ -16,8 +16,9 @@ module.exports=async base=>{
  await click('start');assert(!(await saved()).session);await p.evaluate(()=>delete document.documentElement.requestFullscreen);
  await click('start');await full();await p.waitForSelector('.ts-question');
  assert.equal(await p.innerText('.ts-dialog [data-notice]'),'');
+ await p.click('[data-ts=go][data-value=\"5\"]');
  const pick=p.locator('.ts-choices label').first();await pick.tap();
- assert.equal((await saved()).session.parts[0].answers[0],0);
+ assert.equal((await saved()).session.parts[0].answers[5],0);
  for(const [width,height] of [[1366,768],[768,1024],[390,844],[320,568],[844,390]]){
    await p.setViewportSize({width,height});
    const info=await p.evaluate(()=>{const d=document.querySelector('.ts-dialog'),w=d.querySelector('.ts-stage');return [d.offsetWidth,d.offsetHeight,w.clientHeight,w.scrollWidth-w.clientWidth,new Set([...d.querySelectorAll('.ts-choices label')].map(x=>x.offsetTop)).size]});
@@ -37,7 +38,7 @@ module.exports=async base=>{
  await p.evaluate(()=>document.exitFullscreen());
  await p.waitForSelector('[data-ts-saved]');
  const ended=async()=>{const data=await saved();assert(!data.session);const s=data.history.find(x=>x.phase==='incomplete');assert(s);return s};
- assert.equal((await ended()).parts[0].answers[0],0);
+ assert.equal((await ended()).parts[0].answers[5],0);
  await p.click('.ts-dialog [data-ts-records]');
  const log=await p.textContent('.ts-records main');
  assert.match(log,/خروج من ملء الشاشة/);assert.match(log,/بسبب مخالفة/);assert.match(log,/الجزء ١/);
