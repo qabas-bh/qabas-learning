@@ -517,6 +517,28 @@ function showExperiment(container,lab,adapter) {
     find('[data-reading]').textContent=positions?`التردد ${num(result.frequency)} هرتز · سرعة الانتشار ${num(result.speed)} م/ث`:describe(lab.id,result);
   }
   find('[data-visual]').addEventListener('click',event=>{
+    const sample=event.target.closest('.q-imprint-open');
+    if(sample){
+      const dialog=document.createElement('dialog');
+      dialog.className='q-imprint-detail';
+      dialog.setAttribute('aria-label','فحص طبعة ثلاثي الفصوص');
+      dialog.innerHTML=`<form method="dialog"><button>إغلاق</button>
+        <button type="button" aria-pressed="false">تكبير التفاصيل</button></form>
+        <div tabindex="0" role="region" aria-label="تفاصيل العينة"></div>`;
+      const frame=dialog.querySelector('div');
+      frame.append(sample.querySelector('img').cloneNode());
+      const zoom=dialog.querySelector('[type=button]');
+      zoom.onclick=()=>{
+        const large=frame.classList.toggle('is-large');
+        zoom.setAttribute('aria-pressed',String(large));
+        zoom.textContent=large?'عرض العينة كاملة':'تكبير التفاصيل';
+        frame.scrollTo((frame.scrollWidth-frame.clientWidth)/2,(frame.scrollHeight-frame.clientHeight)/2);
+      };
+      dialog.onclose=()=>dialog.remove();
+      sample.parentElement.append(dialog);
+      dialog.showModal();
+      return;
+    }
     const part=event.target.closest('[data-part]')?.dataset.part;
     if(part!==undefined){variables[0].value=part;update();finishReading();return;}
     const dotValue=event.target.closest('[data-dot-value]')?.dataset.dotValue;

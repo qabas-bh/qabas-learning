@@ -461,6 +461,13 @@
 
 .q-lab-animal { margin: .55rem; text-align: center; }
 .q-lab-animal img { display: block; margin-inline: auto; width: min(100%, 28rem); height: auto; border-radius: .45rem; }
+button.q-imprint-open { display: inline-grid; gap: .4rem; max-width: 100%; padding: .35rem; cursor: zoom-in; }
+.q-imprint-detail { width: min(94vw, 72rem); padding: .6rem; border: 1px solid #c29c52; border-radius: 1rem; background: Canvas; color: CanvasText; }
+.q-imprint-detail::backdrop { background: #031b20b3; }
+.q-imprint-detail form { display: flex; justify-content: space-between; margin-bottom: .5rem; }
+.q-imprint-detail div { direction: ltr; overflow: auto; max-height: 72vh; max-height: 72dvh; }
+.q-imprint-detail div img { width: 100%; max-height: 72vh; object-fit: contain; }
+.q-imprint-detail div.is-large img { width: 1800px; max-width: none; max-height: none; }
 .q-lab-animal figcaption { margin-block-start: .3rem; font-size: .76rem; }
 
 .q-lab-expansion-svg .q-lab-open-dot { fill: var(--soft); stroke: currentColor; stroke-width: 2; }

@@ -12,7 +12,7 @@
 | `planet-photos/jupiter.webp` | ترتيب الكواكب · فسيفساء رصدية | [NASA/JPL/Space Science Institute، Cassini](https://science.nasa.gov/photojournal/cassini-jupiter-portrait/) | إرشادات ناسا. أحزمة السحب والبقعة الحمراء؛ الضوء من الجهة المرصودة. |
 | `planet-photos/saturn.webp` | ترتيب الكواكب · فسيفساء رصدية | [NASA/JPL/Space Science Institute، Cassini](https://science.nasa.gov/svs/true-saturn/) | إرشادات ناسا. حلقات مرئية ومضيئة جزئيًا. |
 | `planet-photos/uranus.webp` | ترتيب الكواكب · رصد | [NASA/JPL-Caltech، Voyager 2، PIA18182](https://science.nasa.gov/wp-content/uploads/2024/03/uranus-pia18182-16x9-1.jpg) | إرشادات ناسا. قرص أزرق مخضر وتفاصيل محدودة. |
-| `planet-photos/neptune.webp` | ترتيب الكواكب · رصد مركّب | [NASA, ESA, Amy Simon (NASA-GSFC), Michael Wong (UC Berkeley), Andrew Hsu (UC Berkeley)](https://science.nasa.gov/asset/webb/neptune-hubble-2018/) | [سياسة STScI](https://www.stsci.edu/copyright) مع إثبات النسبة. دمج مرشحات لإظهار السحب. |
+| `planet-photos/neptune.webp` | ترتيب الكواكب · رصد تاريخي | [NASA/JPL، فوياجر ٢، PIA01492](https://science.nasa.gov/image-detail/amf-pia01492/) | [إرشادات ناسا](https://www.nasa.gov/nasa-brand-center/images-and-media/) · دمج مرشّحين، تصغير وإضافة هامش أسود. |
 | `cell-photos/leaf.webp` | نافذة على الخلايا · صورة مجهرية | [Elodea cells under microscope، ~delta](https://commons.wikimedia.org/wiki/File:Elodea_cells_under_microscope.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). صُغّرت وحُوّلت إلى WebP. تبيّن الجدار والبلاستيدات؛ بلا مقياس ميكرومتري في الواجهة. |
 | `cell-photos/cheek.webp` | نافذة على الخلايا · صورة مجهرية | [Microscopic Image of Human Cheek Cells، Aholderfield](https://commons.wikimedia.org/wiki/File:Microscopic_Image_of_Human_Cheek_Cells.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). صُغّرت وحُوّلت إلى WebP. النوى الداكنة واضحة؛ اللون مظهر الشريحة المصوَّرة. |
 | `anatomy/digestive.webp` | مسار الغذاء · مخطط تشريحي | [Digestive system without labels، Mariana Ruiz](https://commons.wikimedia.org/wiki/File:Digestive_system_without_labels.svg) | خصّصه المؤلف للملك العام. حُوّل العرض إلى WebP، وفُحصت مواضع الأعضاء الخمسة. النقاط علامات اختيار. |
@@ -28,13 +28,13 @@
 ## عينتا المملكة الحيوانية
 
 - السلحفاة البحرية الخضراء. صورة Profmauri، مع تعديل الألوان بواسطة Togabi. صُغّرت وحُوّلت إلى WebP. [صورة المصدر](https://commons.wikimedia.org/wiki/File:Green_turtle_swimming.JPG)، [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
-- نجم البحر الأوكر (*Pisaster ochraceus*). صورة D. Gordon E. Robertson برخصة CC BY-SA 3.0. صُغّرت وحُوّلت إلى WebP وتبقى الصورة المحوّلة تحت الرخصة نفسها. [الصورة الأصلية](https://commons.wikimedia.org/wiki/File:Ochre_sea_star.jpg)، [الرخصة](https://creativecommons.org/licenses/by-sa/3.0/).
+- نجم البحر الأوكر (*Pisaster ochraceus*). صورة D. Gordon E. Robertson برخصة CC BY-SA 4.0. صُغّرت وحُوّلت إلى WebP وتبقى الصورة المحوّلة تحت الرخصة نفسها. [الصورة الأصلية](https://commons.wikimedia.org/wiki/File:Ochre_sea_star.jpg)، [الرخصة](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ## صور علمية إضافية
 
 - عيش الغراب (*Agaricus bisporus*). صورة Mars 2002. صُغّرت وحُوّلت إلى WebP. [صورة المصدر](https://commons.wikimedia.org/wiki/File:Agaricus-bisporus-1291.jpg)، [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - الإلوديا الكندية (*Elodea canadensis*). صورة Michel Royon للنبات تحت الماء. صُغّرت وحُوّلت إلى WebP. [صورة المصدر](https://commons.wikimedia.org/wiki/File:Elodea_canadiensis.jpg)، [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
-- طبعة ثلاثي الفصوص. Dario Crespi. صُغّرت الصورة وحوّلت إلى WebP تحت الرخصة نفسها. [الأصل](https://commons.wikimedia.org/wiki/File:Trilobite_fossil.JPG)، [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- طبعة ثلاثي الفصوص. Dario Crespi. اقتصّ الجزء المحيط بالطبعة من الأصل (٣٨٨٨ × ٢٥٩٢) وصُغّر إلى ١٨٠٠ × ١٢٠٠ وحُوّل إلى WebP تحت الرخصة نفسها. [الأصل](https://commons.wikimedia.org/wiki/File:Trilobite_fossil.JPG)، [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - استُخدمت صورة المستنقع الميدانية في تجربة تغير الموطن إلى جانب الرسم التعليمي. الصورة تعرض موطنًا مرجعيًا ولا تعرض حالة الجفاف الممثلة.
 
 ## صور أدوات من مختبرات العلوم

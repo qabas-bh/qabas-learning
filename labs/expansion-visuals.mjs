@@ -554,10 +554,10 @@ const builders={
   },
   'surface-net':(r,n)=>{
     if(r.shape) {
-      const factor=6,rad=r.base*factor,w=r.perimeter*factor,h=r.height*factor,top=90-h/2;
+      const factor=5.5,rad=r.base*factor,w=r.perimeter*factor,h=r.height*factor,top=90-h/2;
       return svg(box(160-w/2,top,w,h,'q-lab-unit')+
         `<circle cx="160" cy="${top-rad}" r="${rad}" class="q-lab-added"/><circle cx="160" cy="${top+h+rad}" r="${rad}" class="q-lab-added"/>`+
-        put(160,186,`الطول الأفقي ${n(r.perimeter)} سم تقريبًا`));
+        put(160,180,`الطول الأفقي ${n(r.perimeter)} سم تقريبًا`));
     }
     const u=14,h=r.height*u,w=r.base*u,b=2*u,left=160-w-b,top=94-h/2;
     let x=left;
@@ -613,8 +613,8 @@ const builders={
     const x=44+r.years*19;
     return svg(line(44,98,278,98)+seq(13).map(i=>line(44+19*i,94,44+19*i,102)+
       (i%2===0?put(44+19*i,120,n(i)):'')).join('')+
-      line(44,98,x,98,'trace')+dot(44,78,8)+dot(x,78,5)+put(45,60,'الأرض')+put(x,58,'النجم')+
-      put(163,149,'سنة ضوئية على مقياس المسافة')+put(160,176,`زمن الوصول ${n(r.years)} سنوات`));
+      line(44,98,x,98,'trace')+dot(44,78,8)+dot(x,78,5)+put(45,60,'الأرض')+put(x,r.years<3?29:58,'النجم')+
+      put(163,149,'سنة ضوئية على مقياس المسافة')+put(160,176,`زمن وصول الضوء بالسنوات: ${n(r.years)}`));
   },
   'sound-pitch':(r,n)=>{
     const trace=seq(257).map(i=>`${34+i*0.94},${83-32*Math.sin(Math.PI*2*r.cycles*i/256)}`).join(' ');
@@ -792,8 +792,8 @@ const builders={
     const equation=`${n(r.a)}س + ${n(r.b)} = ${r.c?n(r.c)+'س + ':''}${n(r.d)}`;
     return svg(put(160,30,equation)+'<path d="M141 144L160 106L179 144Z" class="q-lab-unit"/>'+
       `<g transform="rotate(${angle} 160 109)">${line(55,109,265,109,'trace')}
-      ${box(59,71,65,37,'q-lab-added')}${box(196,71,65,37,'q-lab-unit')}
-      ${put(91,85,'الأول')}${put(91,102,n(r.left))}${put(228,85,'الثاني')}${put(228,102,n(r.right))}</g>`+
+      ${box(59,66,65,42,'q-lab-added')}${box(196,66,65,42,'q-lab-unit')}
+      ${put(91,80,'الأول')}${put(91,102,n(r.left))}${put(228,80,'الثاني')}${put(228,102,n(r.right))}</g>`+
       line(45,171,273,171)+directDot(45+22.8*r.trial,171,'data-direct-axis="3:x:45:22.8"')+
       put(68,159,'صفر')+put(251,159,'عشرة'));
   },
@@ -1072,7 +1072,7 @@ export function expansionVisual(r,view,n) {
   if(r.kind==='habitat-adaptation'||(r.kind==='fossil-imprint'&&r.phase===2)){
     const [file,label,credit,source]=r.kind==='habitat-adaptation'
       ?['turtle.webp','سلحفاة خضراء في الماء','Profmauri · CC BY-SA 3.0 · صورة مصغرة؛ تعديل ألوان Togabi','https://commons.wikimedia.org/wiki/File:Green_turtle_swimming.JPG']
-      :['fossil.webp','طبعة حفرية لحيوان ثلاثي الفصوص','Dario Crespi / CC BY-SA 4.0 · صورة مصغرة','https://commons.wikimedia.org/wiki/File:Trilobite_fossil.JPG'];
+      :['fossil.webp','طبعة حفرية لحيوان ثلاثي الفصوص','Dario Crespi · CC BY-SA 4.0 · اقتصاص وتصغير','https://commons.wikimedia.org/wiki/File:Trilobite_fossil.JPG'];
     const photo=new URL(`./science-photos/${file}`,import.meta.url).href;
     const structure=r.kind==='habitat-adaptation'?svg(
       '<path data-part="0" d="M148 47q-55-1-80 43-6 10 9 10l63-28zm24 0q55-1 80 43 6 10-9 10l-63-28z" class="'+(r.index===0?'q-lab-added':'q-lab-unit')+'"/>'+
@@ -1080,7 +1080,9 @@ export function expansionVisual(r,view,n) {
       '<ellipse data-part="2" cx="160" cy="76" rx="36" ry="43" class="'+(r.index===2?'q-lab-added':'q-lab-unit')+'"/>'+
       `<ellipse data-part="3" cx="160" cy="22" rx="12" ry="16" class="${r.index===3?'q-lab-added':'q-lab-unit'}"/>`+
       put(160,166,r.part)):'';
-    return `<figure class="q-lab-animal"><img src="${photo}" alt="${label}" width="600" height="400">
+    return `<figure class="q-lab-animal">
+      ${structure ? `<img src="${photo}" alt="${label}" width="600" height="400">` : `<button type="button" class="q-imprint-open" aria-haspopup="dialog">
+        <img src="${photo}" alt="${label}" width="1800" height="1200">تكبير الطبعة</button>`}
       ${structure}
       <figcaption><details data-visual-details><summary>مصدر الصورة وحقوقها</summary><a href="${source}" target="_blank" rel="noopener noreferrer">${credit}</a></details></figcaption></figure>`;
   }

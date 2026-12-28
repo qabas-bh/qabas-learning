@@ -245,6 +245,19 @@ async function main(){
         assert(surface && controls);
         if(width>=1440) assert(surface.width>controls.width&&surface.x>controls.x);
         else assert(surface.y<controls.y);
+        if(lab.id==='fossil-imprint'){
+          const open=content.locator('.q-imprint-open');
+          await activate(open);
+          const dialog=content.locator('dialog.q-imprint-detail');
+          await dialog.locator('img').evaluate(img=>img.decode());
+          assert.equal(await dialog.locator('img').evaluate(img=>img.naturalWidth),1800);
+          await activate(dialog.locator('[aria-pressed]'));
+          assert(await dialog.locator('div').evaluate(el=>el.scrollWidth>el.clientWidth && el.scrollLeft>0));
+          assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+          await activate(dialog.locator('button').first());
+          await dialog.waitFor({state:'detached'});
+          assert(await open.isVisible());
+        }
         if(lab.id==='place'){
           const hundreds=content.locator('.q-lab-place-rack button[data-value="2"]');
           await hundreds.press('Enter');
