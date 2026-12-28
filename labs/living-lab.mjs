@@ -4,7 +4,7 @@ const plant=sample('elodea-water.webp','نبات الإيلوديا في قاع 
 const turtle=sample('turtle.webp','سلحفاة خضراء تسبح قرب القاع','Profmauri · CC BY-SA 3.0 · نسخة مصغرة؛ تعديل ألوان Togabi','Green_turtle_swimming.JPG',1200,851);
 const fungus=sample('mushroom.webp','عيش الغراب؛ يظهر الجزء الثمري فوق الوسط','Mars 2002 · CC BY-SA 3.0 · نسخة مصغرة','Agaricus-bisporus-1291.jpg',810,1080);
 const seastar=sample('seastar.webp','نجم بحر ظاهر الأذرع على صخرة مبللة','D. Gordon E. Robertson · CC BY-SA 4.0 · مصغّرة','Ochre_sea_star.jpg',1000,750);
-const url=asset=>new URL('./science-photos/'+asset.file,import.meta.url).href;
+const url=asset=>new URL('./science-photos/'+asset.file+(asset===seastar?'?v=media9':''),import.meta.url).href;
 const kingdoms=[[plant,'الإيلوديا'],[turtle,'السلحفاة الخضراء'],[fungus,'عيش الغراب']];
 const animals=[[turtle,'السلحفاة الخضراء'],[seastar,'نجم البحر']];
 const labels=['نبات','حيوان','فطر'];

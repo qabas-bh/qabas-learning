@@ -1,4 +1,4 @@
-import {organismScene,plantScene} from './living-lab.mjs';
+import {organismScene,plantScene} from './living-lab.mjs?v=media9';
 import {prismDiagram} from './prism.mjs';
 
 const put=(x,y,text)=>`<text x="${x}" y="${y}" text-anchor="middle">${text}</text>`;
@@ -1072,7 +1072,7 @@ export function expansionVisual(r,view,n) {
   if(r.kind==='habitat-adaptation'||(r.kind==='fossil-imprint'&&r.phase===2)){
     const [file,label,credit,source]=r.kind==='habitat-adaptation'
       ?['turtle.webp','سلحفاة خضراء في الماء','Profmauri · CC BY-SA 3.0 · صورة مصغرة؛ تعديل ألوان Togabi','https://commons.wikimedia.org/wiki/File:Green_turtle_swimming.JPG']
-      :['fossil.webp','طبعة حفرية لحيوان ثلاثي الفصوص','Dario Crespi · CC BY-SA 4.0 · اقتصاص وتصغير','https://commons.wikimedia.org/wiki/File:Trilobite_fossil.JPG'];
+      :['fossil.webp?v=media9','طبعة حفرية لحيوان ثلاثي الفصوص','Dario Crespi · CC BY-SA 4.0 · اقتصاص وتصغير','https://commons.wikimedia.org/wiki/File:Trilobite_fossil.JPG'];
     const photo=new URL(`./science-photos/${file}`,import.meta.url).href;
     const structure=r.kind==='habitat-adaptation'?svg(
       '<path data-part="0" d="M148 47q-55-1-80 43-6 10 9 10l63-28zm24 0q55-1 80 43 6 10-9 10l-63-28z" class="'+(r.index===0?'q-lab-added':'q-lab-unit')+'"/>'+

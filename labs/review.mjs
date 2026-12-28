@@ -9,10 +9,10 @@ import {chapterNumber,experimentArtwork} from './card-icons.mjs?v=semantic-icons
 import {controls,evaluate,places,planets} from './models.mjs';
 import {updateScene} from './scene-update.mjs';
 import {mountWater,waterMarkup} from './water-lab.mjs';
-import {mountSpecimenTools,specimenTools} from './living-lab.mjs';
+import {mountSpecimenTools,specimenTools} from './living-lab.mjs?v=media9';
 import {mountMotion,motionMarkup} from './motion-timeline.mjs';
 import {mountWave} from './wave-motion.mjs';
-import {describe,num,visual} from './visuals.mjs';
+import {describe,num,visual} from './visuals.mjs?v=media9';
 import {wireOxygenJourney} from './oxygen-route.mjs';
 import {spatialLabs} from './spatial-models.mjs';
 import {inferenceDomain} from './inference-domain.mjs';

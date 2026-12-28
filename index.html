@@ -11404,11 +11404,11 @@ function renderQbLabReview(path,token) {
     const style=document.createElement('link');
     style.id='qabasLabReviewStyle';
     style.rel='stylesheet';
-    style.href='./labs/review.css?v=shared-directory';
+    style.href='./labs/review.css?v=media9';
     document.head.append(style);
   }
   const restoredUnit=QabasNavigation.state?.labUnit;
-  QabasNavigation.waitFor(Promise.all([import('./labs/review.mjs?v=quality-v8'),import('./labs/report.mjs?v=class-reports'),qbLoadLabAssessments()]).then(([{show},{createLabReport}])=>{
+  QabasNavigation.waitFor(Promise.all([import('./labs/review.mjs?v=media9'),import('./labs/report.mjs?v=class-reports'),qbLoadLabAssessments()]).then(([{show},{createLabReport}])=>{
     if (!container.isConnected || QabasRoles.role!==role) return;
     const {chapters,lessons}=qbCurriculum(path);
     const titles=new Map(lessons.map(lesson=>[lesson.id,lesson.title]));

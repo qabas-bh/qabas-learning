@@ -1,5 +1,5 @@
 import {expansion} from './expansion-models.mjs';
-import {expansionVisual} from './expansion-visuals.mjs';
+import {expansionVisual} from './expansion-visuals.mjs?v=media9';
 import {prismDiagram} from './prism.mjs';
 import {evaluate,places,planets} from './models.mjs';
 import {wavePath} from './wave-motion.mjs';
@@ -20,7 +20,7 @@ const planetPhotos=[
   ['uranus','يبدو قرصه أزرق مخضرًا، وتفاصيل سحبه خافتة.'],
   ['neptune','تظهر سحب لامعة فوق غلافه الجوي الأزرق.']
 ];
-const photo=file=>new URL(`./planet-photos/${file}.webp`,import.meta.url).href;
+const photo=file=>new URL(`./planet-photos/${file}.webp${file==='neptune'?'?v=media9':''}`,import.meta.url).href;
 
 function planetVisual({name,order}) {
   const [file,feature]=planetPhotos[order-1];

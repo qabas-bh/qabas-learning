@@ -1,4 +1,4 @@
-const version='qabas-timss-2027-training-729-r8-lab-media';
+const version='qabas-timss-2027-training-729-r9-lab-media';
 // Question diagrams are needed by the assessment engine even on the first offline attempt.
 const assessmentQuestionGraphs=[
   'timss4math-source-ch1-19-graph.webp',
@@ -739,6 +739,10 @@ paths.push('./qabas-phase-3-cards.css',...['knowledge-drive','treasure-adventure
 paths.push('./qabas-learn-master.css?v=lesson-library','./qabas-learn-master-lessons.js?v=lesson-library-batch-06','./qabas-learn-master.js?v=lesson-library-batch-06',
   './qabas-print.js?v=summary-cards','./qabas-report-pdf.js?v=summary-cards','./qabas-report-pdf.js?v=lesson-library-batch-04',
   './qabas-diagnostics.js?v=learn-master','./qabas-privacy-data.js?v=learn-master','./qabas-family.js?v=learn-master');
+// Use the same release URLs for the cold page and the offline installer.
+paths.push(...['review.css','review.mjs','visuals.mjs','expansion-visuals.mjs','living-lab.mjs',
+  'science-photos/fossil.webp','science-photos/seastar.webp','planet-photos/neptune.webp']
+  .map(file=>'./labs/'+file+'?v=media9'));
 const assets=new Set(paths.map(path=>new URL(path,self.registration.scope).href));
 for(const file of ['qabas-class-progress.js','qabas-class-progress-view.js','qabas-class-report-ui.js','qabas-class-reports.js','qabas-class-reports.css','qabas-family.js']){
   assets.add(new URL(file+'?v=impact-v7-report',self.registration.scope).href);
