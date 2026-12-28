@@ -462,7 +462,7 @@
     const term=settings.history?'أحدث إجابة مسجّلة لكل سؤال أو مجموعة متكافئة':'هذه المحاولة';
     const heading=settings.parent?'أداء ابني في المجالات المعرفية':'أدائي في المجالات المعرفية';
     return `<section class="learning-box qperf" data-performance><h3>${heading}</h3><p class="qperf-scope">${esc(settings.scopeLabel||term)}</p>
-      <div class="qperf-grid">${data.cognition.map((row,index)=>
+      ${QabasPrint.cognitiveTable(settings.questions||data.cognition.flatMap(g=>g.evidence),path)}<div class="qperf-grid">${data.cognition.map((row,index)=>
         `<details class="qperf-domain qperf-domain-${index}"><summary>${QabasIcons.tile(cognitiveIcons[index])}
           <strong>${row.label}</strong><bdi>${settings.parent&&row.rate===null?'لا توجد أدلة كافية':rateText(row)}</bdi>
           ${row.rate===null?'':'<small>'+scoreText(row)+'</small>'}<span aria-hidden="true">⌄</span></summary>
@@ -490,7 +490,7 @@
     return performance(path,data.responses,data.skills.map(row=>({
       key:row.id,label:row.label,chapter:row.items[0].chapter,chapterId:row.items[0].chapterId,semester:row.items[0].semester,
       evidence:row.items.map(item=>data.response(item))
-    })));
+    })),{questions:data.rows});
   }
   document.addEventListener('change',event=>{
     if(!event.target.matches('[data-qperf-term]')) return;

@@ -143,8 +143,8 @@ async function main(){
       assert.equal(await preview.locator('button,nav').count(),0);
       assert.equal(await preview.getByRole('heading',{name:'توزيع الإجابات حسب المهارة'}).count(),labs>1?1:0);
       if(labs){
-        const domains=preview.locator('.qprogress-report-subject .qreport-domains').first();
-        assert.match(await domains.innerText(),/المعرفة[\s\S]*٠٪[\s\S]*لا توجد إجابات مقوّمة مسجّلة/);
+        const domains=preview.locator('.qprogress-report-subject .qcog-table').first();
+        assert.match(await domains.innerText(),/المعرفة[\s\S]*٠٪[\s\S]*لم يُقَس في هذه المحاولة/);
       }else{
         assert.match(await preview.innerText(),/تظهر مجالات المحتوى والأنشطة والتوصيات عند اكتمال أول نشاط تعليمي/);
       }

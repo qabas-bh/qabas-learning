@@ -269,6 +269,19 @@
       const path=filters.path||view.primary?.path||rows.findLast(entry=>entry.attempt.path)?.attempt.path;
       const comparison=charts.summary(view,subject,print);
       const time=charts.timeline(view,print,subject);
+      // Preserve the longitudinal comparison model. Include blanks and pending items only in the descriptive breakdown.
+      const cognitiveReport=[...new Set(rows.map(r=>r.attempt.path).filter(Boolean))].map(key=>{
+        const evidence=rows.filter(r=>r.attempt.path===key).flatMap(({attempt})=>
+          (attempt.items||[]).flatMap((item,i)=>{
+            if(!item.id||item.hints||!['correct','wrong','partial','empty','unverified'].includes(item.status))return [];
+            const q=lookup(key,item.id,attempt.activity,item.promptKey);
+            if(!q||!q.cognition||q.term&&attempt.term&&q.term!==attempt.term)return [];
+            if(item.status!=='unverified'&&(!(q.max>0)||item.possible!==q.max))return [];
+            return [{number:i+1,cognitive:q.cognition,status:item.status,points:item.points,max:q.max}];
+          }));
+        const table=QabasPrint.cognitiveTable(evidence,key);
+        return table?'<h3>'+esc(subject(key))+'</h3>'+table:'';
+      }).join('');
       const cognition=path?'<section class="learning-box qcp-domain"><h3>المجالات المعرفية · '+esc(subject(path))+
         '</h3>'+charts.domains(view,path,'cognition',print)+'</section>':'';
       const support=path?charts.support(view,path,adapter.practice,{print,detailed}):'';
@@ -280,7 +293,7 @@
         return '<section class="learning-box"><h3>اتجاه تقدّم الطلبة</h3>'+charts.directionChart(view,students)+'</section>';
       }
       const brief='<h3>التقدّم التعليمي العام</h3>'+comparison+time+
-        (print?cognition:'')+(aggregate?classDirections():'')+intervention+
+        cognitiveReport+(print?cognition:'')+(aggregate?classDirections():'')+intervention+
         (path?'<section class="learning-box'+(print&&!detailed?' qreport-keep':'')+'"><h3>أولوية الدعم</h3>'+support+'</section>':'')+
         '<p class="qcp-limit">'+charts.disclaimer+'</p>';
       if(print)return brief+(detailed?'<h3>مجالات المحتوى</h3>'+scope+'<h3>المهارات والوحدات والدروس</h3>'+skill+

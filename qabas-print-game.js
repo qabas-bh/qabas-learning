@@ -33,7 +33,7 @@
       <p>${escape(report.coverage)}</p>
       ${report.playMetrics?.length?`<h2 class="qprint-section">إنجاز اللعب</h2>
       ${QabasPrint.metrics(report.playMetrics.map(([value,label])=>({label,value:digits(value),tone:'info'})))}`:''}
-      ${QabasPrint.table('الأداء في المجالات المعرفية · الجولة الأولى',['المجال','الأداء','الإجابات الصحيحة'],
+      ${QabasPrint.cognitiveTable(report.cognition.flatMap(g=>g.evidence||[]))||QabasPrint.table('الأداء في المجالات المعرفية · الجولة الأولى',['المجال','الأداء','الإجابات الصحيحة'],
         report.cognition.map(row=>[row.label,row.rate===null?{html:'لم أتدرّب بعد',appearance:'empty'}:QabasPrint.percent(row.rate),
           row.rate===null?'—':digits(row.correct)+' من '+digits(row.count)]),'',[null,'info','correct'])}
       ${report.detailed&&report.masterySkills?.length?`<h2 class="qprint-section">نتائج المهارات في هذه الجولة</h2>

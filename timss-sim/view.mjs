@@ -6,7 +6,7 @@ function mountReportEntries(){
   window.QabasSimReports=entry;
   document.querySelectorAll('[data-ts-placeholder]').forEach(el=>el.outerHTML=entry(el.dataset.tsPlaceholder));
 }
-if(preview)bankReady.then(mountReportEntries);else mountReportEntries;
+if(preview)bankReady.then(mountReportEntries);else mountReportEntries();
 import {bindInk,sheet,bankReady,preview,storageName,partsFor,reviewMinutes,reviewEdition} from './local-review.mjs';
 import {itemsFor,startReview,active,advance,minutes,questions,score,edition,banks,subjects,validate} from './session.mjs';
 

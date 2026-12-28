@@ -6,6 +6,7 @@ async function run(url){
     const p=await browser.newPage({serviceWorkers:'block',viewport:{width:1363,height:920}});
     p.setDefaultTimeout(6500);
     const errors=[];
+    p.on('console',m=>{if(m.type()==='error')console.warn(m.text().slice(0,240))});
     p.on('pageerror',e=>errors.push(e.message));
     await p.addInitScript(()=>{
       if(!localStorage.getItem('qabas-roles-v1'))localStorage.setItem('qabas-roles-v1','{"role":"student"}');
@@ -27,6 +28,7 @@ async function run(url){
     assert.deepEqual(invalid,[]);
     const click=sel=>p.locator(sel).first().click();
     async function open(){
+      await p.waitForSelector('[data-ts-records]',{state:'attached'});
       if(await p.locator('#qprofile-panel-1 [data-ts-records]').count())await click('[aria-controls=qprofile-panel-1]');
       await click('[data-ts-records]:visible');
       await p.waitForSelector('.ts-records h3');
@@ -47,24 +49,14 @@ async function run(url){
     await p.locator(q).scrollIntoViewIfNeeded();
     await shot('sim-after');
     assert(await p.locator('.ts-records').evaluate(n=>n.scrollWidth<=n.clientWidth));
-    await p.evaluate(()=>{const open=window.open.bind(window);window.open=(...args)=>{const w=open(...args);w.print=()=>{};return w}});
-    const small=p.waitForEvent('popup');
-    await click('[data-brief]');
-    const brief=await small;
-    await brief.waitForSelector('h2');
-    assert.equal(await brief.locator('details').count(),0);
-    assert.match(await brief.innerText('body'),/المعهد الديني الجعفري/);
-    await brief.close();
-    const popup=p.waitForEvent('popup');
-    await click('[data-print]');
-    const print=await popup;
-    await print.waitForSelector('details[open]');
-    assert.match(await print.innerText('body'),/بعد المراجعة · صحيحة/);
-    if(process.env.SHOTS){
-      await print.evaluate(()=>document.querySelector('h2').prepend('مثال افتراضي · '));
-      await print.pdf({path:process.env.SHOTS+'/sim-example.pdf',format:'A4',printBackground:true,margin:{top:'15mm',bottom:'15mm',left:'12mm',right:'12mm'}});
+    for(const id of ['print','brief']){
+      const download=p.waitForEvent('download',{timeout:150000});
+      await click('.ts-records [data-'+id+']');
+      const file=await download;console.log('download',id);
+      assert.match(file.suggestedFilename(),/pdf$/);
+      if(process.env.SHOTS)await file.saveAs(process.env.SHOTS+'/sim-'+id+'.pdf');
     }
-    await print.close();
+
     await click(q+' a');await p.waitForURL(/qb-lessons-timss4math~lesson=1-6/);
     await p.getByText(/تقريب الأعداد الكلية/).first().waitFor({state:'visible'});
     for(const route of ['progress','qb-map-timss4math']){

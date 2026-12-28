@@ -145,7 +145,11 @@
   function performance(rows,path,settings) {
     const group=(labels,key,normalize=value=>value)=>labels.map(label=>({label,
       ...describe(rows.filter(row=>normalize(row[key])===label),settings)}));
-    return {cognition:group(levels,'cognitive'),
+    const candidates=rows.filter(r=>!r.invalid&&!r.cancelled);
+    // The descriptive table includes unanswered and pending evidence. Mastery still uses qualified answers only.
+    const classified=settings?.history?distinct(candidates.filter(r=>qualified(r)||
+      (r.item&&!r.hint&&!r.hints&&!r.solution&&(r.empty||r.unverified||['pending','review','unverified'].includes(r.status))))):candidates;
+    return {cognition:group(levels,'cognitive').map(g=>({...g,evidence:classified.filter(r=>r.cognitive===g.label)})),
       content:group(framework[path]?.content.map(([label])=>label)||[],'domain',canonicalDomain),
       unclassified:describe(rows.filter(row=>!levels.includes(row.cognitive)),settings)};
   }

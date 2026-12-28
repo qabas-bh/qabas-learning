@@ -68,7 +68,9 @@
   }
 
   function domainCards({cognition}) {
-    return '<h3 class="qprint-section">الأداء في المجالات المعرفية</h3>'+QabasPrint.metrics(cognition.map(row=>({
+    const table=QabasPrint.cognitiveTable(cognition.flatMap(g=>g.evidence||[]));
+    if(table)return table;
+    return '<h3 class="qprint-section">'+QabasPrint.cognitiveTitle+'</h3>'+QabasPrint.metrics(cognition.map(row=>({
       label:row.label,value:row.rate===null?'—':QabasPrint.percent(row.rate),note:row.rate===null?noEvidence:
         scores(row)+' · '+count(row.count)+' إجابة مقوّمة',ltr:row.rate!==null,tone:QabasPrint.performance(row.rate)
     })),'domains');

@@ -195,17 +195,22 @@ export function createLabReport(id,readings,format='brief') {
   const liveSolution=id==='solution'&&readings?.evidenceVersion===1;
   const check=liveSolution?solutionPrompt((readings.readings||[]).map(r=>r.values)):lab.check;
   const answers=liveSolution?solutionComparison.answers:lab.answers;
-  const evidence=responses.length?section('الاستنتاج',
+  const assessed=Number.isInteger(answer)&&Object.hasOwn(answers,answer);
+  const retried=Number.isInteger(retry)&&Object.hasOwn(retryAnswers,retry);
+  const finished=assessed&&(answer===lab.correct||retried);
+  const evidence=assessed?section('الاستنتاج',
     '<p>مجال السؤال: '+escape(inferenceDomain(lab))+' · '+(answer===lab.correct?'إجابة صحيحة':'إجابة تحتاج إلى مراجعة')+'</p>'+
     (detailed?'<p>'+escape(check)+'</p><p>اختيار الطالب: '+escape(answers[answer])+'</p>'+
-      (Number.isInteger(retry)?'<p>السؤال المكافئ: '+escape(retryQuestion)+'</p><p>اختيار الطالب: '+escape(retryAnswers[retry])+
-        ' · '+(retry===retryCorrect?'صحيح':'يحتاج إلى مراجعة')+'</p>':''):''),
-    answer===lab.correct?'correct':'partial'):'';
+      (finished?'<p class="qprint-state-line correct">الإجابة الصحيحة: '+escape(answers[lab.correct])+'</p>':'')+
+      (retried?'<p>السؤال المكافئ: '+escape(retryQuestion)+'</p><p>اختيار الطالب: '+escape(retryAnswers[retry])+
+        ' · '+(retry===retryCorrect?'صحيح':'يحتاج إلى مراجعة')+'</p><p class="qprint-state-line correct">الإجابة الصحيحة: '+escape(retryAnswers[retryCorrect])+'</p>':''):''),
+    answer===lab.correct?'correct':'wrong'):'';
   const source=document.createElement('article');
   source.className='lab-report-content';
   source.dir='rtl';
   source.innerHTML='<div class="lab-report-intro"><h2 class="lab-report-name">'+escape(lab.title)+'</h2>'+
     '<p>'+escape(lab.chapter)+(date?' · '+QabasPrint.date(date):'')+' · '+(detailed?'مفصّل':'مختصر')+'</p></div>'+
+    (assessed?QabasPrint.cognitiveTable([{number:1,cognitive:inferenceDomain(lab),correct:answer===lab.correct}]):'')+
     section('هدف التجربة','<p>'+escape(lab.question)+'</p>','info')+
     (visibleRows.length?QabasPrint.table('نتائج تجربتي',heads,visibleRows.map(row=>row.map(escape)),'lab-report-table',
       [null,...heads.slice(1,-1).map(()=>null),'info']):
@@ -215,7 +220,7 @@ export function createLabReport(id,readings,format='brief') {
     (detailed?figureMarkup(figure):'')+
     (conclusion?section('ملاحظتي','<p class="lab-report-conclusion">'+escape(conclusion)+'</p>','partial'):'')+
     evidence+
-    (answer===lab.correct||Number.isInteger(retry)||!Array.isArray(readings?.responses)?
+    (finished||!Array.isArray(readings?.responses)?
       section('ماذا تعلّمت؟','<p>'+escape(principle)+'</p>','correct'):'');
   const attempt=globalThis.QabasReportExport?.lab({lab:id,path:lab.path,term:lab.term,title:lab.title,
     lesson:lab.lesson,unit:lab.chapter,date,openedAt:readings?.openedAt,sessionOrdinal:readings?.sessionOrdinal,durationMs:readings?.durationMs,

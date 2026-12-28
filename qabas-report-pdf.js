@@ -173,6 +173,7 @@
         flush();
         const rows=[...node.rows];
         blocks.push({table:rows.map(row=>[...row.cells].map(tableCellText)),
+          cognitiveBars:node.classList.contains("qcog-table")?rows.map(r=>parseFloat(r.querySelector(".qcog-track span")?.style.width)):null,
           cellTones:rows.map(row=>[...row.cells].map(cell=>cell.dataset.reportTone)),
           skills:node.classList.contains('qreport-skills'),plan:node.classList.contains('qd-plan-table'),journey:node.classList.contains('qprogress-report-table')});
       } else if (tag==='img'||tag==='svg') {
@@ -406,9 +407,9 @@
       }
       return rows;
     }
-    function tableLayout({table:rows,matching,skills,plan,journey}) {
+    function tableLayout({table:rows,matching,skills,plan,journey,cognitiveBars}) {
       const columns=Math.max(...rows.map(row=>row.length)),gap=matching?140:0;
-      const widths=skills&&columns===8?[.24,.08,.09,.11,.07,.10,.21,.10].map(part=>body*part):
+      const widths=cognitiveBars&&columns===4?[.17,.25,.23,.35].map(part=>body*part):skills&&columns===8?[.24,.08,.09,.11,.07,.10,.21,.10].map(part=>body*part):
         plan&&columns===4?[.15,.22,.35,.28].map(part=>body*part):
         journey&&columns===4?[.36,.22,.14,.28].map(part=>body*part):
         Array(columns).fill((body-gap)/columns);
@@ -430,6 +431,11 @@
           rect(x+1,y+1,cell-2,h-2,background);
           measured[index][c]?.forEach((value,i)=>text(value,x+cell/2,y+7+i*30,{size:22,align:'center',
             bold:index===0,color:tone?palette[QabasPrint.tone(tone)]:palette.ink}));
+          if(c===2&&Number.isFinite(block.cognitiveBars?.[index])){
+            const width=cell-26,filled=width*block.cognitiveBars[index]/100;
+            rect(x+13,y+h-8,width,4,'#d5dfe2');
+            if(filled>0)rect(x+cell-13-filled,y+h-8,filled,4,palette[QabasPrint.tone(tone)]);
+          }
           if(block.matching && index && rows[index][c]){
             ctx.beginPath();ctx.arc(c?x+cell+6:x-6,y+h/2,4,0,2*Math.PI);
             ctx.fillStyle=palette.ink;ctx.fill();
@@ -678,8 +684,8 @@
         ensure(row.height+9);
         row.cells.forEach((item,column)=>{
           const x=right-column*(row.cell+row.gap);
-          rect(x-row.cell,y,row.cell,row.height,palette[item.tone+'Bg']||palette.infoBg);
-          rect(x-3,y,3,row.height,color(item.tone));
+          ctx.roundedRect(x-row.cell+1,y+1,row.cell-2,row.height-2,9,
+            palette[item.tone+'Bg']||palette.infoBg,color(item.tone));
           let offset=y+5;
           for(const [parts,size,step,bold] of [[item.label,19,24,false],[item.value,26,31,true],[item.note,18,23,false]]) {
             for(const part of parts) {
@@ -778,9 +784,9 @@
             if(column===0) ensure(41);
             const left=right-(column+1)*cell-column*gap;
             const state=QabasPrint.states[chip.state];
-            rect(left,y,cell,35,state?.background||palette.academic);
+
             const ink=['empty','unverified'].includes(chip.state)?color('empty'):state?.color||palette.ink;
-            if(block.legend) rect(left+cell-3,y,3,35,ink);
+            ctx.roundedRect(left+1,y+1,cell-2,33,6,state?.background||palette.academic,ink);
             text(chip.text,left+cell/2,y+4,{size:21,color:ink,align:'center'});
             if(column===block.columns-1||index===block.chips.length-1)y+=41;
           }

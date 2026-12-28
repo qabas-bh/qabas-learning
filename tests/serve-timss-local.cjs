@@ -1,5 +1,5 @@
 const fs=require('fs'),http=require('http');
-const mime={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',json:'application/json',webmanifest:'application/manifest+json',woff2:'font/woff2',webp:'image/webp',png:'image/png',svg:'image/svg+xml',jpg:'image/jpeg',pdf:'application/pdf',wasm:'application/wasm',ico:'image/x-icon',jpeg:'image/jpeg',woff:'font/woff'};
+const mime={ttf:'font/ttf',html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',json:'application/json',webmanifest:'application/manifest+json',woff2:'font/woff2',webp:'image/webp',png:'image/png',svg:'image/svg+xml',jpg:'image/jpeg',pdf:'application/pdf',wasm:'application/wasm',ico:'image/x-icon',jpeg:'image/jpeg',woff:'font/woff'};
 const list=new Set(require('child_process').execFileSync('git',['ls-files','-z'],{maxBuffer:12800000,encoding:'utf8'}).split('\0'));
 const server=http.createServer((req,res)=>{
  const fail=()=>res.writeHead(404).end();

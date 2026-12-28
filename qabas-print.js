@@ -187,7 +187,68 @@
   }
   window.addEventListener('beforeprint',suggestPreparedName);
   window.addEventListener('afterprint',clear);
-  globalThis.QabasPrint=Object.freeze({institution,fonts,palette,states,lessonColors,logo,timssLogo,escape,digits,
+  const cognitiveTitle='الأداء في المجالات المعرفية وفق TIMSS';
+  const domains=['المعرفة','التطبيق','الاستدلال'];
+  function cognitiveLabel(value){
+    const key=String(value??'').trim().toLowerCase();
+    return domains[['knowing','applying','reasoning'].indexOf(key)]||key;
+  }
+  function cognitiveSummary(rows){
+    const groups=domains.map(label=>({label,questions:0,items:0,numbers:new Set(),points:0,max:0,
+      correct:0,wrong:0,partial:0,empty:0,pending:0}));
+    for(const row of rows){
+      if(!row||row.invalid||row.cancelled)continue;
+      const seen=new Set();
+      const parts=Array.isArray(row.parts)&&row.parts.length&&row.parts.every(p=>p&&(p.max!=null||p.possible!=null||p.status)&&('points' in p||p.status||typeof p.correct==='boolean'))?row.parts:[row];
+      for(const p of parts){
+        if(p.invalid||p.cancelled)continue;
+        const label=cognitiveLabel(p.cognitive||p.cognition||p.cognitiveDomain||row.cognitive||row.cognition||row.cognitiveDomain);
+        const g=groups.find(x=>x.label===label);
+        if(!g)continue;
+        if(!seen.has(g)){
+          seen.add(g);g.questions++;
+          if(Number.isInteger(row.number)&&row.number>0)g.numbers.add(row.number);
+        }
+        g.items+=parts.length===1&&Number.isInteger(row.itemCount)&&row.itemCount>0?row.itemCount:1;
+        const empty=p.empty||['empty','blank','omitted','unanswered'].includes(p.status);
+        const max=p.max??p.possible??(typeof p.correct==='boolean'?1:null);
+        const points=empty?0:p.points??(typeof p.correct==='boolean'&&max===1&&(!p.status||['correct','wrong'].includes(p.status))?Number(p.correct):null);
+        if(row.unverified||p.unverified||['review','unverified','pending'].includes(p.status)||!Number.isFinite(max)||max<=0||
+          !Number.isFinite(points)||points<0||points>max){g.pending+=parts.length===1&&Number.isInteger(row.itemCount)&&row.itemCount>0?row.itemCount:1;continue}
+        g.points+=points;g.max+=max;
+        const state=empty?'empty':points===max?'correct':points>0?'partial':'wrong';
+        g[state]++;
+        if(state!=='correct'&&(p.lessonId||row.lessonId)&&(!g.target||g.targetState==='empty'&&!empty)){
+          g.target=p===row?row:{...row,...p};g.targetState=state;
+        }
+      }
+    }
+    return groups.map(g=>({...g,numbers:[...g.numbers],rate:g.max?100*g.points/g.max:null}));
+  }
+  function cognitiveTable(rows,path){
+    const groups=cognitiveSummary(rows);
+    if(!groups.some(g=>g.questions))return '';
+    const n=v=>digits(String(+v.toFixed(3)).replace('.','٫'));
+    const advice=['استرجع المعلومة المطلوبة.','اختر القاعدة وطبّقها على المعطيات.','اربط الأدلة وفسّر النتيجة.'];
+    return table(cognitiveTitle,['المجال','الأسئلة والبنود','النقاط والأداء','تفصيل الإجابات'],groups.map((g,i)=>{
+      const appearance=['info','goal','reasoning'][i];
+      const name={html:g.label+'<br>'+['Knowing','Applying','Reasoning'][i],appearance};
+      if(!g.questions)return [name,'—','لم يُقَس في هذه المحاولة','—'];
+      const refs=g.numbers.length?' · أرقام الأسئلة '+g.numbers.map(n).join('، '):'';
+      const fraction=g.max?n(g.points)+' من '+n(g.max)+' · '+percent(g.rate)+(g.pending?' · للمصحّح فقط':''):'بانتظار التصحيح';
+      const details='صحيحة '+n(g.correct)+' · خاطئة '+n(g.wrong)+' · جزئية '+n(g.partial)+' · متروكة '+n(g.empty)+' · معلّقة '+n(g.pending);
+      const t=g.target,key=t?.path||path;
+      let action=g.wrong+g.partial?advice[i]:g.empty?'راجع ما تركته دون إجابة.':g.correct?'حصلت على كامل نقاط البنود المصحّحة.':'';
+      if(t?.skill&&typeof t.skill==='string'&&t.skill.trim())action+=' راجع '+escape(t.skill.trim())+(Number.isInteger(t.number)?' (س '+n(t.number)+')':'')+'.';
+      if(globalThis.QabasRoles?.role==='student'&&t&&key&&typeof assessmentScopeBankRoute==='function'&&typeof assessmentScopedPool==='function'&&/^timss[48](math|science)$/.test(key)&&/^\d+-\d+$/.test(t.lessonId)){
+        const scope={path:key,semester:t.semester||0,lesson:t.lessonId,cognitive:g.label};
+        const url=assessmentScopeBankRoute(scope);
+        if(assessmentScopedPool(scope,'practice').length)action+=' <a href="#'+escape(url)+'">تدريب الدرس</a>';
+      }
+      return [name,n(g.questions)+' سؤال · '+n(g.items)+' بند'+refs,{html:fraction+(g.max?'<div class="qcog-track" aria-hidden="true"><span style="width:'+Math.min(100,g.rate)+'%"></span></div>':''),appearance},details+' '+action];
+    }),'qcog-table');
+  }
+  globalThis.QabasPrint=Object.freeze({cognitiveSummary,cognitiveTable,cognitiveTitle,institution,fonts,palette,states,lessonColors,logo,timssLogo,escape,digits,
     date,time,duration,elapsed,isolated,percent,performance,timing,metrics,ring,table,tone,glyphs,
     header,footer,setPageNumbers,status,ready,reportContext,documentContent,preview,prepare,print,clear,suggestPreparedName});
 })();

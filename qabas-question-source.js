@@ -1298,15 +1298,21 @@
     const supplement=Object.hasOwn(supplementReferences,q.id)?supplementReferences[q.id]:null;
     const authorship=recordedAuthorship(q);
     const notes=adaptations[q.id] || publication?.adaptationNote || q.adaptationNote || q.note || null;
-    const file=q.sourceFile || reference?.file || supplement?.file || null;
+    // A retained item can also occur in a second booklet. Keep its page and file together.
+    const page=q.sourcePage ?? supplement?.page ?? (authorship?null:q.page) ?? reference?.page ?? null;
+    const samePage=reference && page!==reference.page && educationalReferences(q).find(r=>
+      r.relationship==='reference' && r.page===page && String(r.number)===String(q.sourceQuestionNumber ?? q.number));
+    const file=q.sourceFile || samePage?.file || reference?.file || supplement?.file || null;
     const originalNumber=q.originalItemId ?? q.sourceQuestionNumber ?? q.number ?? reference?.number ?? supplement?.number ?? null;
     return {
       id:q.id,classification:categories[classification]?classification:null,
+      sourceFamily:/^timss4science-textbook-[12]-/.test(q.id) ? 'textbook' :
+        verifiedPublication(q) ? 'timss-publication' : 'other',
       source:q.sourceLabel || (typeof q.source==='string'?q.source:null) || file,
       file,publisher:verifiedPublication(q)?'IEA':q.sourcePublisher || q.publisher || null,
       sourceUrl:q.sourceUrl || publication?.url || null,answerKeyUrl:q.keyUrl || null,
       answerKeyPage:q.keyPage ?? supplement?.keyPage ?? null,
-      page:q.sourcePage ?? supplement?.page ?? (authorship?null:q.page) ?? reference?.page ?? null,originalNumber,
+      page,originalNumber,
       year:verifiedPublication(q)?.year ?? q.sourceYear ?? null,
       internationalItem:publication?.itemId ?? null,internationalRelationship:publication?.relationship ?? null,
       verification:classification==='review'?'pending':verifiedPublication(q)?'international':

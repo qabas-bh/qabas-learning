@@ -84,7 +84,7 @@
       const legacy=(row.assessed||[]).map(index=>adapter.legacySkill(path,index)).filter(Boolean);
       const score=row.pointsEarned??row.points??row.score;
       return {id:'attempt:'+row.date+':'+kind,type,date:row.date,durationMs:row.durationMs,kind,score,total:row.pointsPossible??(row.evaluatedTotal??row.total),
-        title:adapter.attemptTitle(row,type),skills:results,legacy,legacyMissed:row.missed.map(index=>adapter.legacySkill(path,index)).filter(Boolean)};
+        title:adapter.attemptTitle(row,type),domainItems:matched,skills:results,legacy,legacyMissed:row.missed.map(index=>adapter.legacySkill(path,index)).filter(Boolean)};
     });
     for(const row of evidence) {
       if (consumed.has(row)||!independent.has(row.origin)) continue;
@@ -92,7 +92,7 @@
       if (!skill.label) continue;
       const review=row.origin==='review';
       activities.push({id:'exercise:'+row.date+':'+row.item,type:review?'review':'practice',date:row.date,
-        kind:'exercise',title:(review?'مراجعة أخطائي':'تدريب تفاعلي')+' · '+skill.label,skills:[skill],...evidenceScore(row)});
+        kind:'exercise',domainItems:[row],title:(review?'مراجعة أخطائي':'تدريب تفاعلي')+' · '+skill.label,skills:[skill],...evidenceScore(row)});
     }
     activities.push(...labRows(data,path,adapter));
     const gameSummary=[];
@@ -116,6 +116,20 @@
     const book=adapter.masteryBook?adapter.masteryBook(path,data):QabasMastery.collect({
       path,evidence,games:data.games,question:adapter.question,gameIdentity:adapter.gameIdentity
     });
+    // Keep the report scoped to the selected activity, including repeated attempts.
+    const classified=new Map();
+    for(const samples of book.values())for(const sample of samples){
+      if(!classified.has(sample.date))classified.set(sample.date,[]);
+      classified.get(sample.date).push(sample);
+    }
+    for(const activity of ordered){
+      const source=activity.domainItems||[];
+      const samples=classified.get(activity.date)||[];
+      activity.domainItems=samples.filter(sample=>
+        source.some(item=>item.item===sample.item&&item.origin===sample.origin)||
+        (activity.type==='game'&&sample.origin==='games'&&activity.items?.some(item=>item.id===sample.item))||
+        (activity.labId&&sample.origin==='lab'&&['live-lab-check-'+activity.labId,'live-lab-check-'+activity.labId+'-comparison'].includes(sample.item)));
+    }
     const all=[...skills.values()].map(skill=>{
       const samples=book.get(skill.key)||[];
       const mastery=QabasMastery.assessment(samples);
@@ -267,7 +281,7 @@
       refreshLog(page);
     }
   }
-  function activity(row) {
+  function activity(row,domains='') {
     const grouped=new Map();
     for(const part of row.skills) {
       const key=part.key??part.stage;
@@ -278,7 +292,7 @@
     const skills=[...grouped.values()];
     const duration=row.durationMs??(row.type==='game'?QabasPrint.elapsed(row.started,row.date):null);
     return '<section class="family-activity"><h4>'+content(row.title)+'</h4>'+
-      QabasPrint.metrics(QabasPrint.timing(row.date,duration),'timing')+'<p>'+scoreText(row)+'</p>'+
+      QabasPrint.metrics(QabasPrint.timing(row.date,duration),'timing')+'<p>'+scoreText(row)+'</p>'+(typeof domains==='string'?domains:'')+
       (row.items?.length?'<p>صحيحة مستقلة: '+number.format(row.items.filter(item=>item.ok&&!item.hints).length)+
         ' · صحيحة بمساعدة: '+number.format(row.items.filter(item=>item.ok&&item.hints).length)+
         ' · التلميحات: '+number.format(row.items.reduce((sum,item)=>sum+item.hints,0))+'</p>':'')+
@@ -327,9 +341,10 @@
     if(!rows.length&&(single||filtered||!model.gameSummary.length)) return;
     const reportTitle=single?'تقرير نشاط | '+(chosen.shortTitle||chosen.title):filtered?'تقرير التقدّم حسب عوامل التصفية':'رحلة تقدّم ابني | تقرير التقدّم الكامل';
     const source=document.createElement('article');
-    source.innerHTML=(!single?(filtered?'<p>الأنشطة المطابقة: '+number.format(rows.length)+'</p>':QabasProgressReport.domainCards(model.performance)+
+    const selectedDomains=single||filtered?QabasPrint.cognitiveTable(rows.flatMap(row=>row.domainItems||[]),path):'';
+    source.innerHTML=(!single?(filtered?'<p>الأنشطة المطابقة: '+number.format(rows.length)+'</p>'+selectedDomains:QabasProgressReport.domainCards(model.performance)+
       familyAdvice(path,model,true)+(detailed?skillReport(model):'')):'')+
-      (single||detailed?rows.map(activity).join(''):filtered?'<ul>'+rows.map(row=>'<li>'+content(row.title)+' · '+scoreText(row)+'</li>').join('')+'</ul>':'');
+      (single?activity(chosen,selectedDomains):detailed?rows.map(row=>activity(row)).join(''):filtered?'<ul>'+rows.map(row=>'<li>'+content(row.title)+' · '+scoreText(row)+'</li>').join('')+'</ul>':'');
     const scope=filters.from||filters.to?[filters.from&&dateText(Date.parse(filters.from)),filters.to&&dateText(Date.parse(filters.to))].filter(Boolean).join(' إلى '):'';
     adapter.export(mode,source,reportTitle,path,single?'تقرير نشاط':'تقرير رحلة تقدّم ابني',single?'':scope,rows);
   }

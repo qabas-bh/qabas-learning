@@ -1,0 +1,122 @@
+[
+  {
+    "course": "timss4math",
+    "questions": 580,
+    "items": 795,
+    "original": 255,
+    "practice": 325,
+    "translated": 7,
+    "adapted": 0,
+    "local": 573,
+    "pending": 0,
+    "partial": 0,
+    "pendingUnits": 0,
+    "unscored": 0,
+    "before": [
+      147,
+      276,
+      157
+    ],
+    "proposed": [
+      184,
+      277,
+      119
+    ],
+    "unitsByDomain": [
+      283,
+      368,
+      144
+    ],
+    "mixed": 40
+  },
+  {
+    "course": "timss4science",
+    "questions": 543,
+    "items": 661,
+    "original": 251,
+    "practice": 292,
+    "translated": 3,
+    "adapted": 3,
+    "local": 537,
+    "pending": 0,
+    "partial": 0,
+    "pendingUnits": 0,
+    "unscored": 0,
+    "before": [
+      189,
+      218,
+      136
+    ],
+    "proposed": [
+      174,
+      262,
+      107
+    ],
+    "unitsByDomain": [
+      220,
+      326,
+      115
+    ],
+    "mixed": 8
+  },
+  {
+    "course": "timss8math",
+    "questions": 484,
+    "items": 600,
+    "original": 93,
+    "practice": 391,
+    "translated": 1,
+    "adapted": 1,
+    "local": 482,
+    "pending": 0,
+    "partial": 0,
+    "pendingUnits": 0,
+    "unscored": 0,
+    "before": [
+      132,
+      224,
+      128
+    ],
+    "proposed": [
+      177,
+      205,
+      102
+    ],
+    "unitsByDomain": [
+      220,
+      257,
+      123
+    ],
+    "mixed": 22
+  },
+  {
+    "course": "timss8science",
+    "questions": 369,
+    "items": 533,
+    "original": 238,
+    "practice": 131,
+    "translated": 2,
+    "adapted": 4,
+    "local": 363,
+    "pending": 0,
+    "partial": 0,
+    "pendingUnits": 0,
+    "unscored": 0,
+    "before": [
+      135,
+      162,
+      72
+    ],
+    "proposed": [
+      134,
+      189,
+      46
+    ],
+    "unitsByDomain": [
+      188,
+      283,
+      62
+    ],
+    "mixed": 20
+  }
+]

@@ -704,6 +704,7 @@
       return '<p class="qlm-domain">'+qbEscape(q.domain)+' · '+arNum(state.question+1)+' من '+arNum(data.practice.length)+'</p>'+para(q.prompt)+
         (q.equation?math(q.equation):'')+'<form data-qlm-form>'+options+
         '<div class="q-workspace-actions"><button class="btn primary" type="submit" '+(attempt.submitted||(q.type==='choice'&&attempt.choice===null)?'disabled':'')+'>تأكيد الإجابة</button>'+
+        (attempt.submitted?QabasPrint.cognitiveTable([{number:state.question+1,cognitive:q.domain,correct:attempt.correct,lessonId:skill}],path):'')+
         (attempt.submitted&&!attempt.correct?button('retry','أعد المحاولة'):'')+'</div></form>'+
         (attempt.feedback?tone(attempt.correct?'correct':'wrong','<div class="qv3-feedback">'+
           (globalThis.QabasVisualV2?.pose(attempt.correct?'achievement':'retry')||'')+'<p role="status">'+

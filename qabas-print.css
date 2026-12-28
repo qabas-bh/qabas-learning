@@ -6,6 +6,11 @@
   symbols: "٠" "١" "٢" "٣" "٤" "٥" "٦" "٧" "٨" "٩";
   suffix: "";
 }
+@media print {
+  html:has(body.print-worksheet), body.print-worksheet { page: qabas-flow; margin:0 !important; padding:0 !important; }
+  body.print-worksheet :has(> .worksheet) > :not(.worksheet),
+  body.print-worksheet > :not(:has(.worksheet-page,.worksheet-key),.worksheet-page,.worksheet-key) { display:none !important; }
+}
 @page qabas-flow { size: A4 portrait; margin: 14mm; }
 @page qabas-wide { size: A4 landscape; margin: 14mm; }
 @page qabas-report { size: A4 portrait; margin: 14mm; }
@@ -377,3 +382,9 @@
   .qprogress-report :is(.qprint-section, .qreport-keep) { break-after: avoid; }
   .qprogress-report .qprint-table tr { break-inside: avoid; }
 }
+
+.qcog-table{width:100%;table-layout:fixed;border-collapse:collapse;line-height:1.6}
+.qcog-table :is(td,th){padding:.35em;overflow-wrap:anywhere;white-space:normal}
+.qcog-track{height:5px;background:#88939830;border-radius:4px}.qcog-track span{display:block;height:100%;background:#246994;border-radius:inherit}
+.qcog-table tr:nth-child(2) .qcog-track span{background:#128477}.qcog-table tr:nth-child(3) .qcog-track span{background:#8057a8}
+@media screen and (max-width:600px){.qcog-table tbody,.qcog-table tr{display:block}.qcog-table thead{position:absolute;clip-path:inset(50%)}.qcog-table td{display:block;width:auto}.qcog-table td:first-child{font-weight:800}.qcog-table tr{margin-block:.5em;border-bottom:1px solid #8885}}

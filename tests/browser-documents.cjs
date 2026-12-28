@@ -100,13 +100,14 @@ async function main(){
       await page.goto(base+(seed?'#simulation-timss4math~term=0&count=5':settings.route));
       if(seed){
         await page.locator('.exam-finish-trigger').waitFor();
-        await page.evaluate(()=>{
+        const wrongIndex=await page.evaluate(()=>{
           const question=assessmentScopedPool({path:'timss4math',semester:0},'simulation').find(q=>q.options&&
             Number.isInteger(q.answer)&&!q.answerRule&&!assessmentCompound(q));
           challengeState.questions[0]=question;
           drawChallenge();
+          return (question.answer+1)%question.options.length;
         });
-        await page.locator('.qb-choice-card').first().click();
+        await page.locator('.qb-choice-card').nth(wrongIndex).click();
         await page.locator('.exam-finish-trigger').click();
         await page.locator('.exam-finish-dialog').getByRole('button',{name:'تسليم الاختبار',exact:true}).click();
         await page.locator('.result-report').waitFor();
@@ -214,6 +215,12 @@ async function main(){
         settings.id==='class-individual'?'.qb-class-report ul':settings.id.startsWith('class-')?'.qb-class-report > .qdoc-grid':'body';
       const actions=page.locator(sectionForActions);
       const trigger=async label=>{
+        if(settings.id==='family')await page.getByRole('tab',{name:'التقارير'}).click();
+        if(settings.id==='progress'){
+          const files=page.locator('[data-progress-files]');
+          if(!await files.isVisible())await page.getByRole('tab',{name:'تقاريري'}).click();
+          if(!await files.evaluate(el=>el.open))await files.locator('summary').click();
+        }
         const control=actions.locator('button').filter({has:page.getByText(label,{exact:true})}).first();
         const titled=actions.getByRole('button',{name:label,exact:true}).first();
         if(await control.count()){
@@ -282,7 +289,8 @@ async function main(){
       }
       if(settings.id==='family'){
         const lines=(await page.evaluate(()=>window.planPdfText)).join('\n');
-        assert.match(lines,/خطوة مقترحة لابني[\s\S]+المهارة[\s\S]+النشاط التدريبي/u);
+        assert.match(lines,/تتضح الأولويات بعد مزيد من الإجابات المستقلة/u);
+        assert.doesNotMatch(lines,/مهارة للمراجعة|نشاط منزلي/u);
         assert.doesNotMatch(lines,/امسح رمز التدريب/u);
       }
       await page.evaluate(value=>{window.keepPrintLayout=value;},Boolean(out));

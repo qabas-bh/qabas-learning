@@ -1,0 +1,314 @@
+{
+  "timss4math:0-2": {
+    "alignment": "التطبيق",
+    "operation": "Represent",
+    "frameworkPage": 16,
+    "why": "تحويل المجموعات الأربع إلى جمع ستة أربع مرات، لا إيجاد الناتج فقط.",
+    "digest": "7ce75be9c9c789896f4162baa3df74e24591168b7c3fca34472a7ebd2028b54d"
+  },
+  "timss4math:0-5": {
+    "alignment": "التطبيق",
+    "operation": "Implement",
+    "frameworkPage": 16,
+    "why": "تطبيق القسمة في توزيعين لـ٢٤ بطاقة ثم حساب الفرق بين ٦ و٤ وفق إجراء مألوف.",
+    "digest": "30098b269aa37d80aec2d3d70bcd2649684bb5eeee92b6184e96d2b5611f8dd8"
+  },
+  "timss4math:0-6": {
+    "alignment": "الاستدلال",
+    "operation": "Justify",
+    "frameworkPage": 17,
+    "why": "اختيار الحكم المدعوم بمساواة حاصلَي الضرب ٥ في ٦ و٦ في ٥.",
+    "digest": "4638a485dab3532dc2bf31701d64926be7c67ca7461115c8f2728f5898dec47f"
+  },
+  "timss4math:0-7": {
+    "alignment": "التطبيق",
+    "operation": "Formulate",
+    "frameworkPage": 16,
+    "why": "اختيار العملية المناسبة لإيجاد الكل من عدد المجموعات وحجم كل مجموعة.",
+    "digest": "0121a319ea0f16325779af4595f68f434c7b43945c76f378a06eb6dbdd44445f"
+  },
+  "timss4math:timss4math-source-memo1-1": {
+    "code": "M041010",
+    "original": "المعرفة",
+    "page": 33,
+    "alignment": "المعرفة",
+    "operation": "Identify",
+    "frameworkPage": 16,
+    "why": "تحديد العدد الذي يشغل فيه ٨ منزلة المئات، وهو ٣٨٠٩.",
+    "digest": "06ea798448ac6158c24af48bbba861d454147fe08fb8967010a24b587aa16b2f"
+  },
+  "timss4math:timss4math-source-memo1-add-9": {
+    "code": "M031317",
+    "original": "المعرفة",
+    "page": 25,
+    "alignment": "المعرفة",
+    "operation": "Compute",
+    "frameworkPage": 16,
+    "why": "إيجاد الحد المفقود بحساب ١١ ناقص ٦.",
+    "digest": "c695797e9f815439e2b286fd3de3f21f3e3209bede4dda05bbf84cd5cb86433c"
+  },
+  "timss4math:timss4math-source-memo2-9": {
+    "code": "M041098",
+    "original": "التطبيق",
+    "page": 38,
+    "alignment": "التطبيق",
+    "operation": "Implement",
+    "frameworkPage": 16,
+    "why": "قسمة ٣٧ على ٥ ثم تفسير الباقي بشراء صفيحة إضافية.",
+    "digest": "96c753bebf8ec323a4078c8dfa1324cabb7d195071bba04c6217342f1bd91361"
+  },
+  "timss4math:timss4math-source-memo1-algebra-4": {
+    "code": "M041107",
+    "original": "التطبيق",
+    "page": 41,
+    "alignment": "التطبيق",
+    "operation": "Represent",
+    "frameworkPage": 16,
+    "why": "تمثيل المأكول بالمجهول في جملة طرح تصل بين ١٢ و٩. خانة المعرفة في الجرد القديم تخالف الصفحة.",
+    "digest": "d4de7fff123234ce8052d80113262d7be9631c9a391c66756b1e94c788a56af8"
+  },
+  "timss4math:timss4math-source-memo2-measure-32": {
+    "code": "M031043",
+    "original": "التطبيق",
+    "page": 8,
+    "alignment": "التطبيق",
+    "operation": "Implement",
+    "frameworkPage": 16,
+    "why": "إضافة مدة الرحلة إلى وقت الانطلاق مع إعادة تجميع الدقائق للوصول إلى ١١:٠٣.",
+    "digest": "25cbb1997a2a0b9f2e1f78ef82d3eb86958415a7b7fb4c7d412a9a2750ba26ba"
+  },
+  "timss4math:timss4math-source-memo2-fractions-7": {
+    "code": "M031210",
+    "original": "المعرفة",
+    "page": 17,
+    "alignment": "المعرفة",
+    "operation": "Order",
+    "frameworkPage": 16,
+    "why": "مقارنة الكسور بالنصف بمقارنة ضعف البسط بالمقام.",
+    "digest": "7f6d14103103ef682ca80ced67f804f0fbc6d66dc6306c82bd63988303a843c3"
+  },
+  "timss4math:timss4math-source-memo2-decimals-13": {
+    "code": "M051305",
+    "original": "التطبيق",
+    "page": 55,
+    "alignment": "التطبيق",
+    "operation": "Formulate",
+    "frameworkPage": 16,
+    "why": "اختيار جمع المسافتين المتتاليتين للحصول على ٦٫٣ كم.",
+    "digest": "496b4347b67532fb249d4caf909d19f2f951f5d5c6f84eb5e36f1fedb2961e90"
+  },
+  "timss4science:0-0": {
+    "alignment": "المعرفة",
+    "operation": "Provide Examples",
+    "frameworkPage": 47,
+    "why": "تحديد المسمار الحديدي مثالًا لجسم ينجذب للمغناطيس.",
+    "digest": "72ba3cef4490ef6d72fd040efb714f72fa8885b2149982352fc9a754b8e5b116"
+  },
+  "timss4science:0-3": {
+    "alignment": "التطبيق",
+    "operation": "Relate",
+    "frameworkPage": 47,
+    "why": "توظيف الانجذاب الانتقائي لعزل الحديد دون التقاط الورق.",
+    "digest": "562441f51b6c99354479fcf8522a4dc04b9ae480f386f5104b432cc547d46b3c"
+  },
+  "timss4science:0-4": {
+    "alignment": "التطبيق",
+    "operation": "Relate",
+    "frameworkPage": 47,
+    "why": "استعمال اختلاف استجابة الحديد والبلاستيك للمغناطيس لتحديد الكيس.",
+    "digest": "d37ca384aab23e97d753839631a70099d8de1fab5637615d41807d7570b92540"
+  },
+  "timss4science:timss4science-source-g4s-paper-01-08": {
+    "code": "S042017",
+    "original": "التطبيق",
+    "page": 31,
+    "alignment": "التطبيق",
+    "operation": "Use Models",
+    "frameworkPage": 47,
+    "why": "تحديد النواة من موضع السهم في النموذج ثم ربطها بالتحكم في نشاط الخلية. الرسم والصف مختلفان عن الأصل.",
+    "digest": "20df2ebfcd36332dec20d9f8700fb5c3c25c8b545a8dea5a5b6d0482a40769a6"
+  },
+  "timss4science:timss4science-source-g4s-paper-01-13": {
+    "code": "S031340",
+    "original": "المعرفة",
+    "page": 15,
+    "alignment": "المعرفة",
+    "operation": "Provide Examples",
+    "frameworkPage": 47,
+    "why": "اختيار طعام غني بالكالسيوم. الخيار المحلي حليب بينما يعرض الأصل الجبن.",
+    "digest": "fe8517d88c58bb9462d67d0f921490d74bd658d2e03f5f0c5ea4734e35c5aa27"
+  },
+  "timss4science:timss4science-source-g4s-paper-04-02": {
+    "code": "S041208",
+    "original": "المعرفة",
+    "page": 103,
+    "alignment": "المعرفة",
+    "operation": "Recognize",
+    "frameworkPage": 47,
+    "why": "استرجاع مدة الدورة اليومية، قرابة ٢٤ ساعة. اختلف موضع الخيار الصحيح في الترجمة.",
+    "digest": "6732327a86c4d5869b7f8c1a567904c6973bd4e4e9f765d5e9de6db3374df1c2"
+  },
+  "timss4science:timss4science-source-g4s-timss-04-01": {
+    "code": "S031291",
+    "original": "التطبيق",
+    "page": 12,
+    "alignment": "التطبيق",
+    "operation": "Relate",
+    "frameworkPage": 47,
+    "why": "ربط عزل جسم الفظ في البيئة الباردة بطبقة الدهون مقارنة بفرو الدب. اختصر الرسم في الصياغة المحلية.",
+    "digest": "87b7cb8ca795bf86787f040f579bc822dbbb5b2d44e119d2971ddff908e91648"
+  },
+  "timss4science:timss4science-source-g4s-timss-07-03": {
+    "code": "S041208",
+    "original": "المعرفة",
+    "page": 103,
+    "alignment": "المعرفة",
+    "operation": "Recognize",
+    "frameworkPage": 47,
+    "why": "استرجاع مدة الدورة اليومية، قرابة ٢٤ ساعة. اختلف موضع الخيار الصحيح في الترجمة.",
+    "digest": "6732327a86c4d5869b7f8c1a567904c6973bd4e4e9f765d5e9de6db3374df1c2"
+  },
+  "timss4science:timss4science-source-g4s-timss-07-04": {
+    "code": "S031275",
+    "original": "التطبيق",
+    "page": 90,
+    "alignment": "التطبيق",
+    "operation": "Explain",
+    "frameworkPage": 47,
+    "why": "تفسير تعاقب الليل والنهار بتبدل مواجهة الموقع للشمس عند دوران الأرض حول محورها. البديل المحلي الثاني يقابل الثالث في الأصل.",
+    "digest": "4a1c8062b575594efbb00f4883a05925836b333dafd46905e86ccd8890b423c9"
+  },
+  "timss8math:0-0": {
+    "alignment": "المعرفة",
+    "operation": "Compute",
+    "frameworkPage": 16,
+    "why": "معالجة جبرية مباشرة بطرح ٣ ثم قسمة ٢٨ على ٤.",
+    "digest": "e6a133392c16824e9dd6f4cbab7c48649564974f7529b399f57517933a3a7b09"
+  },
+  "timss8math:0-1": {
+    "alignment": "المعرفة",
+    "operation": "Identify",
+    "frameworkPage": 16,
+    "why": "تحديد العدد المضروب في س وهو ٥ دون حل المعادلة.",
+    "digest": "f291eb1de50f9074e55b618a470beeea1ddc33029504757e9a51afc93eac6602"
+  },
+  "timss8math:0-2": {
+    "alignment": "المعرفة",
+    "operation": "Recall",
+    "frameworkPage": 16,
+    "why": "استدعاء معكوس إضافة ٧ مع المحافظة على تساوي الطرفين.",
+    "digest": "686633217d2a0414cb7fbaf2b32050d5dd9b5632f6411ddf2effd897b10bee8c"
+  },
+  "timss8math:0-4": {
+    "alignment": "المعرفة",
+    "operation": "Compute",
+    "frameworkPage": 16,
+    "why": "إضافة ٤ إلى طرفي معادلة معطاة ثم قسمة ٣٠ على ٦ دون بناء نموذج.",
+    "digest": "a8f658a68fddd81e23232388bb91c9ac8cfa85e84bd42e2721becd77d6961d49"
+  },
+  "timss8math:timss8math-source-g8-enrichment-003-05": {
+    "code": "M052206",
+    "original": "الاستدلال",
+    "page": 92,
+    "alignment": "الاستدلال",
+    "operation": "Integrate",
+    "frameworkPage": 17,
+    "why": "إثبات إمكان ترتيب ٦ في ٢ من الكتب ومطابقة حجمها لحجم الصندوق لإثبات الحد الأقصى.",
+    "digest": "94417bbba833eff61161bd4be81927bba15c32efa4e03e81beb2913e2e6e68aa"
+  },
+  "timss8math:timss8math-source-g8-enrichment-010-29": {
+    "code": "M032477",
+    "original": "المعرفة",
+    "page": 34,
+    "alignment": "التطبيق",
+    "operation": "Represent",
+    "frameworkPage": 16,
+    "why": "نمذجة أجرة ثابتة وحد متغير يتناسب مع المسافة. يُحفظ تصنيف المعرفة المنشور في ٢٠١١ منفصلًا عن مواءمة التمثيل.",
+    "digest": "d2c58d7cbac7ef0252979a2b05020069e1acdb801dadffbda628b29922f6866a"
+  },
+  "timss8science:0-0": {
+    "alignment": "التطبيق",
+    "operation": "Compare / Contrast / Classify",
+    "frameworkPage": 47,
+    "why": "تمييز الاحتراق عن تغيرات فيزيائية باستخدام معيار تكوّن مادة جديدة.",
+    "digest": "dc3a738560f9350017b3534d1f0d304100f82e378846aba3a0a1d3405391c0fe"
+  },
+  "timss8science:0-1": {
+    "alignment": "المعرفة",
+    "operation": "Recognize",
+    "frameworkPage": 47,
+    "why": "تعرّف السمة التعريفية للتغير الكيميائي، وهي إنتاج مادة جديدة.",
+    "digest": "f34fc2f9dfc2744dc76f0f6dc945ef768a15dd8b4850bec737f4d984989dfc0d"
+  },
+  "timss8science:0-3": {
+    "alignment": "التطبيق",
+    "operation": "Compare / Contrast / Classify",
+    "frameworkPage": 47,
+    "why": "فرز أمثلة التغيّر بحسب ظهور مادة جديدة عند صدأ الحديد.",
+    "digest": "0217e81edce125b9a84a4f2e81d47a92df61fa5693239c5abe59a43976c1fa92"
+  },
+  "timss8science:0-4": {
+    "alignment": "التطبيق",
+    "operation": "Compare / Contrast / Classify",
+    "frameworkPage": 47,
+    "why": "مقارنة احتراق الورق وتقطيعه في ضوء اختلاف المواد الناتجة.",
+    "digest": "89521d0f8af50c29aab478da3be1bcf33f0098fde70fe8f11f7eb331092fd7fb"
+  },
+  "timss8science:timss8science-source-paper-36-2": {
+    "code": "S032151",
+    "original": "المعرفة",
+    "page": 119,
+    "alignment": "المعرفة",
+    "operation": "Recognize",
+    "frameworkPage": 47,
+    "why": "تعرّف جاذبية القمر بوصفها العامل الرئيس للمد والجزر، مع اختلاف صياغة أحد المشتتات.",
+    "digest": "8c4549125490d308b5e64bfa483e5f604f2a8e60b990be8479a7bf1dc4e615f6"
+  },
+  "timss8science:timss8science-source-guide-38-24": {
+    "code": "S032394",
+    "original": "التطبيق",
+    "page": 88,
+    "alignment": "التطبيق",
+    "operation": "Relate",
+    "frameworkPage": 47,
+    "why": "ربط سقوط المسامير تباعًا بانتقال الطاقة في القضيب الصلب بالتوصيل.",
+    "digest": "2998d9e4b60488bdd380ae379217d200a3403273c0802af6493fdfb993d9faf0"
+  },
+  "timss8science:timss8science-source-guide-40-27": {
+    "code": "S032279",
+    "original": "التطبيق",
+    "page": 85,
+    "alignment": "التطبيق",
+    "operation": "Explain",
+    "frameworkPage": 47,
+    "why": "تفسير الانبعاج بتجاوز الضغط الخارجي في الوادي ضغط الهواء المحبوس عند القمة.",
+    "digest": "4479c552514756a67b6c0b56c5d28fd4c1a77fd9868f59da4605361753478d1f"
+  },
+  "timss8science:timss8science-source-guide-62-3": {
+    "code": "S042304",
+    "original": "الاستدلال",
+    "page": 46,
+    "alignment": "الاستدلال",
+    "operation": "Draw Conclusions",
+    "frameworkPage": 48,
+    "why": "مقارنة نقاط الرسم بالمعدل الابتدائي ٧٠ ورفض البدائل التي تناقض زمن العودة أو مقدار التغير.",
+    "digest": "7706f6f3f77fb3f73e0078d8cbc7ea429ff24e8f4e514c1bdec4e8dc51d21c0f"
+  },
+  "timss8science:timss8science-source-guide-103-36": {
+    "code": "S032151",
+    "original": "المعرفة",
+    "page": 119,
+    "alignment": "المعرفة",
+    "operation": "Recognize",
+    "frameworkPage": 47,
+    "why": "تعرّف جاذبية القمر بوصفها العامل الرئيس للمد والجزر، مع اختلاف صياغة أحد المشتتات.",
+    "digest": "8c4549125490d308b5e64bfa483e5f604f2a8e60b990be8479a7bf1dc4e615f6"
+  },
+  "timss4science:0-5": {
+    "alignment": "الاستدلال",
+    "operation": "Draw Conclusions",
+    "frameworkPage": 48,
+    "why": "استنتاج خاصية مادة المشبكة من ملاحظتين متباينتين، ورفض تعميم الانجذاب على كل جسم خفيف.",
+    "digest": "5da12b912b1f815e7ae6cddbfd8a8e79e3ee3a57385809b9f925c651c9644c98"
+  }
+}

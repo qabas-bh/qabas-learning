@@ -61,7 +61,7 @@ async function main(){
           assert.equal(await report.locator('table,[data-go],input,.lab-report-conclusion').count(),0);
           await capture.click();
         }else{
-          await report.locator('tbody tr').first().waitFor();
+          await report.locator('.lab-report-table tbody tr').first().waitFor();
         }
         if(labId==='plant-light') {
           await lab.locator('.q-plant [data-lab-control="0"]').click();
@@ -74,10 +74,10 @@ async function main(){
           });
         }
         if(manual) await capture.click();
-        await report.locator('tbody tr').nth(1).waitFor();
-        assert.equal(await report.locator('tbody tr').count(),2);
+        await report.locator('.lab-report-table tbody tr').nth(1).waitFor();
+        assert.equal(await report.locator('.lab-report-table tbody tr').count(),2);
         if(labId==='plant-light')
-          assert.deepEqual(await report.locator('tbody tr td:last-child').allTextContents(),['متاحة','غير متاحة']);
+          assert.deepEqual(await report.locator('.lab-report-table tbody tr td:last-child').allTextContents(),['متاحة','غير متاحة']);
         assert.match(await report.innerText(),/نتائج تجربتي/);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
         assert.equal(await page.getByText('ورقة الاستقصاء',{exact:false}).count(),0);
@@ -124,7 +124,8 @@ async function main(){
           await page.goto(base+saved.url);
           const savedReport=page.locator('[data-saved-lab-report] .lab-report-content');
           await savedReport.waitFor();
-          assert.equal(await savedReport.locator('tbody tr').count(),2);
+          await savedReport.locator('.qcog-table').waitFor();
+          assert.equal(await savedReport.locator('.lab-report-table tbody tr').count(),2);
           assert.match(await savedReport.locator('.lab-report-conclusion').textContent(),/نص تجريبي/);
         }
         if(labId==='plant-light'&&role==='student'){
@@ -136,7 +137,7 @@ async function main(){
           await activity.getByRole('link',{name:'عرض تقرير التجربة'}).click();
           const parentReport=page.locator('[data-saved-lab-report] .lab-report-content');
           await parentReport.waitFor();
-          assert.equal(await parentReport.locator('tbody tr').count(),2);
+          assert.equal(await parentReport.locator('.lab-report-table tbody tr').count(),2);
         }
         assert.deepEqual(errors,[]);
         console.log('Session, print, preview, download',labId,role,width,theme);
@@ -152,8 +153,8 @@ async function main(){
         const capture=lab.locator('[data-capture]');
         if(await capture.isVisible())await capture.click();
         await panel.locator('summary').click();
-        await panel.locator('tbody tr').first().waitFor();
-        assert.equal(await panel.locator('tbody tr').count(),1);
+        await panel.locator('.lab-report-table tbody tr').first().waitFor();
+        assert.equal(await panel.locator('.lab-report-table tbody tr').count(),1);
         await page.evaluate(()=>dispatchEvent(new Event('beforeprint')));
         assert.equal(await page.locator('.qprint-generic .lab-report-content').count(),1);
         await page.evaluate(()=>dispatchEvent(new Event('afterprint')));
@@ -197,14 +198,14 @@ async function main(){
             }
             const pdf=await QabasReportPdf.documentPdf(source,options);
             const bytes=new Uint8Array(await pdf.arrayBuffer());
-            if(!save) return {signature:new TextDecoder().decode(bytes.slice(0,5)),rows:source.querySelectorAll('tbody tr').length};
+            if(!save) return {signature:new TextDecoder().decode(bytes.slice(0,5)),rows:source.querySelectorAll('.lab-report-table tbody tr').length};
             const encoded=await new Promise((resolve,reject)=>{
               const reader=new FileReader();
               reader.onload=()=>resolve(reader.result.split(',')[1]);
               reader.onerror=reject;
               reader.readAsDataURL(pdf);
             });
-            return {encoded,rows:source.querySelectorAll('tbody tr').length};
+            return {encoded,rows:source.querySelectorAll('.lab-report-table tbody tr').length};
           },{id,save:!!out});
           assert.equal(sample.rows,2,id);
           if(out){

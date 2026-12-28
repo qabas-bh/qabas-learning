@@ -1,4 +1,4 @@
-const version='qabas-timss-2027-training-729-r5-fullscreen';
+const version='qabas-timss-2027-training-729-r7-cognition';
 // Question diagrams are needed by the assessment engine even on the first offline attempt.
 const assessmentQuestionGraphs=[
   'timss4math-source-ch1-19-graph.webp',

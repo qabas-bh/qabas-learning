@@ -66,7 +66,11 @@ async function main(){
     const bytes=fs.readFileSync(await pdf.path());
     assert.equal(bytes.subarray(0,5).toString(),'%PDF-');
     if(!process.env.QABAS_RELEASE_URL){
-      const {report,provenance}=await page.evaluate(data=>QabasReportTransfer.read(new Blob([Uint8Array.from(data)])),Array.from(bytes));
+      // Validate the file independently of the exporting tab's print/navigation lifecycle.
+      const reader=await page.context().newPage();
+      await reader.goto(base+'index.html');
+      const {report,provenance}=await reader.evaluate(data=>QabasReportTransfer.read(new Blob([Uint8Array.from(data)])),Array.from(bytes));
+      await reader.close();
       assert.equal(provenance,'confirmed');
       assert.equal(report.attempts.length,1);
       const [attempt]=report.attempts;
@@ -196,7 +200,8 @@ async function main(){
     await page.getByRole('tab',{name:'تقاريري',exact:true}).click();
     await page.getByRole('heading',{name:'نتائج ألعاب العلوم',exact:true}).waitFor();
     const report=page.locator('.family-progress details:visible').first();
-    await report.locator('summary').click();
+    await report.locator(':scope > summary').click();
+    await report.getByText('مراجعة أسئلة الجولة',{exact:true}).click();
     assert.match(await report.innerText(),/صحيحة بمساعدة/);
     await choosePDF(page,report.getByRole('button',{name:'تنزيل PDF'}),'science-student');
     const packet=await page.evaluate(()=>QabasProgress.createBackup());
@@ -210,7 +215,7 @@ async function main(){
     assert.equal(await rows.count(),4);
     await tablet.page.getByRole('tab',{name:'التقارير',exact:true}).click();
     await tablet.page.locator('.family-log > summary').click();
-    await rows.first().locator('summary').click();
+    await rows.first().locator(':scope > details > summary').click();
     await choosePDF(tablet.page,rows.first().getByRole('button',{name:'تنزيل النشاط PDF'}),'science-family');
     await tablet.page.goto(base+'index.html#science-games-timss8science-s2');
     const adventure=tablet.page.locator('#detailView');

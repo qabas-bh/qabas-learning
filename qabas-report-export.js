@@ -6,7 +6,7 @@
   function assessment(state,rows,title,comparable){
     const kind=examKind(state.mode,state.kind),activity=state.mode+':'+(state.kind||'short');
     const usable=rows.filter(Boolean);
-    const evaluated=usable.filter(row=>row.max>0&&row.status!=='unverified');
+    const evaluated=usable.flatMap(row=>row.parts?.length?row.parts:[row]).filter(row=>row.max>0&&row.status!=='unverified'&&Number.isFinite(row.points));
     return {kind,activity,id:attemptId(kind,state.id,state.completedAt,activity),path:state.id,term:state.semester,
       title,date:state.completedAt,durationMs:state.completedAt-state.startedAt,ordinal:state.attemptNumber,
       total:state.questions.length,correct:usable.filter(row=>row.status==='correct').length,
@@ -30,8 +30,9 @@
       points:row.pointsEarned??row.points??row.score,possible:row.pointsPossible??row.evaluatedTotal??row.total,
       comparable:row.comparisonSession?.signature,comparisonPoints:row.comparisonSession?.points,comparisonPossible:row.comparisonSession?.possible,
       items:evidence.map(item=>{
-        const points=item.points??Number(item.correct),possible=item.max??1;
-        return {id:item.item,status:item.empty?'empty':item.correct?'correct':points>0?'partial':'wrong',points,possible,
+        if(!item.empty&&typeof item.correct!=='boolean'&&!Number.isFinite(item.points))return {id:item.item,status:'unverified',points:null,possible:null};
+        const points=item.points??Number(!!item.correct),possible=item.max??1;
+        return {id:item.item,status:item.empty?'empty':(item.correct||possible>0&&points===possible)?'correct':points>0?'partial':'wrong',points,possible,
           answer:item.empty?'':item.response,hints:item.hints??Number(!!item.hint)};
       })};
   }
@@ -47,13 +48,13 @@
   }
   function lab({lab,path,term,title,lesson,unit,date,openedAt,sessionOrdinal=0,durationMs,responses=[],firstCorrect,retryCorrect,cognition}){
     const activity='lab:'+lab;
-    const items=responses.flatMap((answer,index)=>Number.isInteger(answer)?[{id:activity+':'+(index?'application':'inference'),
-      status:answer===(index?retryCorrect:firstCorrect)?'correct':'wrong',
-      points:Number(answer===(index?retryCorrect:firstCorrect)),possible:1,answer,lesson,unit,cognition:index?'التطبيق':cognition,hints:index?1:0}]:[]);
+    const items=responses.slice(0,2).flatMap((answer,index)=>Number.isInteger(answer)?[{id:activity+':'+(index?'application':'inference'),
+      status:(index?retryCorrect:firstCorrect)===undefined?'unverified':answer===(index?retryCorrect:firstCorrect)?'correct':'wrong',
+      points:(index?retryCorrect:firstCorrect)===undefined?null:Number(answer===(index?retryCorrect:firstCorrect)),possible:(index?retryCorrect:firstCorrect)===undefined?null:1,answer,lesson,unit,cognition:index?'التطبيق':cognition,hints:index?1:0}]:[]);
     return {kind:'lab',activity,id:attemptId('lab',path,date||openedAt,activity+':'+sessionOrdinal),path,term,title,lesson,unit,date,
       ordinal:sessionOrdinal,familyKey:'lab-review:'+date+':'+lab+':'+sessionOrdinal,
       durationMs,total:items.length||null,correct:items.length?items.filter(row=>row.status==='correct').length:null,
-      points:items.length?items[0].points:null,possible:items.length?1:null,items};
+      points:items.find(item=>!item.hints)?.points??null,possible:items.find(item=>!item.hints)?.possible??null,items};
   }
   function progress(data,path='',knownLabs=globalThis.QabasLabIdentity){
     if(!data)return {attempts:[]};
@@ -89,7 +90,8 @@
       const info=knownLabs?.[row.lab],data=row.report;
       const [first,retry]=data?.responses||[];
       const entry=lab({...row,term:info?.term,title:info?.title,responses:data?.responses,
-        firstCorrect:row.firstCorrect?first:null,retryCorrect:row.correct?retry:null});
+        firstCorrect:typeof row.firstCorrect==='boolean'?(row.firstCorrect?first:null):undefined,
+        retryCorrect:typeof row.correct==='boolean'?(row.correct?retry:null):undefined});
       attempts.push(entry);
     }
     return {attempts};

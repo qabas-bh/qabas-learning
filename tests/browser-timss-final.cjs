@@ -98,23 +98,26 @@ async function run(base){
    assert.match(await p.textContent('.ts-records main'),/تصحيح المعلم/);
    assert.match(await p.textContent('.ts-records main'),/راجع المطلب الأول/);
  }
- await p.evaluate(()=>{const open=window.open.bind(window);window.open=(...args)=>{const w=open(...args);w.print=()=>{};return w}});
+ await p.evaluate(()=>{window.print=()=>{window.testPrint=true}});
  await p.setViewportSize({width:768,height:1024});
  if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/family-final.png'});
  for(const button of ['brief','print']){
-   const popup=p.waitForEvent('popup');
+   const pending=p.waitForEvent('download',{timeout:160000});
    await p.click('[data-'+button+']');
-   const print=await popup;
-   await print.waitForSelector('h3');
-   assert.equal(await print.locator('.ts-exchange,input,button').count(),0);
-   if(button==='brief')assert.equal(await print.locator('details').count(),0);
-   else assert.match(await print.textContent('body'),/تصحيح المعلم/);
-   const pdf=await print.pdf({format:'A4'});
-   assert(pdf.length>1000);
-   await print.close();
+   const file=await pending;
+   assert(require('fs').statSync(await file.path()).size>1000);
  }
  assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),before);
  assert.deepEqual(errors,[]);
+ await p.click('[data-paper]',{timeout:120000});
+ await p.waitForFunction(()=>window.testPrint);
+ assert.equal(await p.locator('#resultPrintSheet .ts-exchange,#resultPrintSheet input,#resultPrintSheet button:visible').count(),0);
+ assert.match(await p.textContent('#resultPrintSheet'),/المعلم/);
+ const bytes=await p.pdf({format:'A4',printBackground:true,preferCSSPageSize:true});
+ assert(bytes.length>1000);
+ await p.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+ assert(await p.isVisible('.ts-records'));
+ assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),before);
  console.log('PASS family read-only');
  }finally{await b.close()}
 }
