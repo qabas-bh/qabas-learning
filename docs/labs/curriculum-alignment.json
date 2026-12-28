@@ -3,7 +3,7 @@
   "count": 222,
   "coverage": {
     "student": 222,
-    "teacher": 210,
+    "teacher": 209,
     "terms": 19
   },
   "classic": [
@@ -8126,11 +8126,11 @@
           "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_2/e_books/SC-G4-P2-TG/SC-G4-P2-TG.pdf",
           "pages": [
             {
-              "label": "الصفحة 141",
+              "label": "سند جزئي · الصفحة 141 · مكونات التربة",
               "url": "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_2/e_books/SC-G4-P2-TG/SC-G4-P2-TG.pdf#page=141"
             }
           ],
-          "status": "صفحة دليل مساندة مثبتة"
+          "status": "سند جزئي · مكونات التربة فقط. لا تثبت الصفحة نسب النفاذ."
         }
       },
       "scopeReview": "مقارنة نوعية لنفاذ الماء في عينتي تربة، مع ثبات ارتفاع العمود والماء المضاف، واعتبار أثر البنية والرطوبة والضغط.",
@@ -8425,13 +8425,8 @@
         "teacher": {
           "edition": "طبعة 2014",
           "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_2/e_books/SC-G8-P2-TG/SC-G8-P2-TG.pdf",
-          "pages": [
-            {
-              "label": "الصفحة 134",
-              "url": "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_2/e_books/SC-G8-P2-TG/SC-G8-P2-TG.pdf#page=134"
-            }
-          ],
-          "status": "صفحة دليل مساندة مثبتة"
+          "pages": [],
+          "status": "تعذّر التوثيق · صفحة الملف 134 تشرح مستويات التنظيم البيئي، ولا توثّق الجريان السطحي."
         }
       },
       "scopeReview": "طريق ممهد يسمح بجريان ماء المطر حاملًا رواسب. الغطاء النباتي المناسب يمكنه إبطاء الجريان وحجز جزء من الرواسب، مع ثبات السيناريو المعروض.",

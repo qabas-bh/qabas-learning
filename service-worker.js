@@ -1,4 +1,4 @@
-const version='qabas-timss-2027-training-729-r9-lab-media';
+const version='qabas-timss-2027-training-729-r10-leaf-impression';
 // Question diagrams are needed by the assessment engine even on the first offline attempt.
 const assessmentQuestionGraphs=[
   'timss4math-source-ch1-19-graph.webp',
@@ -743,6 +743,8 @@ paths.push('./qabas-learn-master.css?v=lesson-library','./qabas-learn-master-les
 paths.push(...['review.css','review.mjs','visuals.mjs','expansion-visuals.mjs','living-lab.mjs',
   'science-photos/fossil.webp','science-photos/seastar.webp','planet-photos/neptune.webp']
   .map(file=>'./labs/'+file+'?v=media9'));
+paths.push(...['curriculum-alignment.mjs','evidence.mjs','expansion-content.mjs',
+  'expansion-models.mjs','expansion-visuals.mjs','review.css'].map(file=>'./labs/'+file+'?v=leaf10'));
 const assets=new Set(paths.map(path=>new URL(path,self.registration.scope).href));
 for(const file of ['qabas-class-progress.js','qabas-class-progress-view.js','qabas-class-report-ui.js','qabas-class-reports.js','qabas-class-reports.css','qabas-family.js']){
   assets.add(new URL(file+'?v=impact-v7-report',self.registration.scope).href);

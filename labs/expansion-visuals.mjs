@@ -348,8 +348,8 @@ const builders={
     const sand=r.soil?'#9c725a':'#d5aa75';
     return svg(`<rect x="108" y="${top}" width="96" height="${bottom-top}" fill="${sand}"/>`+
       seq(50).map(i=>`<circle cx="${114+((i*17)%83)}" cy="${54+((i*31)%83)}" r="${r.soil?1.4:2.1}" fill="#795c45" stroke="none"/>`).join('')+
-      `<rect x="109" y="${top+1}" width="94" height="${Math.max(0,layer-1)}" fill="#63b7cf" fill-opacity=".58"/>`+
-      line(109,top+layer,203,top+layer,'measure')+put(157,26,'سطح التربة')+
+      `<rect x="109" y="${top+1}" width="94" height="${Math.max(0,layer-1)}" class="q-wetting" fill="#63b7cf" fill-opacity=".58"/>`+
+      `<path d="M109 0H203" class="measure q-wet-front" style="transform:translateY(${top+layer}px)"/>`+put(157,26,'سطح التربة')+
       put(157,171,`جبهة النفاذ في اللقطة ${n(r.time)} · تمثيل نوعي`));
   },
   'wetland-water':(r,n)=>{
@@ -359,29 +359,36 @@ const builders={
       put(157,175,r.states[r.index]));
   },
   'skin-barrier':r=>{
-    const skinX=r.broken?[box(38,76,106,28,'q-lab-added'),box(176,76,106,28,'q-lab-added')].join(''):
-      box(38,76,244,28,'q-lab-added');
-    const target=r.broken?122:68;
-    return svg(skinX+box(38,108,244,39,'q-lab-empty')+
-      [135,160,185].map(x=>dot(x,48,4)).join('')+line(160,54,160,target,'measure')+
-      (r.broken?dot(160,target,5):line(149,target,171,target,'trace'))+
-      put(76,69,'سطح الجلد')+put(158,174,r.broken?'الانقطاع يترك مسارًا محتملًا':'الحاجز مستمر في الرسم'));
+    const patch=(x,w)=>`<g transform="translate(${x} 0) scale(${w/120} 1)">
+      <path d="M0 78Q32 71 61 78T120 78V113Q96 101 67 112T0 111Z" fill="#d58962"/>
+      ${seq(3).map(j=>seq(8).map(i=>`<path d="M${15*i} ${81+j*9}q6 -4 14 0v6q-5 3 -14 0Z" fill="#ffc69b" stroke="#9c4d35" stroke-width=".6"/>`).join('')).join('')}</g>`;
+    return svg(`<path d="M40 106H280V144H40Z" fill="#ecad95"/>
+      ${seq(5).map(i=>`<path d="M${46+i*44} 129 q13 -13 37 2" fill="none" stroke="#ad624e" stroke-width="2"/>`).join('')}
+      ${patch(40,r.broken?106:120)}${patch(r.broken?174:160,r.broken?106:120)}
+      <g class="q-microbe ${r.broken?'q-entry':''}">
+        <path d="M153 29Q140 23 149 16T140 9" fill="none" stroke="#328577" stroke-width="2"/>
+        <path d="M153 34a6 6 0 0 1 7 -10l7 6a6 6 0 0 1 -7 10Z" fill="#267362" stroke="#84c893" stroke-width="2"/>
+      </g>`+put(79,36,'ميكروب')+put(236,65,'سطح الجلد')+
+      put(160,172,r.broken?'قد يدخل من موضع الجرح':'الجلد السليم يعيق دخوله'));
   },
   'runoff-path':r=>{
-    const floor=r.vegetation?'q-lab-base':'q-lab-empty';
-    const rain=r.rain?seq(6).map(i=>line(56+i*19,29,53+i*19,48,'measure')).join(''):'';
-    return svg(rain+box(38,86,204,34,floor)+box(242,113,45,29,'q-lab-added')+
-      (r.rain?`<path d="M48 72 H${r.vegetation?178:249} l-8 -5 m8 5 -8 5" class="trace"/>`:'')+
-      (r.vegetation?r.rain?line(151,71,151,113,'measure'):'':'')+
-      put(87,105,r.vegetation?'غطاء نباتي':'رصيف')+put(258,157,'التصريف')+
-      put(156,181,r.vegetation?'الشريط يبطئ جريان الماء':'يوضح السهم مسار الماء على السطح'));
+    const plants=seq(9).map(i=>`<g transform="translate(${104+i*14} ${86+i*2.8})">
+      <path d="M0 0Q-4 -14 -11 -17Q-2 -16 0 -8L3 -25L5 -10Q11 -19 14 -18L5 1Z" fill="#498347"/>
+      <path d="M2 0q-6 9 0 22M1 5l7 9m-9 -7l-6 6" fill="none" stroke="#f3dc9c"/></g>`).join('');
+    return svg(`<path d="M22 69L253 115V142H22Z" fill="#b78054"/>
+      <path d="M22 69L253 115" stroke="${r.vegetation?'#7b5739':'#8e979b'}" stroke-width="10"/>
+      <path d="M252 111v30h45v-30M251 113h46" stroke="#64757b" stroke-width="4" fill="none"/>
+      ${r.vegetation?plants:''}
+      ${seq(6).map(i=>`<g transform="translate(${45+i*9} ${64+i*1.8})">
+        <path class="${r.rain?(r.vegetation?'q-trapped':'q-carried'):''}" style="animation-delay:${-i*.49}s" d="M-2 0l1 -3 4 1 -1 3Z" stroke="#ffe3aa" stroke-width=".6" fill="#783914"/>
+      </g>`).join('')}
+      ${r.rain?`<g class="q-downpour" stroke="#489ccc" stroke-width="2">${seq(20).map(i=>`<path d="M${35+i*10} ${8+i*17%36}l-2 10"/>`).join('')}</g>
+        <path d="M27 61L250 105Q275 109 275 134" fill="none" class="q-stream" stroke="#288bb7" stroke-width="${r.vegetation?2:5}" stroke-dasharray="10 5" style="--flow:${r.vegetation?'1s':'.32s'}"/>
+        ${r.vegetation?'<path d="M122 92v37m45 -29v35m41 -27v29" fill="none" class="q-stream" stroke="#90dafa" stroke-width="3" stroke-dasharray="9 6"/>':''}`:''}`+
+      put(62,123,r.vegetation?'نباتات':'رصيف')+put(263,159,'التصريف')+
+      put(160,181,!r.rain?'المطر متوقّف':r.vegetation?'قد تحجز النباتات بعض الرواسب':'الرواسب تتحرّك نحو المصرف'));
   },
-  'fossil-imprint':r=>{
-    const section=r.phase===0?'<path d="M110 70 Q160 32 212 70 Q162 99 110 70Z" fill="#836c69"/>':
-      '<path d="M111 94 Q160 139 212 94Z" fill="#927558"/>';
-    return svg(box(38,92,242,60,'q-lab-empty')+section+
-      line(38,144,282,144,'q-lab-guide')+put(160,175,r.values[0]));
-  },
+  'fossil-imprint':r=>impressionScene(r.phase),
   'rational-equivalence':(r,n)=>{
     const x=v=>160+23*v,y=97;
     return svg(line(x(-5),y,x(5),y)+seq(11).map(i=>line(x(i-5),y-4,x(i-5),y+4)+
@@ -1069,7 +1076,7 @@ export function expansionVisual(r,view,n) {
   if(r.kind==='nutrient-role') return `<div class="q-lab-system"><div class="q-lab-chain"><strong>${r.values[0]}</strong>
     <span aria-hidden="true">←</span><span>${r.values[1]}</span></div><p>أمثلة غذائية تشمل ${r.values[2]}.</p></div>`;
   if(r.kind==='kingdom-evidence'||r.kind==='animal-groups')return organismScene(r.kind,r.index);
-  if(r.kind==='habitat-adaptation'||(r.kind==='fossil-imprint'&&r.phase===2)){
+  if(r.kind==='habitat-adaptation'||(r.kind==='fossil-imprint'&&r.phase===4)){
     const [file,label,credit,source]=r.kind==='habitat-adaptation'
       ?['turtle.webp','سلحفاة خضراء في الماء','Profmauri · CC BY-SA 3.0 · صورة مصغرة؛ تعديل ألوان Togabi','https://commons.wikimedia.org/wiki/File:Green_turtle_swimming.JPG']
       :['fossil.webp?v=media9','طبعة حفرية لحيوان ثلاثي الفصوص','Dario Crespi · CC BY-SA 4.0 · اقتصاص وتصغير','https://commons.wikimedia.org/wiki/File:Trilobite_fossil.JPG'];
@@ -1081,7 +1088,7 @@ export function expansionVisual(r,view,n) {
       `<ellipse data-part="3" cx="160" cy="22" rx="12" ry="16" class="${r.index===3?'q-lab-added':'q-lab-unit'}"/>`+
       put(160,166,r.part)):'';
     return `<figure class="q-lab-animal">
-      ${structure ? `<img src="${photo}" alt="${label}" width="600" height="400">` : `<button type="button" class="q-imprint-open" aria-haspopup="dialog">
+      ${structure ? `<img src="${photo}" alt="${label}" width="600" height="400">` : `<div>صورة حقيقية · طبعة ثلاثي الفصوص</div><button type="button" class="q-imprint-open" aria-haspopup="dialog">
         <img src="${photo}" alt="${label}" width="1800" height="1200">تكبير الطبعة</button>`}
       ${structure}
       <figcaption><details data-visual-details><summary>مصدر الصورة وحقوقها</summary><a href="${source}" target="_blank" rel="noopener noreferrer">${credit}</a></details></figcaption></figure>`;
@@ -1095,4 +1102,63 @@ export function expansionVisual(r,view,n) {
   }
   if(r.kind==='plant')return plantScene(r);
   return builders[r.kind](r,n);
+}
+
+// The same blade, petiole and branching veins form both the leaf and its negative relief.
+function impressionScene(phase){
+  const blade='M-114 0 C-109 -32 -72 -66 -13 -62 Q33 -61 74 -30 Q105 -9 135 -4 Q114 0 91 15 C53 39 18 68 -44 56 Q-96 47 -114 0Z';
+  const ribs=[[-99,47],[-77,56],[-51,60],[-24,58],[4,49],[32,36],[58,22],[83,10]];
+  const veins=ribs.map(([x,h],i)=>[-1,1].map(sign=>{
+    const y=sign*h*(sign>0 ? .92 : 1),dx=32+i*2;
+    return `M${x} 0 q${dx*.7} ${y*.28} ${dx} ${y} m-12 ${-y*.53} l20 ${y*.18} m-27 ${-y*.36} q1 ${y*.16} -2 ${y*.29} m6 ${-y*.12} l13 ${y*.04}`;
+  }).join('')).join('');
+  const surface='M22 199L117 84 528 84 618 199 615 236 23 236Z';
+  const top='M22 199L117 84 528 84 618 199 615 208 Q483 206 345 211 T22 208Z';
+  const strata=['#936141','#c99969','#8a593c','#deb682','#ab774d','#e4bd85'].map((fill,i)=>{
+    const y=309-i*18;
+    return `<path fill="${fill}" d="M22 ${y} q74 -9 154 0 t154 0 t152 -3 t134 1 v22 H22Z"/>`;
+  }).join('');
+  return `<figure class="q-leaf-bed" data-phase="${phase}">
+    <svg viewBox="0 -38 640 398" role="img" aria-label="محاكاة توضيحية: طبعة ورقة في رواسب دقيقة، مع مقطع جانبي للطبقات">
+    <defs>
+      <linearGradient id="qbLoam" x2=".3" y2="1"><stop stop-color="#b78e61"/><stop offset=".54" stop-color="#ebca96"/><stop offset="1" stop-color="#c09261"/></linearGradient>
+      <linearGradient id="qbOlive" x2=".2" y2="1"><stop stop-color="#344920"/><stop offset=".5" stop-color="#788526"/><stop offset=".51" stop-color="#bca239"/><stop offset="1" stop-color="#644217"/></linearGradient>
+      <filter id="qbDust"><feTurbulence type="fractalNoise" baseFrequency=".18 .65" numOctaves="3" seed="41"/><feColorMatrix type="saturate" values="0"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+      <clipPath id="qbBlade"><path d="${blade}"/></clipPath>
+      <clipPath id="qbRock"><path d="M22 199L117 84H528L618 199 612 315 540 320 395 317 210 323 30 316Z"/></clipPath>
+      <g id="qbLamina">
+        <path d="${blade}"/>
+        <path d="M-157 7 Q-96 -4 128 -4" fill="none" stroke="currentColor" stroke-width="4"/>
+        <path d="${veins}" clip-path="url(#qbBlade)" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      </g>
+      <g id="qbSediment">
+        <path d="${surface}" fill="#885538"/>
+        <path d="${top}" fill="url(#qbLoam)"/>
+        <path d="M29 220 Q124 211 230 220 T426 220 T610 218" fill="none" stroke="#c79465" stroke-width="5"/>
+        <path d="${surface}" filter="url(#qbDust)" opacity=".48"/>
+      </g>
+    </defs>
+    <ellipse cx="320" cy="317" rx="292" ry="17" fill="#482d18" opacity=".15"/>
+    <g clip-path="url(#qbRock)">
+      ${strata}<path d="${top}" fill="url(#qbLoam)"/>
+      <path d="M20 197L120 84H528L620 197V330H20Z" fill="#886044" class="q-lithify"/>
+      <rect width="640" height="340" filter="url(#qbDust)" opacity=".58"/>
+    </g>
+    <g transform="translate(325 148) rotate(-7) scale(1.32 .82)">
+      <g class="q-leaf-dent">
+        <use href="#qbLamina" transform="translate(1 3)" fill="#f3d5a1" color="#f3d5a1"/>
+        <use href="#qbLamina" fill="#765038" color="#5b3b22"/>
+        <use href="#qbLamina" transform="translate(0 4)" fill="#ac7a4e" color="#dcb984"/>
+        <path d="${veins}" clip-path="url(#qbBlade)" stroke="#603b24" stroke-width="2" fill="none"/>
+        <path d="${blade}" filter="url(#qbDust)" opacity=".32"/>
+      </g>
+      <g class="q-leaf-fall">
+        <use href="#qbLamina" fill="url(#qbOlive)" color="#e7cb6c"/>
+        <path d="${blade}" filter="url(#qbDust)" opacity=".23"/>
+      </g>
+    </g>
+    ${[0,1,2].map(i=>`<g transform="translate(0 ${-34*(i+1)})"><g class="q-deposit q-bed-${i}"><use href="#qbSediment"/></g></g>`).join('')}
+    </svg>
+    <figcaption>محاكاة توضيحية · ${phase===2?'مقطع يكشف موضع الأثر تحت الطبقات':'الزمن مختصر'}</figcaption>
+  </figure>`;
 }

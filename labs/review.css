@@ -744,3 +744,51 @@ html[data-theme="dark"] .q-lab {
   .q-lab .q-lab-timeline [aria-pressed="true"] {transition:background-color .18s}
 }
 @keyframes q-flow-travel {to {transform:translateX(56px)}}
+
+.q-leaf-bed { margin: .4rem; text-align:center; font-size:.85rem; }
+.q-leaf-bed svg { width:100%; max-width:36rem; display:block; margin:auto; overflow:hidden; }
+.q-leaf-bed .q-deposit { transform:translateY(-260px); opacity:0; }
+.q-leaf-bed .q-bed-0 { --lag:0s }
+.q-leaf-bed .q-bed-1 { --lag:.38s }
+.q-leaf-bed .q-bed-2 { --lag:.76s }
+.q-leaf-bed:is([data-phase="1"],[data-phase="2"]) .q-deposit { transform:none; opacity:1; }
+.q-leaf-bed[data-phase="2"] .q-deposit { clip-path:inset(0 0 0 73%); }
+.q-leaf-bed[data-phase="3"] .q-deposit { transform:translate(130px,-270px); }
+.q-leaf-bed .q-leaf-dent,.q-leaf-bed .q-lithify { opacity:0; }
+.q-leaf-bed:is([data-phase="2"],[data-phase="3"]) .q-leaf-fall { opacity:0; }
+.q-leaf-bed:is([data-phase="2"],[data-phase="3"]) .q-leaf-dent { opacity:1; }
+.q-leaf-bed:is([data-phase="2"],[data-phase="3"]) .q-lithify { opacity:.22; }
+@media (prefers-reduced-motion:no-preference) {
+  .q-leaf-bed[data-phase="0"] .q-leaf-fall { animation:qbSettle 1.6s ease-out; }
+  .q-leaf-bed .q-deposit { clip-path:inset(0); transition:transform 1s ease var(--lag),opacity .75s var(--lag),clip-path .85s; }
+  .q-leaf-bed .q-leaf-fall,.q-leaf-bed .q-leaf-dent,.q-leaf-bed .q-lithify { transition:opacity 1.45s .35s; }
+  .q-leaf-bed[data-phase="3"] .q-deposit { transition-delay:0s; clip-path:inset(0 0 0 73%); }
+}
+@keyframes qbSettle {
+  from { transform:translate(-48px,-177px) rotate(-18deg); }
+  55% { transform:translate(16px,-63px) rotate(11deg); }
+  to { transform:none; }
+}
+
+.q-microbe { transform:translateY(29px); }
+.q-microbe.q-entry { transform:translateY(85px); }
+@media (prefers-reduced-motion:no-preference) {
+  .q-microbe { transition: transform 1.25s ease; }
+  .q-stream { animation: qbFlow var(--flow,.8s) linear infinite; }
+  .q-downpour { animation: qbRain .85s linear infinite; }
+  .q-wetting { transition: height .8s; }
+  .q-wet-front { transition: transform .8s; }
+}
+@keyframes qbFlow { to { stroke-dashoffset:-15; } }
+@keyframes qbRain { from { transform:translateY(-6px); opacity:.3; } to { transform:translateY(14px); } }
+
+@media (prefers-reduced-motion:no-preference) {
+  .q-trapped { animation: qbTrap 3s ease-out both; }
+  .q-carried { animation: qbCarry 3s linear infinite; }
+}
+@keyframes qbTrap { to { transform:translate(62px,12px); } }
+@keyframes qbCarry {
+  0% { opacity:0; }
+  8%,85% { opacity:1; }
+  to { transform:translate(192px,38px); opacity:0; }
+}

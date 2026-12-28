@@ -32,6 +32,7 @@ const testAxis=(axis,test)=>(a,b)=>controlled(a,b,axis)&&crosses(a,b,test);
 const contrast=(id,key)=>(a,b)=>evaluate(id,a)[key]!==evaluate(id,b)[key];
 const binEdge=(a,b)=>Math.floor(a[0]/5)!==Math.floor(b[0]/5)&&Math.max(a[0],b[0])%5===0;
 const inquiry={
+  'fossil-imprint':[(a,b)=>includes(a,b,0,0)&&includes(a,b,0,3),'قارن الورقة عند استقرارها بالطبعة بعد انكشافها.'],
   'square-root':[(a,b)=>doubled(a,b,0),'جرّب ضلعًا طوله ٤ وحدات وآخر طوله ٨ وحدات، وقارن المساحتين.'],
   'percentage-change':[(a,b)=>a[0]!==b[0]&&a[1]>a[0]&&a[1]-a[0]===b[1]-b[0],'جرّب زيادتين متساويتين، مثل ٨٠ إلى ١٠٠ و٤٠ إلى ٦٠.'],
   'place-millions':[(a,b)=>controlled(a,b,1)&&a[0]!==0&&a[1]+b[1]===11,'ثبّت رقمًا غير الصفر في مئات الألوف ثم انقله إلى الملايين.'],

@@ -32,3 +32,12 @@ test('Lab work, thermal balance, wave speed and closed cylinder geometry',async(
   for(let r=2;r<=5;r++)for(let h=2;h<=6;h++)
     assert.ok(Math.abs(evaluate('surface-net',[r,h,1]).area-2*Math.PI*r*(r+h))<1e-9);
 });
+
+test('Leaf impression requires comparison of blade and exposed imprint, not burial or another specimen',async()=>{
+  const {evaluate}=await import('../labs/models.mjs');
+  const {evidencePair}=await import('../labs/evidence.mjs');
+  for(let a=0;a<5;a++)for(let b=0;b<5;b++){
+    assert.equal(evaluate('fossil-imprint',[a]).phase,a);
+    assert.equal(Boolean(evidencePair('fossil-imprint',[[a],[b]])),Math.min(a,b)===0&&Math.max(a,b)===3);
+  }
+});

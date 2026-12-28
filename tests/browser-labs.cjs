@@ -246,6 +246,12 @@ async function main(){
         if(width>=1440) assert(surface.width>controls.width&&surface.x>controls.x);
         else assert(surface.y<controls.y);
         if(lab.id==='fossil-imprint'){
+          const stages=content.locator('select[data-lab-setting]');
+          for(let i=0;i<4;i++){
+            await stages.selectOption(String(i));
+            await content.locator('.q-leaf-bed[data-phase="'+i+'"]').waitFor();
+          }
+          await stages.selectOption('4');
           const open=content.locator('.q-imprint-open');
           await activate(open);
           const dialog=content.locator('dialog.q-imprint-detail');

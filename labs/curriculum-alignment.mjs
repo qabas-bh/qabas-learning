@@ -3069,7 +3069,7 @@ export const alignment = {
     ],
     [
       [
-        "الصفحة 141",
+        "سند جزئي · الصفحة 141 · مكونات التربة",
         "https://www.edunet.bh/e_content/level_1/stage_4/subject_ID_5/Part_2/e_books/SC-G4-P2-TG/SC-G4-P2-TG.pdf#page=141"
       ]
     ]
@@ -3172,12 +3172,7 @@ export const alignment = {
         "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_2/e_books/Science-G8-P2--2020/Science%20G8%20P2%20%202020/files/thumb/122.jpg"
       ]
     ],
-    [
-      [
-        "الصفحة 134",
-        "https://www.edunet.bh/e_content/level_2/stage_8/subject_ID_5/Part_2/e_books/SC-G8-P2-TG/SC-G8-P2-TG.pdf#page=134"
-      ]
-    ]
+    []
   ],
   "solid-match": [
     "الأشكال الثلاثية الأبعاد",
