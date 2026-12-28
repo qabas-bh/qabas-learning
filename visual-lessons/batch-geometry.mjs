@@ -28,10 +28,10 @@ function add(id,goal,steps,question){
 function cube(stage){
  let b=title('مكعب وشبكته المسطّحة'),x=58,y=65,w=54;
  // Valid net: four in one row with one above and one below the second.
- [[0,1],[1,1],[2,1],[3,1],[1,0],[1,2]].forEach(([i,j],k)=>b+=f(stage===0,r(x+i*w,y+j*w,w,w,stage===0?C.blue:C.paper,C.teal,0)));
+ [[0,1],[1,1],[2,1],[3,1],[1,0],[1,2]].forEach(([i,j],k)=>b+=f(stage===0||stage===1&&k===1,r(x+i*w,y+j*w,w,w,stage===1&&k===1?C.yellow:stage===0?C.blue:C.paper,C.teal,0)));
  b+=f(false,arrow(290,150,335,150,C.gold));
  const x0=358,y0=107,d=96,a=40;
- b+=f(stage===1,p(`${x0},${y0} ${x0+d},${y0} ${x0+d},${y0+d} ${x0},${y0+d}`,stage===1?C.yellow:C.blue)+p(`${x0},${y0} ${x0+a},${y0-a} ${x0+d+a},${y0-a} ${x0+d},${y0}`,C.blue)+p(`${x0+d},${y0} ${x0+d+a},${y0-a} ${x0+d+a},${y0+d-a} ${x0+d},${y0+d}`,C.blue));
+ b+=f(stage===1,(stage===1?'<rect x="112" y="107" width="342" height="96" fill="none" pointer-events="none"/>':'')+'<g class="'+(stage===1?'qvl-net-front':'')+'">'+p(`${x0},${y0} ${x0+d},${y0} ${x0+d},${y0+d} ${x0},${y0+d}`,stage===1?C.yellow:C.blue)+'</g>'+p(`${x0},${y0} ${x0+a},${y0-a} ${x0+d+a},${y0-a} ${x0+d},${y0}`,C.blue)+p(`${x0+d},${y0} ${x0+d+a},${y0-a} ${x0+d+a},${y0+d-a} ${x0+d},${y0+d}`,C.blue));
  if(stage===2)b+=f(true,l(x0,y0+d,x0+d,y0+d,C.gold,8));
  if(stage===3)b+=f(true,dot(x0+d,y0+d,9,C.gold));
  b+=band(['6 مربعات متساوية','6 أوجه مربعة','12 حرفًا','8 رؤوس'][stage]);return svg('شبكة مكعب ومكعب',b)
@@ -105,7 +105,14 @@ add('9-4','عيّن نقطة على المستوى الإحداثي باستعم
  S('الإحداثي الصادي','أتحرك وحدتين إلى أعلى بمحاذاة محور ص','الصادي ثانيًا','تتبّع السهم الرأسي حتى المستوى 2.','وحدتين إلى أعلى',()=>coordinate(2)),
  S('أعيّن النقطة','سيني النقطة 4 وصاديها 2','أقرأ السيني قبل الصادي','لاحظ موضع النقطة الذهبية عند التقاطع.',['4','2'],()=>coordinate(3))
 ],Q('للنقطة سيني 3 وصادي 5، كيف تتحرك من الأصل؟',['3 يمينًا ثم 5 أعلى','5 يمينًا ثم 3 أعلى','3 يمينًا ثم 5 أسفل'],0,'نبدأ بالإحداثي السيني ثم الصادي'));
-function transforms(stage){let z=title(['الشكل الأصلي','الانسحاب','الانعكاس','الدوران'][stage]),shape='100,170 100,100 160,100 160,130 200,130 200,170';z+=f(stage===0,p(shape,C.blue));if(stage===1)z+=f(true,arrow(225,140,343,140,C.gold)+p('365,170 365,100 425,100 425,130 465,130 465,170',C.yellow,C.gold));if(stage===2)z+=f(true,l(300,65,300,220,C.gold,3,'7 6')+p('500,170 500,100 440,100 440,130 400,130 400,170',C.yellow,C.gold));if(stage===3)z+=f(true,dot(300,140,8,C.gold)+'<path d="M 300 90 A 50 50 0 0 1 300 190" fill="none" stroke="'+C.gold+'" stroke-width="4"/>'+p('500,110 500,180 440,180 440,150 400,150 400,110',C.yellow,C.gold));return svg('تحويلات هندسية لشكل غير متماثل',z+band(['ألاحظ وضع الشكل','انتقال دون إدارة','صورة مرآة عبر مستقيم','إدارة حول نقطة ثابتة'][stage]))}
+function transforms(stage){
+ // Keep the guide outside the swept area, including the first animation frame.
+ const travel='<rect x="95" y="41" width="410" height="201" fill="none" pointer-events="none"/>';
+ let z=title(['الشكل الأصلي','الانسحاب','الانعكاس','الدوران'][stage]),shape='100,170 100,100 160,100 160,130 200,130 200,170';z+=f(stage===0,stage===3?'<g transform="translate(150 70) scale(.5)">'+p(shape,C.blue)+'</g>':p(shape,C.blue));
+ if(stage===1)z+=f(true,travel+arrow(225,140,343,140,C.gold)+'<g class="qvl-transform-0">'+p('365,170 365,100 425,100 425,130 465,130 465,170',C.yellow,C.gold)+'</g>');
+ if(stage===2)z+=f(true,travel+l(300,65,300,220,C.gold,3,'7 6')+'<g class="qvl-transform-1">'+p('500,170 500,100 440,100 440,130 400,130 400,170',C.yellow,C.gold)+'</g>');
+ if(stage===3)z+=f(true,travel+dot(300,140,8,C.gold)+'<path d="M 300 110 A 30 30 0 0 1 300 170" fill="none" stroke="'+C.gold+'" stroke-width="4"/>'+'<g class="qvl-transform-2">'+p('400,125 400,160 370,160 370,145 350,145 350,125',C.yellow,C.gold)+'</g>');
+ return svg('تحويلات هندسية لشكل غير متماثل',z+band(['ألاحظ وضع الشكل','انتقال دون إدارة','صورة مرآة عبر مستقيم','إدارة حول نقطة ثابتة'][stage]))}
 add('9-5','ميّز الانسحاب والانعكاس والدوران من تغيّر وضع الشكل واتجاهه',[
  S('الشكل الأصلي','ألاحظ اتجاه الشكل وموقعه قبل التحويل','لا نغيّر شكله أو حجمه','تتبّع حدود الشكل الأصلي.','اتجاه الشكل',()=>transforms(0)),
  S('الانسحاب','ينتقل الشكل في اتجاه واحد دون إدارة','يبقى الاتجاه كما كان','قارن موضعي الشكلين واتجاههما.','دون إدارة',()=>transforms(1)),

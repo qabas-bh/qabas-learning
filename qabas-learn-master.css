@@ -531,12 +531,18 @@ html:has(.qvl-focus-dialog[open]),body:has(.qvl-focus-dialog[open]){overflow:hid
 @keyframes qvl-sc-drop{0%{transform:translateY(-19px);opacity:0}25%{opacity:1}100%{transform:translateY(8px);opacity:.85}}
 @keyframes qvl-sc-orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @keyframes qvl-sc-roll{from{transform:translateX(var(--travel,0px))}to{transform:translateX(0)}}
-@keyframes qvl-sc-cart{from{transform:translate(-325px,-135px)}to{transform:translate(0,0)}}
+.qvl-guide-canvas .qvl-sc-cart{transform-origin:525px 224px}
+@keyframes qvl-sc-cart{
+ from{transform:translate(-400px,-139px)}
+ 26%{transform:translate(-365px,-139px) rotate(22.7deg)}
+ 92%{transform:translate(-33px,0) rotate(22.7deg)}
+ to{transform:none}
+}
 @keyframes qvl-sc-condense{from{transform:translate(var(--from-x),var(--from-y))}to{transform:translate(0,0)}}
 @media(prefers-reduced-motion:reduce){.qvl-guide-canvas .qvl-sc-flow,.qvl-guide-canvas .qvl-sc-vapor,.qvl-guide-canvas .qvl-sc-drop,.qvl-guide-canvas .qvl-sc-orbit,.qvl-guide-canvas .qvl-sc-roll,.qvl-guide-canvas .qvl-sc-cart,.qvl-guide-canvas .qvl-sc-condense{animation:none}}
 
 .qvl-guide-canvas .qvl-sc-earth{animation:qvl-sc-earth 5.5s ease-in-out both;transform-box:view-box}
-@keyframes qvl-sc-earth{0%{transform:translateX(0);opacity:1}48%{transform:translateX(-124px);opacity:1}52%{transform:translateX(-124px);opacity:0}93%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
+@keyframes qvl-sc-earth{0%{transform:translateX(0);opacity:1}48%{transform:translateX(-110px);opacity:1}52%{transform:translateX(-110px);opacity:0}93%{transform:translateX(0);opacity:0}100%{transform:translateX(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.qvl-guide-canvas .qvl-sc-earth{animation:none}}
 
 /* Qualitative Grade 8 diagrams retain the static state for reduced motion. */
@@ -551,3 +557,36 @@ html:has(.qvl-focus-dialog[open]),body:has(.qvl-focus-dialog[open]){overflow:hid
 @keyframes qvl-sc-wander{from{transform:translate(-5px,0)}to{transform:translate(5px,3px)}}
 @keyframes qvl-sc-wander-gas{from{transform:translate(-8px,8px)}to{transform:translate(9px,-8px)}}
 @media(prefers-reduced-motion:reduce){.qvl-guide-canvas .qvl-sc-breathe-down,.qvl-guide-canvas .qvl-sc-breathe-up,.qvl-guide-canvas .qvl-sc-vibrate,.qvl-guide-canvas .qvl-sc-wander,.qvl-guide-canvas .qvl-sc-wander-gas{animation:none}}
+
+/* Static geometry remains meaningful with motion disabled. */
+.qvl-guide-canvas .qvl-exhale{transform:scale(.87,.82);transform-origin:300px 95px}
+@media(prefers-reduced-motion:no-preference){
+ .qvl-guide-canvas .qvl-inhale,.qvl-guide-canvas .qvl-exhale{transform-origin:300px 95px;animation:qvl-expand 2s ease-in-out both}
+ .qvl-guide-canvas .qvl-exhale{animation-direction:reverse}
+ .qvl-guide-canvas .qvl-engulf{animation:qvl-engulf 3s ease-in-out both}
+ .qvl-guide-canvas .qvl-wave-point{animation:qvl-transverse 2s linear var(--phase) infinite}
+}
+@keyframes qvl-expand{from{transform:scale(.87,.82)}to{transform:scale(1)}}
+@keyframes qvl-engulf{from{transform:translateX(40px)}to{transform:translateX(-110px)}}
+@keyframes qvl-transverse{
+ 0%,50%,100%{transform:translateY(0)}
+ 12.5%,37.5%{transform:translateY(35.36px)}
+ 25%{transform:translateY(50px)}
+ 62.5%,87.5%{transform:translateY(-35.36px)}
+ 75%{transform:translateY(-50px)}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ .qvl-guide-canvas .qvl-pencil{animation:qvl-distribute .18s ease-out var(--delay) backwards}
+ .qvl-guide-canvas .qvl-net-front{animation:qvl-face 1.6s ease-in-out backwards}
+ .qvl-guide-canvas .qvl-transform-0{animation:qvl-slide 1.5s ease-in-out backwards}
+ .qvl-guide-canvas .qvl-transform-1,.qvl-guide-canvas .qvl-mirror-dot{transform-origin:300px 140px;animation:qvl-reflect 1.6s ease-in-out backwards}
+ .qvl-guide-canvas .qvl-transform-2{transform-origin:300px 140px;animation:qvl-half-turn 2s ease-in-out backwards}
+ .qvl-guide-canvas .qvl-unroll{transform-origin:368px 108px;animation:qvl-unroll 1.6s ease-out backwards}
+}
+@keyframes qvl-distribute{from{opacity:0;transform:translateY(-8px)}}
+@keyframes qvl-face{from{transform:translate(112px,119px) scale(.5625) translate(-358px,-107px)}}
+@keyframes qvl-slide{from{transform:translateX(-265px)}}
+@keyframes qvl-reflect{from{transform:scaleX(-1)}}
+@keyframes qvl-half-turn{from{transform:rotate(-180deg)}}
+@keyframes qvl-unroll{from{transform:scaleX(.01)}}

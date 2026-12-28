@@ -264,18 +264,22 @@ function twoDigit(id,a,b,goal,q){
 twoDigit('6-4',34,26,'اضرب عددًا من رقمين في عدد من رقمين باستعمال ناتج ضرب الآحاد وناتج ضرب العشرات، ثم اجمعهما',Q('ما الناتج الجزئي عند ضرب ٣٤ في عشرات ٢٦؟',['٦٨','٦٨٠','٢٠٤'],1,'عشرات ٢٦ تساوي ٢٠؛ ٣٤ × ٢٠ = ٦٨٠'));
 twoDigit('6-5',218,24,'اضرب عددًا من ثلاثة أرقام في عدد من رقمين باستعمال النواتج الجزئية مرتبة وفق المنازل',Q('ما ناتج ٢١٨ × ٢٤؟',['٥٢٣٢','٨٧٢','٤٣٦٠'],0,'٨٧٢ + ٤٣٦٠ = ٥٢٣٢'));
 twoDigit('6-6',3025,32,'اضرب أعدادًا كبيرة باستعمال الآحاد والعشرات والنواتج الجزئية، مع الانتباه إلى الصفر داخل العدد',Q('ما ناتج ٣٠٢٥ × ٣٢؟',['٩٦٨٠٠','٩٦٨٠','٩٠٧٥٠'],0,'٦٠٥٠ + ٩٠٧٥٠ = ٩٦٨٠٠'));
+function pencil(x,y,fill,delay=0){
+ const shape='<path d="M-4 -8H4V4L0 9L-4 4Z" fill="'+fill+'" stroke="#22575a"/><path d="M-4 4H4L0 9Z" fill="#f2cf8d"/><path d="M-2 7H2L0 10Z" fill="#213e42"/>';
+ return '<g transform="translate('+x+' '+y+')"><g class="qvl-pencil" style="--delay:'+delay+'ms">'+shape+'</g></g>';
+}
 function divisionGroups(total,divisor,stage,caption){
  const q=Math.floor(total/divisor),rem=total%divisor,w=520/divisor;
  let b=title(caption);
  for(let j=0;j<divisor;j++){let x=560-(j+1)*w,g=r(x+2,58,w-4,152,stage===1||stage===2?C.cream:C.gray,C.line)+t(x+w/2,76,'مجموعة '+ar(j+1),16,true);
   if(stage>0){let cols=Math.min(4,Math.ceil(Math.sqrt(q))),rad=Math.min(9,(w-13)/(cols*2.5),44/Math.ceil(q/cols));
-   for(let i=0;i<q;i++)g+=dot(x+w/2+(i%cols-(cols-1)/2)*rad*2.4,103+Math.floor(i/cols)*rad*2.4,rad,C.blue);
+   for(let i=0;i<q;i++)g+=pencil(x+w/2+(i%cols-(cols-1)/2)*rad*2.4,103+Math.floor(i/cols)*rad*2.4,C.blue,stage===1?(i*divisor+j)*38:0);
    g+=t(x+w/2,191,ar(q),21,true,'ltr');
   }
   b+=f(stage===0||stage===1||stage===3,g)
  }
  if(stage===0)b+=banner('المجموع '+ar(total),245);
- if(stage>=2){let z=t(450,241,'الباقي',20,true)+t(200,241,ar(rem),26,true,'ltr');for(let i=0;i<rem;i++)z+=dot(265+i*22,241,8,C.purple);b+=f(true,z)}
+ if(stage>=2){let z=t(450,241,'الباقي',20,true)+t(200,241,ar(rem),26,true,'ltr');for(let i=0;i<rem;i++)z+=pencil(265+i*22,241,C.purple);b+=f(true,z)}
  if(stage===3)b+=banner(ar(q+' × '+divisor+' + '+rem+' = '+total),264);
  return svg('القسمة بالتوزيع ومقدار الباقي',b,318)
 }

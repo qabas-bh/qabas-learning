@@ -1,3 +1,4 @@
+import {plate,systemPlate} from './scene-art.mjs';
 import {mathRuns,mathTokens,mathVisualOrder} from './math-layout.mjs';
 // Grade 8 instructional models based on the approved lesson summaries.
 // Diagrams are qualitative unless a numerical scale is explicitly provided.
@@ -18,7 +19,7 @@ const card=(x,y,w,h,title,art,hot,sub='')=>f(hot,rect(x,y,w,h,hot?C.cream:C.gray
 const blocks=(items,active,footer,label='مخطط توضيحي',flow=true)=>{let b=cap(label),n=items.length,w=(564-(n-1)*22)/n;items.forEach(([title,sub,art],i)=>{let x=18+(n-1-i)*(w+22);b+=card(x,45,w,208,title,`<g transform="translate(${x+w/2} 116)">${art}</g>`,active.includes(i),sub);if(flow&&i<n-1)b+=f(active.includes(i)&&active.includes(i+1),flow==="combine"&&i===0?tx(x-11,144,"+",20,true):ar(x-2,144,x-20,144,C.green,active.includes(i)&&active.includes(i+1)))});return svg(label,b+info(footer))};
 const ell=(x,y,rx,ry,fill,stroke)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
 function blood(i){
- if(i<2){const items=[['خلايا حمراء','تنقل الأكسجين',ell(0,0,40,28,'#d56b62','#a74f48')+ell(0,0,20,12,'#e6a39a','#b76e67')],['خلايا بيضاء','تدافع عن الجسم',dot(0,0,40,'#dfd8eb','#8b84a8')+path('M-9 -22Q-30 -10 -15 7Q-2 31 12 9Q35 -1 16 -24Z','#8976a6','#a18dbf',3)],['صفائح','تساعد على التخثر',[-1,0,1].map((n)=>ell(n*24,n%2*20,10,7,'#ba9cca','#9574a7')).join('')]];
+ if(i<2){const items=[['خلايا حمراء','تنقل الأكسجين',plate('anatomy/nutrition',-74,-54,148,106,[465,660,575,357],'رسم خلايا الدم الحمراء')],['خلايا بيضاء','تدافع عن الجسم',dot(0,0,40,'#dfd8eb','#8b84a8')+path('M-9 -22Q-30 -10 -15 7Q-2 31 12 9Q35 -1 16 -24Z','#8976a6','#a18dbf',3)],['صفائح','تساعد على التخثر',[-1,0,1].map((n)=>ell(n*24,n%2*20,10,7,'#ba9cca','#9574a7')).join('')]];
  return blocks(items,i===0?[0]:[1,2],i===0?'تنقل الخلايا الحمراء الأكسجين':'دفاع الخلايا البيضاء وتخثّر الدم بالصفائح','نماذج مكونات الدم — ليست على مقياس',false)}
  let b=cap('نموذج الدورة الدموية — القلب في الوسط');
  b+=f(false,rect(226,111,148,90,'#e7d8c9','#b59d8a')+ln(300,112,300,201,'#b59d8a',3)+tx(263,137,'أيسر',17,true)+tx(337,137,'أيمن',17,true)+tx(300,181,'القلب',19,true));
@@ -31,18 +32,31 @@ const antibody=(x=0,y=0)=>path(`M${x} ${y+20}V${y}L${x-17} ${y-17}M${x} ${y}L${x
 function immune(i){
  let b=cap('نماذج مبسطة لاستجابة الجهاز المناعي');
  if(i===0){b+=f(true,rect(50,136,500,64,'#d7ad90','#ad8367')+ln(50,136,550,136,'#9e6d51',5)+microbe(200,87)+ar(200,100,200,130,C.red,true)+tx(300,227,'الجلد حاجز أمام مسببات المرض',19,true));return svg('الحاجز الجلدي',b+info('الحاجز يقلل دخول مسببات المرض'))}
- if(i===1){b+=f(true,dot(280,150,72,'#ded5ec','#8a79a6')+path('M260 120Q306 101 321 151Q290 191 253 166Z','#8470a4','#aa98ca',3)+microbe(420,150)+ar(386,150,348,150,C.green,true)+tx(280,239,'خلية دفاعية',21,true));return svg('استجابة خلية دفاعية',b+info('خلايا دم بيضاء تهاجم الأجسام الغريبة'))}
+ if(i===1){b+=f(true,dot(280,150,72,'#ded5ec','#8a79a6')+path('M260 120Q306 101 321 151Q290 191 253 166Z','#8470a4','#aa98ca',3)+'<g class="qvl-engulf">'+microbe(420,150)+'</g>'+tx(280,239,'خلية بلعمية',21,true));return svg('نموذج ابتلاع جسم غريب',b+info('خلايا دم بيضاء تهاجم الأجسام الغريبة'))}
  if(i===2){b+=f(true,microbe(300,141)+antibody(300,80)+antibody(242,118)+antibody(358,118)+tx(300,222,'أجسام مضادة متخصصة',21,true));return svg('ارتباط الجسم المضاد بمولد الضد',b+info('الأجسام المضادة ترتبط بمولّدات ضد محددة'))}
  return blocks([['تعرّف أول','مولّد ضد',microbe()],['خلايا ذاكرة','تبقى في الجسم',dot(0,0,34,'#dfd4ec','#8e76a4')+dot(0,0,13,'#a993bf')],['تعرّض لاحق','استجابة أسرع',antibody(-28,0)+antibody(28,0)]],[1,2],'التطعيم يهيّئ ذاكرة مناعية بصورة وقائية','نموذج الذاكرة المناعية');
 }
 function digestion(i){let b=cap('نموذج للهضم والامتصاص');
  if(i<=1){let items=[['طعام','قطعة خبز',rect(-44,-24,88,48,'#e1b77d','#a97d4d',8)],['مضغ','قطع أصغر',Array.from({length:6},(_,n)=>rect(-42+n%3*30,-24+Math.floor(n/3)*28,22,20,'#e1b77d','#a97d4d',4)).join('')],['إنزيمات','وحدات أبسط',Array.from({length:12},(_,n)=>dot(-43+n%6*17,-18+Math.floor(n/6)*34,6,'#dbb77c','#ab834d')).join('')]];return blocks(items,i===0?[0,1]:[1,2],i===0?'الهضم الميكانيكي يجزئ الطعام':'الإنزيمات تساعد على التحليل الكيميائي','نموذج تفكيك الطعام')}
- if(i===2){b+=f(true,path('M45 220 H90Q108 220 108 180V91Q108 59 136 59Q164 59 164 91V180Q164 220 194 220H218Q245 220 245 180V91Q245 59 273 59Q301 59 301 91V180Q301 220 329 220H355Q383 220 383 180V91Q383 59 411 59Q439 59 439 91V180Q439 220 467 220H555','#bd8367','none',13)+ln(58,247,542,247,C.red,9)+[136,273,411].map(x=>ar(x,130,x,237,C.green,true)).join('')+tx(503,98,'خملات',19,true));return svg('خملات الأمعاء الدقيقة وامتصاص المغذيات',b+info('الخملات تزيد مساحة سطح الامتصاص'))}
+ if(i===2){b+=f(true,path('M45 220 H90Q108 220 108 180V91Q108 59 136 59Q164 59 164 91V180Q164 220 194 220H218Q245 220 245 180V91Q245 59 273 59Q301 59 301 91V180Q301 220 329 220H355Q383 220 383 180V91Q383 59 411 59Q439 59 439 91V180Q439 220 467 220H555','#bd8367','none',13)+ln(58,247,542,247,C.red,9)+[136,273,411].map(x=>path('M'+(x-13)+' 245V111q13 -42 26 0V245','#c46054','none',5)).join('')+[136,273,411].map(x=>ar(x,130,x,237,C.green,true)).join('')+tx(503,98,'خملات',19,true));return svg('خملات الأمعاء الدقيقة وامتصاص المغذيات',b+info('الخملات تزيد مساحة سطح الامتصاص'))}
  b+=card(24,45,264,210,'الأمعاء الدقيقة',path('M70 94Q250 70 248 112Q248 145 76 131Q56 147 76 165Q248 153 248 177','#ad7b63','none',10),true,'امتصاص معظم المغذيات');
  b+=card(312,45,264,210,'الأمعاء الغليظة',path('M367 182V102Q367 78 392 78H506Q531 78 531 103V182','#ad7b63','none',18)+ar(449,144,449,108,C.blue,true),true,'امتصاص جزء من الماء المتبقي');return svg('وظائف الأمعاء الدقيقة والغليظة',b+info('تختلف وظيفة الامتصاص في الجزأين'));
 }
 function respiration(i){
- if(i<2){let inhale=i===0,b=cap('محاكاة مبسطة للشهيق والزفير');b+=f(true,rect(137,46,326,207,'#fcfafa','#bfa69d',38)+ln(300,50,300,114,'#829eaa',9)+path('M290 99Q188 73 185 166Q188 194 286 186Z','#b98079','#e3b8ae',3)+path('M310 99Q412 73 415 166Q412 194 314 186Z','#b98079','#e3b8ae',3)+`<g class="${inhale?'qvl-sc-breathe-down':'qvl-sc-breathe-up'}">${path(inhale?'M166 222Q300 236 434 222':'M166 223Q300 181 434 223','#986b69','none',7)}</g>`+ar(300,inhale?43:112,300,inhale?93:43,C.blue,true)+tx(495,222,'الحجاب الحاجز',15,true));return svg('حركة الحجاب الحاجز',b+info(inhale?'ينقبض الحجاب الحاجز؛ يدخل الهواء':'يرتخي الحجاب الحاجز؛ يخرج الهواء'))}
+ if(i<2){
+  const inhale=i===0;
+  const torso=systemPlate(1,33,38,222);
+  const lungs=path('M284 101C265 69 191 112 188 175Q187 202 255 185Q287 178 284 151Z','#af6057','#eeb0a3',3)
+    +path('M316 101C335 69 409 112 412 175Q413 202 345 185Q313 178 316 151Z','#af6057','#eeb0a3',3)
+    +[-1,1].map(sign=>'<g transform="translate(300 95) scale('+sign+' 1)">'+path('M0 0L55 40M32 23L33 60M42 30L75 26M55 40L78 64M55 40L53 70','#98534a','none',5)+'</g>').join('');
+  const diaphragm=path(inhale?'M166 222Q300 236 434 222':'M166 223Q300 166 434 223','#986b69','none',7);
+  const body=ln(300,50,300,97,'#829eaa',12)
+   +'<g class="'+(inhale?'qvl-inhale':'qvl-exhale')+'">'+lungs+'</g>'
+   +'<g class="'+(inhale?'qvl-sc-breathe-down':'qvl-sc-breathe-up')+'">'+diaphragm+'</g>'
+   +ar(300,inhale?42:94,300,inhale?94:42,C.blue,true)
+   +ar(450,inhale?188:235,450,inhale?235:188,C.green,true)+tx(522,212,'الحجاب الحاجز',16,true);
+  return svg('حركة الحجاب الحاجز',cap('محاكاة مبسطة للشهيق والزفير')+f(false,torso)+f(true,body)+info(inhale?'ينقبض الحجاب الحاجز؛ يدخل الهواء':'يرتخي الحجاب الحاجز؛ يخرج الهواء'))
+ }
  if(i===2){let b=cap('نموذج تبادل الغازات عند الحويصلة');b+=f(true,dot(300,115,65,'#e8d5cc','#b68d7a')+path('M139 207Q300 248 461 207',C.red,'none',19)+ar(260,164,260,210,C.red,true)+ar(340,209,340,163,C.blue,true)+tx(175,165,'أكسجين',18,true)+tx(440,165,'ثاني أكسيد الكربون',16,true)+tx(300,75,'حويصلة هوائية',17,true));return svg('تبادل الغازات بين الحويصلة والدم',b+info('الأكسجين إلى الدم؛ وثاني أكسيد الكربون إلى الحويصلة'))}
  let b=cap('مخطط وظيفي مبسط للنيفرون والكلى');
  b+=f(true,ln(30,90,188,90,C.red,9)+dot(196,90,39,'#e9b9b2','#a9756d')+path('M197 115Q197 150 265 143Q320 136 320 176Q320 218 380 219L510 219',C.gold,'none',10)+ar(235,117,287,105,C.red,true)+ln(287,105,542,105,C.red,7)+ar(430,219,511,219,C.gold,true)+tx(114,59,'دم',19,true)+tx(413,73,'عودة مواد يحتاجها الجسم',16,true)+tx(478,251,'بول نحو المثانة',17,true));return svg('ترشيح الدم وإعادة امتصاص المواد وتكوين البول',b+info('ترشّح الكليتان الدم ويتجمع البول في المثانة'));
@@ -71,7 +85,15 @@ function fluids(i){
 function boxPressure(cx,w){return rect(cx-w/2,106,w,66,'#d4b480','#ad8b57',4)+ar(cx,67,cx,102,C.red,true)+ln(cx-95,176,cx+95,176,'#97aea7',5)+ln(cx-w/2,176,cx+w/2,176,C.gold,7)}
 const wave=(x1,x2,y,amp,cycles,c=C.green)=>{let d='M'+x1+' '+y;for(let n=1;n<=160;n++){let x=x1+(x2-x1)*n/160;d+='L'+x.toFixed(1)+' '+(y-amp*Math.sin(2*Math.PI*cycles*n/160)).toFixed(1)}return path(d,c,'none',3)};
 function waves(i){let b=cap('النموذج يبيّن اهتزاز الوسط واتجاه الانتشار');
- if(i===0){b+=f(true,ln(45,145,555,145,'#aebfb9',2,'stroke-dasharray="6 7"')+wave(45,555,145,50,2)+ar(300,222,515,222,C.gold,true)+ar(109,145,109,95,C.red,true)+tx(300,253,'اتجاه انتشار الموجة',19,true));return svg('الموجة المستعرضة',b+info('الاهتزاز عمودي على اتجاه الانتشار'))}
+ if(i===0){
+  // Sample a travelling wave at fixed horizontal positions. The medium moves vertically.
+  const medium=Array.from({length:65},(_,n)=>{
+   const x=45+n*510/64,phase=n/32;
+   return '<g class="qvl-wave-point" style="--phase:'+(-phase*2)+'s" transform="translate(0 '+(-50*Math.sin(phase*2*Math.PI))+')">'+dot(x,145,n===8?7:3.4,n===8?C.red:C.green)+'</g>';
+  }).join('');
+  b+=f(true,ln(45,145,555,145,'#aebfb9',2,'stroke-dasharray="6 7"')+medium+ar(300,222,515,222,C.gold,true)+ar(89,191,89,99,C.red)+ar(89,99,89,191,C.red)+tx(300,253,'اتجاه انتشار الموجة',19,true));
+  return svg('الموجة المستعرضة',b+info('الاهتزاز عمودي على اتجاه الانتشار'))
+ }
  if(i===1){let xs=[55,87,119,168,175,182,189,196,203,252,284,316,365,372,379,386,393,400,449,481,513,545];b+=f(true,xs.map(x=>ell(x,140,7,60,'none',C.blue)).join('')+ar(275,226,505,226,C.gold,true)+ar(160,66,208,66,C.red,true)+tx(300,253,'اتجاه الانتشار',19,true));return svg('الموجة الطولية',b+info('الاهتزاز موازٍ لاتجاه انتشار الموجة'))}
  if(i===2){b+=f(true,wave(45,555,150,48,2)+ln(45,150,555,150,'#aebfb9',2,'stroke-dasharray="6 7"')+ln(109,102,364,102,C.gold,3)+ln(109,94,109,110,C.gold,3)+ln(364,94,364,110,C.gold,3)+tx(236,77,'طول موجي',19,true)+ar(109,148,109,102,C.red)+tx(109,178,'السعة',18,true));return svg('الطول الموجي والسعة',b+info('الطول الموجي مسافة بين قمتين متتاليتين'))}
  b+=f(true,rect(28,56,544,162,C.cream,C.gold)+tx(300,91,'الطول الموجي: ٢ م',22,true)+tx(300,135,'التردد: ٣ هرتز',22,true)+`<text x="300" y="184" direction="ltr" unicode-bidi="embed" text-anchor="middle" font-size="28" fill="#153f45" font-weight="700">٦ = ٣ × ٢</text>`);return svg('حساب سرعة الموجة',b+info('سرعة الموجة = ٦ م/ث'));
@@ -105,8 +127,11 @@ function hormones(i){
 function life(i){
  if(i===0){return blocks([['خلية ذكرية','حيوان منوي',dot(3,-4,12,'#93b9cb','#6e969d')+path('M-8 2Q-26 20 -43 3','#719eaa','none',4)],['خلية أنثوية','بويضة',dot(0,0,42,'#efdbb1','#c2a975')+dot(5,-7,13,'#d8bd86')],['لاقحة','خلية واحدة',dot(0,0,40,'#e9d6ab','#bea578')+dot(-10,-5,11,'#8cacc2')+dot(11,-5,11,'#c5a6ce')]], [0,1,2],'الإخصاب اتحاد الخليتين التناسليتين','نموذج الإخصاب — ليس على مقياس','combine')}
  if(i===1){let b=cap('نموذج مبسط لتبادل المواد عبر المشيمة');b+=f(false,rect(69,45,462,205,'#f4e2db','#bba095',30)+path('M284 72Q227 97 222 142Q219 177 251 207','#bd8c82','none',18));b+=f(true,ell(179,144,45,70,'#d3a5a1','#ac7d78')+dot(362,116,25,'#dcb39f','#b78a77')+path('M359 142Q402 158 372 205Q339 208 327 181','#b78b78','#e0bda8',5)+path('M327 175Q250 173 220 146','#a785a5','none',6)+ar(222,108,314,108,C.red,true)+ar(313,221,222,221,C.blue,true)+tx(146,232,'المشيمة',18,true));return svg('تبادل المواد بين الأم والجنين',b+info('المشيمة تسمح بتبادل مواد دون اختلاط الدم مباشرة'))}
- const figure=(x,h)=>dot(x,-h+15,12,'#b9ac93','#8c877c')+ln(x,-h+28,x,-12,'#729c9b',9)+ln(x,-h+41,x-18,-h+62,'#729c9b',5)+ln(x,-h+41,x+18,-h+62,'#729c9b',5)+ln(x,-12,x-13,17,'#729c9b',5)+ln(x,-12,x+13,17,'#729c9b',5);
- if(i===2)return blocks([['طفولة','نمو',figure(0,50)],['مراهقة','بلوغ',figure(0,66)],['رشد','نضج',figure(0,77)]],[0,1,2],'تتتابع مراحل الحياة بعد الولادة','مراحل النمو بعد الولادة');
+ if(i===2)return svg('مراحل النمو بعد الولادة',cap('نماذج توضيحية لمراحل النمو')+
+  [['طفولة',1000,278],['مراهقة',691,309],['رشد',341,350]].map(([name,left,width],n)=>{
+   const x=490-n*190;
+   return f(true,plate('anatomy/ages',x-width/10,35,width/5,204.8,[left,0,width,1024],name)+tx(x,254,name,18,true));
+  }).join('')+info('تتتابع مراحل الحياة بعد الولادة'));
  let b=cap('نطاق تقريبي لا يحدد موعدًا إلزاميًا');b+=f(false,ln(60,240,540,240,'#a5b8ad',3)+tx(300,259,'العمر يزداد',18,true)+ar(60,240,540,240));b+=f(true,rect(135,72,230,45,'#d6eae3','#89b5a9')+dot(218,94,10,C.gold)+tx(427,95,'طفل أول',18,true)+rect(135,157,230,45,'#d6eae3','#89b5a9')+dot(310,179,10,C.gold)+tx(427,179,'طفل ثانٍ',18,true));return svg('اختلاف توقيت اكتساب المهارات',b+info('قد يختلف توقيت بدء المشي بين طفل وآخر'));
 }
 function weather(i){let b=cap('نموذج لتكوّن الندى وتغير الرطوبة');

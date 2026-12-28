@@ -1,4 +1,4 @@
-const version='qabas-timss-2027-training-729-r14-wetland';
+const version='qabas-timss-2027-training-729-r15-watch-scenes';
 // Question diagrams are needed by the assessment engine even on the first offline attempt.
 const assessmentQuestionGraphs=[
   'timss4math-source-ch1-19-graph.webp',
@@ -779,7 +779,7 @@ for(const file of ['qabas-navigation.js','qabas-cards.css','qabas-family.js','qa
   assets.add(new URL(file+'?v=quality-v5',self.registration.scope).href);
 }
 // Visual-only lesson modules are precached; no audio dependency or external media.
-for(const file of ['player.mjs','catalog.mjs','review-refinements.mjs','pilot-data.mjs','silent-data.mjs','science-data.mjs','math-layout.mjs','batch-math.mjs','batch-science.mjs','batch-arithmetic.mjs','batch-geometry.mjs','batch-fractions.mjs','batch-grade4-science.mjs','batch-grade8-science.mjs','batch-grade8-rational.mjs','batch-grade8-roots.mjs','batch-grade8-ratios.mjs','batch-grade8-geometry.mjs','batch-grade8-measurement.mjs','batch-grade8-algebra.mjs','batch-grade8-data-probability.mjs']){
+for(const file of ['player.mjs','scene-art.mjs','catalog.mjs','review-refinements.mjs','pilot-data.mjs','silent-data.mjs','science-data.mjs','math-layout.mjs','batch-math.mjs','batch-science.mjs','batch-arithmetic.mjs','batch-geometry.mjs','batch-fractions.mjs','batch-grade4-science.mjs','batch-grade8-science.mjs','batch-grade8-rational.mjs','batch-grade8-roots.mjs','batch-grade8-ratios.mjs','batch-grade8-geometry.mjs','batch-grade8-measurement.mjs','batch-grade8-algebra.mjs','batch-grade8-data-probability.mjs']){
   assets.add(new URL('visual-lessons/'+file,self.registration.scope).href);
 }
 for(const file of ['bacteria','archaea','protist','fungi','plant','animal','roots','seedling','fern','moss','fish','jellyfish','sparrow','bat','frog','fossil','grasshopper','camel','condensation']){
