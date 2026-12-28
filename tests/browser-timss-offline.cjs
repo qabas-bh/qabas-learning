@@ -22,13 +22,13 @@ async function run(base){
    }
    return [n,files];
  });
- assert.deepEqual(count,[729,446]);console.log('offline roster',count);
+ assert.deepEqual(count,[760,431]);console.log('offline roster',count);
  const tap=a=>p.tap('.ts-dialog [data-ts="'+a+'"]');
  await p.tap('[data-ts-open]');await p.selectOption('.ts-dialog [name=grade]','8');
  await p.selectOption('.ts-dialog [name=scope]','science');await p.selectOption('.ts-dialog [name=set]','2');
  await tap('ready');await tap('start');
  await p.locator('.ts-question input[name=response]').first().tap();
- await p.tap('[data-ts=go][data-value="10"]');await p.fill('.ts-question textarea','إجابة دون اتصال');
+ await p.tap('[data-ts=go][data-value="8"]');await p.fill('.ts-question textarea','إجابة دون اتصال');
  await p.tap('[data-pen]');await p.tap('svg[data-ink]');await p.waitForSelector('svg[data-ink] polyline',{state:'attached'});
  await p.evaluate(()=>history.replaceState(history.state,'','#qabas-guide'));
  await p.reload();

@@ -65,7 +65,7 @@ test('installed apps store each file once and serve registered aliases offline',
     }
   }
   assert.equal(lessons,222);
-  for(const entry of [...written,'timss-sim/review-forms.mjs','timss-sim/teacher-review.mjs','index.html','qabas-navigation.js?v=quality-v5','qabas-class-report-ui.js?v=quality-v5',
+  for(const entry of [...written,'timss-sim/released-numbers.mjs','timss-sim/blueprint-data.mjs','timss-sim/review-forms.mjs','timss-sim/teacher-review.mjs','index.html','qabas-navigation.js?v=quality-v5','qabas-class-report-ui.js?v=quality-v5',
     'games/bahrain-knowledge-drive.html','games/number-treasures.html','games/play-runtime.js','games/play-runtime.css?v=touch-guide',
     'qabas-science-games.js?v=play-repair','games/science.css?v=play-repair',
     'assets/assessment-questions/timss8math-source-g8-digital-137-17-graph.webp']){

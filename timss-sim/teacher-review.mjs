@@ -43,14 +43,14 @@ function answers(s){
 }
 async function fingerprint(packet){
   const rows=resolve(packet);
-  const raw=JSON.stringify([version,packet.attempt,packet.grade,packet.scope,packet.set,packet.revision,
+  const raw=JSON.stringify([version,packet.attempt,packet.grade,packet.scope,packet.set,packet.revision,...(packet.layout>=3?[packet.layout]:[]),
     rows.map(({q,value})=>[q.id,value,criteria(q)])]);
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
   return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
 }
 function resolve(p){
   check(p.kind===version&&typeof p.attempt==='string'&&p.attempt.length<=90&&Number.isSafeInteger(p.revision)&&p.revision>=0);
-  const pool=partsFor({grade:p.grade,scope:p.scope,set:p.set,mode:'training'}).flat();
+  const pool=partsFor({grade:p.grade,scope:p.scope,set:p.set,layout:p.layout??2,mode:'training'}).flat();
   check(Array.isArray(p.answers)&&p.answers.length&&p.answers.length<=pool.length);
   const ids=new Set();
   return p.answers.map(({id,value})=>{
@@ -61,7 +61,7 @@ function resolve(p){
   });
 }
 export async function packetFor(s){
-  const p={kind:version,attempt:s.id,grade:s.grade,scope:s.scope,set:s.set||1,revision:s.reviewRevision||0,answers:answers(s)};
+  const p={kind:version,attempt:s.id,grade:s.grade,scope:s.scope,set:s.set||1,layout:s.layout??1,revision:s.reviewRevision||0,answers:answers(s)};
   return {...p,digest:await fingerprint(p)};
 }
 export async function applyDecisions(s,packet){

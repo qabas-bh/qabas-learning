@@ -83,7 +83,7 @@ export function transferRows(s,result){
  return bySubject(result.rows,s.grade).map(g=>{
    const rows=result.rows.filter(r=>r.q.subject===g.subject);
    const count=status=>rows.filter(r=>r.status===status).length;
-   const activity=['timss',s.edition,s.grade,s.scope,s.set||1,s.mode,s.routed?'adaptive':'base',g.subject].join('-');
+   const activity=['timss',s.edition,...(s.layout>=3?['layout'+s.layout]:[]),s.grade,s.scope,s.set||1,s.mode,s.routed?'adaptive':'base',g.subject].join('-');
    return {id:'timss-'+s.id+'-'+g.subject,kind:'exam',activity,title:'محاكاة تيمز · النموذج '+(s.set||1),
      path:'timss'+s.grade+g.subject,date:s.finished,total:rows.length,
      correct:count('correct'),wrong:count('wrong'),empty:count('blank'),points:g.points,possible:g.max,

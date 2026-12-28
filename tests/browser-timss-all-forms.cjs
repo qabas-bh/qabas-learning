@@ -6,7 +6,7 @@ await p.addInitScript(()=>localStorage.setItem('qabas-roles-v1','{"role":"studen
 await p.goto(u+'index.html?timssReview=1#learning-hub~test');
 for(const [grade,scope,count,width] of [[4,'math',13,390],[4,'science',8,768],[8,'math',4,1363],[8,'science',9,360]]){
 await p.setViewportSize({width,height:850});
-for(let set=2;set<=count+1;set++){
+for(let set=1;set<=count+1;set++){
 await p.click('[data-ts-open]');
 for(let [k,v] of Object.entries({grade,scope,set}))await p.selectOption('.ts-dialog [name='+k+']',String(v));
 const action=a=>p.click('.ts-dialog [data-ts='+a+']');await action('ready');await action('start');
@@ -25,6 +25,6 @@ total+=n;if(set===2&&process.env.SHOTS)await p.screenshot({path:process.env.SHOT
 await action('review');await action('confirm');await action('submit');await action('close')
 }
 console.log(grade,scope,total)}
-require('node:assert/strict').equal(total,649);
+require('node:assert/strict').equal(total,760);
 }finally{await b.close()}}
 module.exports=run;

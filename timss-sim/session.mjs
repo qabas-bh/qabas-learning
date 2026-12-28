@@ -1,5 +1,5 @@
 import {moderated} from './teacher-review.mjs';
-import {validInk,reviewEdition,partsFor,reviewMinutes,localItems} from './local-review.mjs';
+import {currentLayout,validInk,reviewEdition,partsFor,reviewMinutes,localItems} from './local-review.mjs';
 import {mark} from './rubric.mjs';
 import patches from './banks/previous.mjs';
 import math4 from './banks/math4.mjs';
@@ -52,7 +52,7 @@ const forms=buildForms({}),priorForms=buildForms(patches);
 export const itemsFor=(s,subject)=>s.edition===reviewEdition?localItems(s.grade,subject,s.set,s.layout??1):banks[s.grade][subject];
 export function startReview(config,id,now){
   if(!partsFor(config).length)throw Error('Unavailable review');
-  return createPractice(config,id,now,reviewEdition);
+  return createPractice({...config,layout:config.layout??currentLayout},id,now,reviewEdition);
 }
 function form(version,grade,subject,set,layout){
   if(version===reviewEdition)return localItems(grade,subject,set,layout).map(q=>[q.prompt,q.options,q.answer,q.table,q.type,q.graph]);

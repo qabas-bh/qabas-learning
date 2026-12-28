@@ -1,4 +1,4 @@
-import {minutes} from './official.mjs';
+import {minutes,distribution} from './official.mjs';
 // Frozen local Qabas forms. Bank classification is not publication permission.
 const layouts={
   math4:[
@@ -132,6 +132,66 @@ export async function assemble(grade,subject,pool,publication){
   return Object.freeze(list);
 }
 const catalog=new Map();
+export const currentLayout=4;
+const archivedBlueprint=new Map();
+const balanced=new Map();
+const cognition=['المعرفة','التطبيق','الاستدلال'];
+const content=[["الأعداد","الهندسة والقياس","البيانات"],["علوم الحياة","العلوم الفيزيائية","علوم الأرض"],["الأعداد","الجبر","الهندسة","البيانات والاحتمال"],["الأحياء","الكيمياء","الفيزياء","علوم الأرض"]];
+const domains=Object.fromEntries(['math4','science4','math8','science8'].map((k,i)=>[k,content[i]]));
+
+// Keep historical assignments intact. A change to an input must not silently
+// substitute a different question or answer in an existing layout.
+async function prepareBlueprint(key,subject,pool){
+  const {default:data}=await import('./blueprint-data.mjs');
+  const {fingerprint}=await import('./review-forms.mjs');
+  const plan=data[key];
+  const source=new Map(pool.filter(q=>q.sourceType==='official').map(q=>[q.id,q]));
+  if(key==='math8'){
+    const extras=assessmentScopedPool({path:'timss8math',semester:0},'practice');
+    for(const q of extras){
+      if(/^timss8math-approved-extra-2-[134]$/.test(q.id)&&QabasQuestionSources.matches(q,'original'))
+        source.set(q.id,q);
+    }
+  }
+  const rows=plan.items.map(([id])=>source.get(id));
+  if(rows.some(q=>!q)||await hash(new TextEncoder().encode(JSON.stringify(rows.map(fingerprint))))!==plan.digest)
+    throw Error('Blueprint bank changed: '+key);
+  const base=new Map((catalog.get(key)||[]).map(q=>[q.localId,q]));
+  const items=rows.map((row,i)=>{
+    const [,cognitiveIndex,contentIndex]=plan.items[i];
+    const q=base.get(row.id)||adapt(row,subject);
+    return Object.freeze({...q,cognitiveIndex,contentIndex,cognitive:cognition[cognitiveIndex],
+      domain:domains[key][contentIndex],sourceLabel:q.sourceLabel||row.sourceLabel||'مصدر تعليمي معتمد'});
+  });
+  archivedBlueprint.set(key,plan.forms.map(indices=>Object.freeze(indices.map(i=>items[i]))));
+  const {numbers,replacements}=await import('./released-numbers.mjs');
+  const seen=new Set();
+  const forms=plan.forms.map((indices,set)=>{
+    const changes=replacements[key][set];
+    const questions=indices.map((index,slot)=>{
+      const ref=changes[slot]??index;
+      if(typeof ref==='number')return items[ref];
+      const row=numbers.find(n=>n.id===ref);
+      if(key!=='math8'||!row||seen.has(ref)||!row.options[row.answer])throw Error('Invalid number item');
+      seen.add(ref);
+      return Object.freeze({...row,localId:ref,grade:8,subject,type:'choice',
+        options:Object.freeze(row.options),domain:'الأعداد',contentIndex:0,
+        cognitive:cognition[row.cognitiveIndex],sourceLabel:'IEA · TIMSS '+String(row.cycle).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])+' · ترجمة قَبَس'});
+    });
+    if(key==='math8'){
+      const topics=questions.filter(q=>q.contentIndex===0).map(q=>q.topic);
+      if(topics.includes(undefined)||new Set(topics).size!==3||topics.some(t=>topics.filter(x=>x===t).length!==2))
+        throw Error('Invalid number topics');
+    }
+    if(questions.length!==20||new Set(questions.map(q=>q.id)).size!==20||
+       questions.some(q=>!q.domain||!q.cognitive||q.grade!==Number(key.at(-1))||q.points!==1)||
+       distribution(questions,key).flat().some(d=>d.percent!==d.target))
+      throw Error('Invalid blueprint: '+key);
+    return Object.freeze(questions);
+  });
+  if(key==='math8'&&seen.size!==30)throw Error('Incomplete number rotation');
+  balanced.set(key,forms);
+}
 function adapt(q,subject){
   const graph=q.sourceQuestionImage||q.sourceGraph?.src;
   if(graph&&!/^\.\/assets\/assessment-questions\/[\w.-]+$/.test(graph))throw Error(q.id);
@@ -162,11 +222,15 @@ export const bankReady=preview?Promise.all(Object.keys(layouts).map(async key=>{
       const pool=assessmentScopedPool({path:'timss'+grade+subject,semester:0},'paper');
       await extend(key,subject,pool);
       catalog.set(key,await assemble(grade,subject,pool,QabasQuestionSources.verifiedPublication));
+      await prepareBlueprint(key,subject,pool);
     }catch(error){console.warn('TIMSS local review unavailable',key,error.message)}
   })):Promise.resolve();
 
 // Keep previously saved attempts in the order recorded when they started.
-export function localItems(grade,subject,set=1,layout=2){
+export function localItems(grade,subject,set=1,layout=currentLayout){
+  if(layout===3)return archivedBlueprint.get(subject+grade)?.[set-1];
+  if(layout===currentLayout)return balanced.get(subject+grade)?.[set-1];
+  if(layout!==1&&layout!==2)return;
   const key=subject+grade,items=catalog.get(key+(set===1?'':':'+set));
   if(!items||key!=='science4'||![3,4].includes(set)||layout===1)return items;
   const partner=catalog.get(key+':'+(7-set));
@@ -179,7 +243,7 @@ export function partsFor({grade,scope,mode,set=1,layout,parts:saved}){
   if(!Number.isInteger(set)||set<1||!preview||![4,8].includes(grade)||!['training','strict'].includes(mode)||
      !['math','science','both'].includes(scope))return [];
   const subjects=scope==='both'?['math','science']:[scope];
-  const parts=subjects.map(subject=>localItems(grade,subject,set,layout??(saved?1:2)));
+  const parts=subjects.map(subject=>localItems(grade,subject,set,layout??(saved?1:currentLayout)));
   return parts.every(items=>items?.length)?parts:[];
 }
 export const reviewMinutes=config=>config.scope==='both'?minutes(config.grade):2*partsFor(config)[0].length;

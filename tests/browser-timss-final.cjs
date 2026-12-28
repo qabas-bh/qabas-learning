@@ -29,7 +29,7 @@ async function run(base){
     if(new Set(content).size!==content.length)throw Error('duplicate '+grade+scope+set);
     for(const [i,q] of part.entries()){
      if(scope!=='both'&&mode==='training'){
-      if(ids.has(q.localId)||!q.skill||!q.lessonId||!q.domain||!q.cognitive||!qbLearningPath('timss'+grade+scope,q.lessonId))issues.push(q.id);
+      if(part.filter(x=>x.localId===q.localId).length!==1||!q.skill||!q.lessonId||!q.domain||!q.cognitive||!qbLearningPath('timss'+grade+scope,q.lessonId))issues.push(q.id);
       inventory.push([grade,scope,set,i+1,q.localId,q.type,q.lessonId,q.domain,q.cognitive,q.type==='written'?criteria(q).length:0]);
       ids.add(q.localId);paths.add(grade+scope+':'+q.lessonId);
      }
@@ -66,15 +66,21 @@ async function run(base){
  return {count,reviewed,inventory,items:ids.size,paths:paths.size,issues};
  });
  const {inventory}=audit;delete audit.inventory;
- const rows=require('node:fs').readFileSync(require('node:path').join(__dirname,'../docs/timss-2027/additional-forms.csv'),'utf8').trim().split(/\r?\n/).slice(1);
- assert.deepEqual(inventory.filter(r=>r[2]>1).map(([g,sub,set,i,id,type])=>[sub+g,set,i,id,type].join(',')).sort(),rows.map(r=>r.split(',').slice(0,5).join(',')).sort());
- assert.equal(inventory.reduce((n,r)=>n+r[9],0),820);
+ const {default:plans}=await import('../timss-sim/blueprint-data.mjs');
+ const {replacements}=await import('../timss-sim/released-numbers.mjs');
+ assert.equal(inventory.length,760);
+ for(const [g,sub,set,i,id] of inventory){
+   const plan=plans[sub+g];
+   const ref=replacements[sub+g][set-1][i-1]??plan.forms[set-1][i-1];
+   assert.equal(id,typeof ref==='string'?ref:plan.items[ref][0]);
+ }
+ assert.equal(inventory.reduce((n,r)=>n+r[9],0),711);
  if(process.env.SHOTS){
    const csv=inventory.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\n');
-   require('node:fs').writeFileSync(process.env.SHOTS+'/verified729.csv','\ufeffالصف,المادة,النموذج,الترتيب,معرف البنك,الصيغة,الدرس,المجال,التفكير,مطالب المعلم\n'+csv+'\n');
+   require('node:fs').writeFileSync(process.env.SHOTS+'/verified-blueprint.csv','\ufeffالصف,المادة,النموذج,الترتيب,معرف البنك,الصيغة,الدرس,المجال,التفكير,مطالب المعلم\n'+csv+'\n');
  }
  console.log(JSON.stringify(audit).slice(0,600));
- assert.equal(audit.reviewed,92);assert.equal(audit.count,104);assert.equal(audit.items,729);assert.deepEqual(audit.issues,[]);
+ assert.equal(audit.reviewed,104);assert.equal(audit.count,104);assert.equal(audit.items,479);assert.deepEqual(audit.issues,[]);
  const key='qabas-next-v1-timss-demo:local-bank80';
  p.setDefaultTimeout(6000);
  for(const route of ['progress','qb-map-timss4math','qb-map-timss8science']){

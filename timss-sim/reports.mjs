@@ -18,7 +18,7 @@ const labIds={
   science8:'blood-flow digestion joint-motion - - blood-flow digestion solution ph-scale solution solution wave constant-acceleration uniform-motion pressure-area - light-years'
 };
 export function routes(q){
-  const id=labIds[q.subject+q.grade].split(' ')[Number(q.id.slice(-2))-1];
+  const id=q.topic?null:labIds[q.subject+q.grade].split(' ')[Number(q.id.slice(-2))-1];
   return {lesson:'#qb-lessons-'+path(q)+'~lesson='+encodeURIComponent(q.lessonId),
     lab:id&&id!=='-'?'#qb-labs-'+path(q)+'~review='+id:''};
 }
@@ -129,7 +129,7 @@ export function view(s,a,steps){
   const tasks=plan(s,a.history);
   const partSummary=s.parts.map(p=>subjects[p.subject]+' · '+(p.reason==='time'?'انتهى المؤقت':'تسليم يدوي')).join('، ');
 
-  const comparable=a.history.filter(x=>x.edition===s.edition&&(!(s.grade===4&&s.scope!=='math'&&[3,4].includes(s.set))||(x.layout??1)===(s.layout??1))&&(x.set||1)===(s.set||1)&&x.mode===s.mode&&x.scope===s.scope&&x.grade===s.grade&&x.finished<=s.finished).map(report).filter(r=>r&&!r.pending);
+  const comparable=a.history.filter(x=>x.edition===s.edition&&(x.layout??1)===(s.layout??1)&&(x.set||1)===(s.set||1)&&x.mode===s.mode&&x.scope===s.scope&&x.grade===s.grade&&x.finished<=s.finished).map(report).filter(r=>r&&!r.pending);
   const mean=comparable.length>1?'<p>متوسط المحاولات المكتملة المماثلة · '+ar(+(comparable.reduce((n,r)=>n+r.points,0)/comparable.length).toFixed(2))+' من '+ar(result.max)+'</p>':'';
   const sec=Math.floor(result.elapsed/1000);
   return head+'<h3>مكتملة · '+amount(result)+'</h3><p>'+partSummary+'</p><p>زمن الحل دون الاستراحة · '+ar(Math.floor(sec/60))+' د و'+ar(sec%60)+' ث</p>'+mean+
@@ -196,7 +196,7 @@ export async function simulationReport(s,a,brief=false){
    const q=row.q,key=path(q);
    if(!q.localId)continue;
    if(!banks.has(key))banks.set(key,new Map(assessmentScopedPool({path:key,semester:0},'paper').map(x=>[x.id,x])));
-   const raw=banks.get(key).get(q.localId);
+   const raw=q.topic?q:banks.get(key).get(q.localId);
    if(!raw?.lessonId||raw.lessonId!==q.lessonId)continue;
    const lesson=qbCurriculum(key).lessons.find(l=>l.id===raw.lessonId);
    if(!lesson?.chapter||raw.chapterId&&String(raw.chapterId)!==String(lesson.chapterId))continue;
