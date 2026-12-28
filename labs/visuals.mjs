@@ -121,7 +121,7 @@ const organs=[
 ];
 
 function digestiveVisual(state) {
-  const src=new URL('./anatomy/digestive.webp',import.meta.url).href;
+  const src=new URL('./anatomy/digestive.svg',import.meta.url).href;
   return `<div class="q-lab-digestive">
     <div class="q-lab-anatomy">
       <img src="${src}" alt="" width="330" height="772">

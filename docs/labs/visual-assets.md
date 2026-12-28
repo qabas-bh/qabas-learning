@@ -17,7 +17,7 @@
 | `planet-photos/neptune.webp` | ترتيب الكواكب · رصد تاريخي | [NASA/JPL، فوياجر ٢، PIA01492](https://science.nasa.gov/image-detail/amf-pia01492/) | [إرشادات ناسا](https://www.nasa.gov/nasa-brand-center/images-and-media/) · دمج مرشّحين، تصغير وإضافة هامش أسود. |
 | `cell-photos/leaf.webp` | نافذة على الخلايا · صورة مجهرية | [Elodea cells under microscope، ~delta](https://commons.wikimedia.org/wiki/File:Elodea_cells_under_microscope.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). صُغّرت وحُوّلت إلى WebP. تبيّن الجدار والبلاستيدات؛ بلا مقياس ميكرومتري في الواجهة. |
 | `cell-photos/cheek.webp` | نافذة على الخلايا · صورة مجهرية | [Microscopic Image of Human Cheek Cells، Aholderfield](https://commons.wikimedia.org/wiki/File:Microscopic_Image_of_Human_Cheek_Cells.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). صُغّرت وحُوّلت إلى WebP. النوى الداكنة واضحة؛ اللون مظهر الشريحة المصوَّرة. |
-| `anatomy/digestive.webp` | مسار الغذاء · مخطط تشريحي | [Digestive system without labels، Mariana Ruiz](https://commons.wikimedia.org/wiki/File:Digestive_system_without_labels.svg) | خصّصه المؤلف للملك العام. حُوّل العرض إلى WebP، وفُحصت مواضع الأعضاء الخمسة. النقاط علامات اختيار. |
+| `anatomy/digestive.svg` | مسار الغذاء · مخطط تشريحي | [Digestive system without labels، Mariana Ruiz](https://commons.wikimedia.org/wiki/File:Digestive_system_without_labels.svg) | خصّصه المؤلف للملك العام. استُخدم الرسم المتجهي الأصلي بصيغة SVG، وفُحصت مواضع الأعضاء الخمسة. النقاط علامات اختيار. |
 
 صور الكواكب مضغوطة ومقتصّة لأغراض العرض. لا يمثّل ترتيب البطاقات مسافات مقياسية. [إرشادات استخدام وسائط ناسا](https://www.nasa.gov/nasa-brand-center/images-and-media/).
 
@@ -64,3 +64,13 @@
 | `science-photos/meniscus.webp` | [Yuchen.li94](https://commons.wikimedia.org/wiki/File:10_ml_water.JPG)، [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)، اقتطاع وتصغير. | رؤية سطح الماء المقعّر في مخبار مدرّج. سعة المخبار المصوّر تختلف عن السعة في النموذج. |
 | `science-photos/indicator.webp` | [Rupal Dugar](https://commons.wikimedia.org/wiki/File:Universal_Indicator_strip_indicating_alkalinity.JPG)، [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)، اقتطاع وتصغير. | معاينة خانات شريط المؤشر. تقدير الأس الهيدروجيني في وصف الصورة نحو ١٠. قراءة أي شريط تعتمد على سلم الشركة المصنّعة. |
 | `science-photos/convex.webp` | [Anton Croos](https://commons.wikimedia.org/wiki/File:Convex_lens_(magnifying_glass)_and_upside-down_image.jpg)، [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)، تصغير. | رؤية صورة جسم بعيد مقلوبة عبر عدسة محدّبة. يوضح رسم الأشعة في المختبر موضع البؤرة المستخدمة في القياس. |
+
+## جودة العرض في الإصدار r13
+
+استُخدمت المصادر المعتمدة أعلاه مع الاحتفاظ بنسب المؤلفين والتراخيص. أُعيد تأطير صور الشمس والكواكب الثمانية مع الحفاظ على نسب الأجرام، وقُصّت صورة المستنقع والمخبار والشريط لإبراز موضع الملاحظة. حُفظت ١٩ صورة بصيغة WebP دون فقد بعد إعداد مقاسات العرض. لا يعني ذلك استعادة تفاصيل فقدتها ملفات JPEG المصدرية.
+
+- الخلايا النباتية وخلايا الخد بحجم ١٥٣٦ × ٢٠٤٨ لدعم التكبير.
+- العدسة والمخبار والشريط لا تغيّر قياسات المحاكاة. صورة المستنقع مرجع للملاحظة وليست سلسلة زمنية.
+- أُعيد تصدير صور الإيلوديا والسلحفاة وعيش الغراب ونجم البحر. استُخدمت نسخة ويكيميديا بعرض ١٢٨٠ بكسل للسلحفاة لتعذر جلب الأصل بحجمه الكامل.
+- استُخدم SVG الأصلي للجهاز الهضمي. تظل صور الأحفورة والمشاهد الخمسة المعتمدة محفوظة بأصولها السابقة.
+- رسومات الرياضيات المتجهة قابلة للتكبير مباشرة. تراعي لوحات المجسّمات والماء كثافة الشاشة حتى ٣ أضعاف، مع سقف لمساحة الرسم لحماية أداء الأجهزة.

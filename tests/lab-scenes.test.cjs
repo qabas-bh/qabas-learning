@@ -22,3 +22,19 @@ test('science illustrations follow the actual controls',async()=>{
     for(const markup of scenes)assert.doesNotMatch(markup,/NaN|undefined/);
   }
 });
+
+test('lab photos retain lossless WebP encoding and sufficient source pixels',()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const base=path.resolve(__dirname,'../labs');
+  const minima={'planet-photos':1008,'cell-photos':1536,'science-photos':1200};
+  const special={'indicator.webp':504,'meniscus.webp':554,'mushroom.webp':900};
+  for(const [folder,min] of Object.entries(minima)){
+    for(const file of fs.readdirSync(path.join(base,folder))){
+      if(!file.endsWith('.webp')||file==='fossil.webp')continue;
+      const data=fs.readFileSync(path.join(base,folder,file));
+      assert.equal(data.toString('ascii',12,16),'VP8L',file);
+      const width=1+(data.readUInt16LE(21)&0x3fff);
+      assert.ok(width>=(special[file]??min),file);
+    }
+  }
+});

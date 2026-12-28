@@ -848,3 +848,11 @@ html[data-theme="dark"] .q-lab {
   .q-orbit {max-width:418px}
   .q-growth {max-width:512px}
 }
+
+/* Use the space on classroom displays without rasterizing mathematical figures. */
+.q-lab:fullscreen .q-lab-visual {inline-size:min(100%,60rem,105vh)}
+.q-lab:fullscreen .q-lab-canvas {block-size:clamp(15rem,50vh,36rem)}
+.q-lab:fullscreen .q-lab-anatomy {inline-size:min(100%,16rem,31vh)}
+@media (min-resolution:2.5dppx) {
+  .q-lab-animal img {max-inline-size:400px}
+}

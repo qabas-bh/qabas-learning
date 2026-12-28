@@ -111,6 +111,12 @@ async function main(){
           return !find('[data-panel="4"]').hidden&&!find('.q-lab-explanation').hidden&&document.documentElement.scrollWidth<=innerWidth+2;
         },[lab.correct,explanations[lab.id][6]]);
         assert(passed,lab.id);
+        const photo=root.locator('[data-equipment-photo]');
+        if(await photo.count()){
+          await photo.locator('summary').click();
+          await photo.locator('img').evaluate(async image=>{await image.decode();});
+          assert(await photo.locator('img').isVisible(),lab.id);
+        }
       }
       rows.push({id:lab.id,pair});
       if(rows.length%25===0)console.log(rows.length,lab.id);

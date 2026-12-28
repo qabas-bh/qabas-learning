@@ -72,13 +72,21 @@ export function mountWater(host,temperature,num,changed){
   let energy=energyForTemperature(temperature),state=waterState(energy);
   let active=false,paused=motionQuery.matches,mode=0,clock=0,frame=0,previous=null;
   let signature='',initialized=false;
+  let displayWidth=WIDTH;
+  const sizeObserver=new ResizeObserver(([entry])=>{
+    if(!entry.contentRect.width)return;
+    displayWidth=entry.contentRect.width;
+    if(active)paint(0);
+  });
   function paint(dt){
     if(!ctx)return;
-    const density=Math.min(devicePixelRatio||1,2);
-    if(canvas.width!==WIDTH*density||canvas.height!==HEIGHT*density){
-      canvas.width=WIDTH*density;canvas.height=HEIGHT*density;
+    const scale=Math.min(window.devicePixelRatio||1,3);
+    const width=Math.min(2048,Math.round(displayWidth*scale));
+    const height=Math.round(width*HEIGHT/WIDTH);
+    if(canvas.width!==width||canvas.height!==height){
+      canvas.width=width;canvas.height=height;
     }
-    ctx.setTransform(density,0,0,density,0,0);
+    ctx.setTransform(width/WIDTH,0,0,height/HEIGHT,0,0);
     ctx.clearRect(0,0,WIDTH,HEIGHT);
     const floor=162;
     const speed=Math.sqrt((273.15+state.temperature)/273.15);
@@ -162,6 +170,8 @@ export function mountWater(host,temperature,num,changed){
   return {
     setActive(next){
       active=next;previous=null;
+      if(next)sizeObserver.observe(canvas);
+      else sizeObserver.disconnect();
       if(!next){cancelAnimationFrame(frame);frame=0;setMode(0);return;}
       render(true);paint(0);request();
     },

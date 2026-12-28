@@ -78,7 +78,9 @@ export function createRenderer(canvas) {
       upload(edges,model.edges);
     },
     render(model,view){
-      const dpr=Math.min(window.devicePixelRatio||1,1.8);
+      // Cap the drawing buffer on large interactive boards, not every high-DPI display.
+      const pixels=Math.max(1,canvas.clientWidth*canvas.clientHeight);
+      const dpr=Math.min(window.devicePixelRatio||1,3,Math.sqrt(4194304/pixels));
       const width=Math.round(canvas.clientWidth*dpr),height=Math.round(canvas.clientHeight*dpr);
       if(!width||!height||gl.isContextLost())return;
       if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
