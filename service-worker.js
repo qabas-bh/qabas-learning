@@ -1,4 +1,4 @@
-const version='qabas-timss-2027-training-729-r15-watch-scenes';
+const version='qabas-timss-2027-training-729-r16-offline-lessons';
 // Question diagrams are needed by the assessment engine even on the first offline attempt.
 const assessmentQuestionGraphs=[
   'timss4math-source-ch1-19-graph.webp',
@@ -787,6 +787,31 @@ for(const file of ['bacteria','archaea','protist','fungi','plant','animal','root
 }
 assets.add(new URL('visual-lessons/science-photo-credits.html',self.registration.scope).href);
 assets.add(new URL('qabas-pwa-update.js',self.registration.scope).href);
+// One compact download per course. Decode only the last course requested.
+const summaryPacks=new Map();
+for(const course of ['timss4math','timss4science','timss8math','timss8science']){
+  const href=new URL('lesson-summaries/offline-'+course+'.json',self.registration.scope).href;
+  assets.add(href);
+  summaryPacks.set(course,href);
+}
+let lastPack;
+async function packedSummary(url,stored){
+  const [course,file]=url.pathname.split('/').slice(-2);
+  const skill=file.slice(0,-5);
+  if(lastPack?.course!==course){
+    lastPack={course,data:stored(summaryPacks.get(course)).then(response=>response.json())};
+  }
+  const pack=lastPack;
+  try{
+    const row=(await pack.data)[skill];
+    if(row?.path===course && row.skill===skill && row.status==='approved' &&
+       row.references?.student?.reviewed && row.references.student.pages){
+      return new Response(JSON.stringify(row),{headers:{'Content-Type':'application/json; charset=utf-8'}});
+    }
+  }catch{
+    if(lastPack===pack)lastPack=undefined;
+  }
+}
 const staticFiles=new Map();
 const cacheKeys=new Map();
 const indexPage=new URL('index.html',self.registration.scope).href;
@@ -928,6 +953,10 @@ self.addEventListener('fetch',event=>{
       return caches.match(cacheKeys.get(href)??href,{cacheName});
     };
     if (lessonAsset && request.mode!=='navigate') {
+      if(url.pathname.endsWith('.json') && url.search==='?v=2026-12-10-lesson-concepts'){
+        const summary=await packedSummary(url,stored);
+        if(summary)return summary;
+      }
       const cached=await stored(request);
       if(cached) return cached;
       const response=await fetch(request);

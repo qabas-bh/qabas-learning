@@ -28,9 +28,12 @@ test('installed apps store each file once and serve registered aliases offline',
     assert.equal(request.cache,'reload');
     assert(!downloaded.has(request.url));
     downloaded.add(request.url);
+    if(request.url.includes('/lesson-summaries/offline-')){
+      return new Response(fs.readFileSync(path.join(__dirname,'..',new URL(request.url).pathname.slice('/qabas-learning/'.length))));
+    }
     return new Response('asset');
   };
-  vm.runInNewContext(source,{self,caches,URL,Request,fetch});
+  vm.runInNewContext(source,{self,caches,URL,Request,Response,fetch});
   await new Promise((resolve,reject)=>handlers.install({waitUntil(promise){promise.then(resolve,reject);}}));
   assert.equal(downloaded.size,stored.size);
   assert(stored.has(new URL('qabas-navigation.js',scope).href));
@@ -50,6 +53,18 @@ test('installed apps store each file once and serve registered aliases offline',
     assert(stored.has(new URL(file,scope).href),file);
   }
   network=false;
+  let lessons=0;
+  for(const {file,body} of require('./build-offline-lessons.cjs')()){
+    assert.ok(fs.readFileSync(file,'utf8').trimEnd()===body.trimEnd(),'Regenerate '+path.basename(file));
+    for(const row of Object.values(JSON.parse(body))){
+      const entry='lesson-summaries/'+row.path+'/'+row.skill+'.json?v=2026-12-10-lesson-concepts';
+      let result;
+      handlers.fetch({request:new Request(new URL(entry,scope)),respondWith(promise){result=promise;}});
+      assert.deepEqual(await (await result).json(),row);
+      lessons++;
+    }
+  }
+  assert.equal(lessons,222);
   for(const entry of [...written,'timss-sim/review-forms.mjs','timss-sim/teacher-review.mjs','index.html','qabas-navigation.js?v=quality-v5','qabas-class-report-ui.js?v=quality-v5',
     'games/bahrain-knowledge-drive.html','games/number-treasures.html','games/play-runtime.js','games/play-runtime.css?v=touch-guide',
     'qabas-science-games.js?v=play-repair','games/science.css?v=play-repair',
