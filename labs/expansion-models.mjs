@@ -918,12 +918,12 @@ export const expansion={
   },
   'body-systems':{
     inputs:[['الجهاز',0,3,1,0,systems.map(row=>row[0])],['محطة التتبع',1,3,1,1]],
-    run:(index,step)=>({kind:'body-systems',system:systems[index][0],steps:systems[index][1],reading:systems[index][2][step-1],index:step-1}),
+    run:(index,step)=>({kind:'body-systems',systemIndex:index,system:systems[index][0],steps:systems[index][1],reading:systems[index][2][step-1],index:step-1}),
     text:r=>`${r.system} · ${r.steps[r.index]} · ${r.reading}`
   },
   'balanced-food':{
     inputs:[['المعدن في الغذاء',0,2,1,0,minerals.map(row=>row[0])]],
-    run:index=>({kind:'nutrient-role',values:minerals[index]}),
+    run:index=>({kind:'nutrient-role',index,values:minerals[index]}),
     text:r=>r.values.join(' · ')
   },
   'habitat-adaptation':{

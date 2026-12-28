@@ -689,16 +689,7 @@ const builders={
       line(x(a),60,x(a),86,'trace')+put(x(a),49,n(2+a/100))+
       line(x(b),86,x(b),139,'measure')+put(x(b),159,n(2+b/100)));
   },
-  'earth-rotation':(r,n)=>{
-    const cx=120,cy=86,radius=57, angle=r.hour*Math.PI/12;
-    const x=cx-radius*Math.cos(angle), y=cy+radius*Math.sin(angle);
-    return svg(`<circle cx="${cx}" cy="${cy}" r="${radius}" class="q-lab-added"/>`+
-      `<path d="M120 29 A57 57 0 0 0 120 143 Z" fill="#263c54"/>`+
-      [55,86,117].map(y=>line(276,y,188,y,'measure')+
-        `<path d="M194 ${y-4} L187 ${y} l7 4" fill="none" class="axis"/>`).join('')+
-      `<circle cx="${x}" cy="${y}" r="6" fill="#e8a83e" stroke="#172d3b" stroke-width="2"/>`+
-      put(243,35,'أشعة الشمس')+put(115,168,`الموقع المحدد · ${r.part}`));
-  },
+  'earth-rotation':solarClock,
   'surface-friction':(r,n)=>{
     const stop=42+r.meters*7;
     return svg(line(42,100,285,100)+seq(9).map(i=>line(42+28*i,100,42+28*i,108)+put(42+28*i,123,n(i*4))).join('')+
@@ -1039,9 +1030,7 @@ function regulation(r){
 
 export function expansionVisual(r,view,n) {
   if(r.kind==='prism') return prismDiagram(r,view,n);
-  if(r.kind==='chain') return `<div class="q-lab-system"><div>انتقال الطاقة من الغذاء إلى آكله</div>
-    <ol class="q-lab-timeline">${r.names.map((name,i)=>`<li>
-      <button type="button" class="btn secondary" data-lab-control="0" data-value="${i}" aria-pressed="${r.index===i}">${name}</button></li>`).join('')}</ol></div>`;
+  if(r.kind==='chain') return foodWeb(r);
   if(r.kind==='blood') return `<div class="q-lab-system"><div>مسار الدم المبسّط · انتقال بين الرئتين والجسم</div>
     ${circulation(r,n)}<ol class="q-lab-blood">${r.names.map((name,i)=>`<li><button type="button" class="btn secondary" data-lab-control="0"
       data-value="${i}" aria-pressed="${r.index===i}">${n(i+1)}. ${name}</button></li>`).join('')}</ol>
@@ -1062,19 +1051,18 @@ export function expansionVisual(r,view,n) {
       <figure><img src="${photo}" alt="صورة مرجعية لنباتات وماء في مستنقع" width="80" height="80">
       <figcaption>صورة مرجعية للمستنقع · Kaira Liggett / USGS</figcaption></figure></div>`;
   }
-  if(r.kind==='body-systems') return `<div class="q-lab-system">
-    <strong>${r.system}</strong><ol class="q-lab-timeline">${r.steps.map((part,i)=>`<li><button type="button" class="btn secondary"
-      data-lab-control="1" data-value="${i+1}" aria-pressed="${i===r.index}">${part}</button></li>`).join('')}</ol></div>`;
+  if(r.kind==='body-systems') return traceSystem(r);
   if(r.kind==='life-stages') return `<div class="q-lab-system">
-    <small>ترتيب المراحل تقريبي، ويختلف توقيت النمو بين الأفراد.</small><ol class="q-lab-timeline">${r.stages.map((part,i)=>`<li><button type="button" class="btn secondary"
-      data-lab-control="0" data-value="${i}" aria-pressed="${i===r.index}">${part}</button></li>`).join('')}</ol></div>`;
+    <strong>${r.stages[r.index]}</strong>
+    <div class="q-growth" style="background-image:url('${new URL('./anatomy/ages.webp',import.meta.url).href}')">
+      ${r.stages.map((part,i)=>`<button type="button" aria-label="${part}" data-lab-control="0" data-value="${i}" aria-pressed="${i===r.index}"></button>`).join('')}
+    </div><small>رسم توضيحي · يختلف توقيت النمو بين الأفراد.</small></div>`;
   if(r.kind==='endocrine-signal') {
     const effect=['يستمر التنظيم','يساعد على خفض سكر الدم في النموذج','يساعد على رفع سكر الدم في النموذج'][r.index];
     return `<div class="q-lab-system">${regulation(r)}<div class="q-lab-chain"><span>حالة سكر الدم</span><span aria-hidden="true">←</span>
       <strong>البنكرياس</strong><span aria-hidden="true">←</span><strong>${r.signal}</strong></div><p>${effect}</p></div>`;
   }
-  if(r.kind==='nutrient-role') return `<div class="q-lab-system"><div class="q-lab-chain"><strong>${r.values[0]}</strong>
-    <span aria-hidden="true">←</span><span>${r.values[1]}</span></div><p>أمثلة غذائية تشمل ${r.values[2]}.</p></div>`;
+  if(r.kind==='nutrient-role') return mineralLink(r);
   if(r.kind==='kingdom-evidence'||r.kind==='animal-groups')return organismScene(r.kind,r.index);
   if(r.kind==='habitat-adaptation'||(r.kind==='fossil-imprint'&&r.phase===4)){
     const [file,label,credit,source]=r.kind==='habitat-adaptation'
@@ -1161,4 +1149,54 @@ function impressionScene(phase){
     </svg>
     <figcaption>محاكاة توضيحية · ${phase===2?'مقطع يكشف موضع الأثر تحت الطبقات':'الزمن مختصر'}</figcaption>
   </figure>`;
+}
+
+const nutritionArt=new URL('./anatomy/nutrition.webp',import.meta.url).href;
+const anatomyArt=new URL('./anatomy/systems.webp',import.meta.url).href;
+const northArt=new URL('./planet-photos/polar-model.webp',import.meta.url).href;
+
+function solarClock(r,n){
+  // Polar view at equinox: only the surface and its marker move, not the terminator.
+  return `<div class="q-solar" role="img" aria-label="الساعة ${n(r.hour)} · ${r.part}">
+    <div class="q-orbit"><div class="q-turn" style="transform:rotate(${(12-r.hour)*15}deg)">
+      <img src="${northArt}" alt=""></div><div class="q-turn q-pointer" style="transform:rotate(${(12-r.hour)*15}deg)"><i></i></div></div>
+    <div class="q-rays">أشعة الشمس<b>⟵</b><b>⟵</b><b>⟵</b></div>
+    </div><strong>الموقع المحدّد · ${r.part}</strong>
+    <small>رسم من فوق القطب الشمالي وقت الاعتدال · الحدود تقريبية</small>`;
+}
+
+function foodWeb(r){
+  return `<div class="q-lab-system"><strong>تتبّع انتقال الطاقة من الغذاء إلى آكله</strong>
+    <div class="q-meadow" style="--art:url('${nutritionArt}')">${r.names.map((name,i)=>
+      `<button type="button" data-lab-control="0" data-value="${i}" aria-pressed="${r.index===i}">
+        <span style="background-position:${(3-i)*100/3}% 0"></span>${name}
+        ${i?'<i aria-hidden="true">←</i>':''}</button>`).join('')}</div>
+    <small>رسم توضيحي · أحجام الكائنات غير متناسبة</small></div>`;
+}
+
+// Atlas coordinates are measured in pixels on the original 1536 × 1024 illustration.
+const stations=[
+  [[[192,227]],[[249,527]],[[179,685]]],
+  [[[578,192]],[[577,326]],[[511,472],[647,472]]],
+  [[[993,486]],[[961,605]],[[865,822],[1048,826]]],
+  [[[1353,506]],[[1270,566],[1425,566]],[[1347,783]]]
+];
+function traceSystem(r){
+  return `<div class="q-lab-system q-system-map">
+    <div class="q-atlas" style="background-image:url('${anatomyArt}');background-position:${r.systemIndex*100/3}% center">
+      ${stations[r.systemIndex].map((points,i)=>points.map(([x,y])=>
+        `<i style="left:${x%384/384*100}%;top:${y/1024*100}%" data-lit="${i===r.index}"></i>`).join('')).join('')}
+    </div><div><strong>${r.system}</strong>${r.steps.map((part,i)=>
+      `<button type="button" class="btn secondary" data-lab-control="1" data-value="${i+1}" aria-pressed="${i===r.index}">${part}</button>`).join('')}
+    <small>محطات مختارة · رسم توضيحي</small></div></div>`;
+}
+
+function mineralLink(r){
+  const [mineral,role,food]=r.values;
+  const x=[0,490,998][r.index],w=[480,505,538][r.index];
+  const crop=(x,y,w,h,label)=>`<div role="img" aria-label="${label}" style="aspect-ratio:${w}/${h};background-image:url('${nutritionArt}');background-size:${153600/w}% ${102400/h}%;background-position:${100*x/(1536-w)}% ${100*y/(1024-h)}%"></div>`;
+  return `<div class="q-lab-system"><strong>${mineral}</strong><div class="q-mineral">
+    ${crop(x,343,w,308,food)}<b aria-hidden="true">←</b>
+    ${crop(...[[0,654,450,370],[460,654,585,370],[1060,654,476,370]][r.index],role)}
+    </div><small>رسم توضيحي · ${r.index===1?'خلايا الدم الحمراء':'العظام والأسنان'}</small></div>`;
 }
