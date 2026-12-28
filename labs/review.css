@@ -832,3 +832,19 @@ html[data-theme="dark"] .q-lab {
 .q-growth button[aria-pressed=false] {background:#fff9ef88}
 .q-growth button[aria-pressed=true] {box-shadow:inset 0 -6px #138276}
 .q-growth button:focus-visible {outline:3px solid #12685e;outline-offset:-4px}
+
+/* Keep each crop within its source pixels on high-density displays. */
+.q-meadow,.q-mineral {width:100%;margin-inline:auto}
+.q-meadow {max-width:1536px}
+.q-mineral {max-width:900px}
+@media (min-resolution:1.5dppx) {
+  .q-meadow {max-width:768px}
+  .q-mineral {max-width:calc(450px + 1em + .7rem)}
+}
+@media (min-resolution:2.5dppx) {
+  .q-meadow {max-width:512px}
+  .q-mineral {max-width:calc(300px + 1em + .7rem)}
+  .q-atlas {max-width:128px}
+  .q-orbit {max-width:418px}
+  .q-growth {max-width:512px}
+}
