@@ -38,3 +38,16 @@ test('lab photos retain lossless WebP encoding and sufficient source pixels',()=
     }
   }
 });
+
+test('wetland renders one selected level and keeps the field reference separate',async()=>{
+  const {expansion}=await import('../labs/expansion-models.mjs');
+  const {expansionVisual}=await import('../labs/expansion-visuals.mjs');
+  const lab=expansion['ecosystem-changes'];
+  for(const i of [0,1,2]){
+    const html=expansionVisual(lab.run(i),null,String);
+    assert.equal(html.match(/aria-pressed="true"/g).length,1);
+    assert.ok(html.includes('data-value="'+i+'" aria-pressed="true"'));
+    assert.ok(html.includes('center '+i*50+'%;opacity:1'));
+    assert.match(html,/details data-visual-details[\s\S]*marsh\.webp/);
+  }
+});

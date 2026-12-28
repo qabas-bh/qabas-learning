@@ -352,12 +352,6 @@ const builders={
       `<path d="M109 0H203" class="measure q-wet-front" style="transform:translateY(${top+layer}px)"/>`+put(157,26,'سطح التربة')+
       put(157,171,`جبهة النفاذ في اللقطة ${n(r.time)} · تمثيل نوعي`));
   },
-  'wetland-water':(r,n)=>{
-    const surface=86+16*r.index,land='<path d="M24 66 Q71 88 82 131 Q153 168 239 126 L298 66 V152 H24 Z" fill="#bfa47d"/>';
-    const pond=`<path d="M${41+18*r.index} ${surface} H${276-18*r.index} L239 126 Q153 168 82 131 Z" fill="#65aabf"/>`;
-    return svg(land+pond+put(158,39,'مقطع تعليمي لمستنقع')+
-      put(157,175,r.states[r.index]));
-  },
   'skin-barrier':r=>{
     const patch=(x,w)=>`<g transform="translate(${x} 0) scale(${w/120} 1)">
       <path d="M0 78Q32 71 61 78T120 78V113Q96 101 67 112T0 111Z" fill="#d58962"/>
@@ -1046,10 +1040,22 @@ export function expansionVisual(r,view,n) {
   }
 
   if(r.kind==='wetland-water') {
+    const art=new URL('./science-photos/wetland-stages.webp',import.meta.url).href;
     const photo=new URL('./science-photos/marsh.webp',import.meta.url).href;
-    return `<div class="q-lab-earth-model">${builders[r.kind](r,n)}
-      <figure><img src="${photo}" alt="صورة مرجعية لنباتات وماء في مستنقع" width="80" height="80">
-      <figcaption>صورة مرجعية للمستنقع · Kaira Liggett / USGS</figcaption></figure></div>`;
+    const descriptions=['الماء يغمر معظم الحوض بين القصب والصخور','انحسر الماء وظهرت تربة رطبة حول البركة','بقيت بقعة ماء صغيرة وسط تربة متشققة'];
+    return `<div class="q-wetland" style="--wetland-art:url('${art}')">
+      <div class="q-wetland-view" role="img" aria-label="رسم توضيحي · ${descriptions[r.index]}">
+        ${r.labels.map((_,i)=>`<span style="background-position:center ${i*50}%;opacity:${i===r.index?1:0}"></span>`).join('')}
+      </div>
+      <div class="q-wetland-options" role="group" aria-label="رسوم توضيحية لحالات الماء">
+        ${r.labels.map((label,i)=>`<button type="button" data-lab-control="0" data-value="${i}" aria-pressed="${i===r.index}">
+          <span style="background-position:center ${i*50}%"></span>${label}</button>`).join('')}
+      </div>
+      <details data-visual-details>
+        <summary>قارن الرسوم بصورة ميدانية حقيقية</summary>
+        <img src="${photo}" loading="lazy" width="1560" height="780" alt="نباتات مائية على سطح الماء في مستنقع حقيقي">
+        <small>صورة مرجعية لمستنقع آخر · Kaira Liggett / USGS</small>
+      </details></div>`;
   }
   if(r.kind==='body-systems') return traceSystem(r);
   if(r.kind==='life-stages') return `<div class="q-lab-system">
