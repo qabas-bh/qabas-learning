@@ -34,8 +34,26 @@ const sets=await p.locator(sel('set')+' option').evaluateAll(os=>os.map(o=>o.val
 assert.ok(sets.length)
 for(const set of sets){
 await p.selectOption(sel('set'),set)
-const m=await p.evaluate(async c=>(await import('./timss-sim/local-review.mjs')).partsFor(c)[0].length,{grade:+grade,scope,mode,set:+set})
-const total=scope==='both'?(grade==='4'?72:90):2*m
+const expected=grade==='4'?36:45
+const total=expected*(scope==='both'?2:1)
+if(width===360)await p.evaluate(async ({config,expected})=>{
+ const {startReview,validate,advance}=await import('./timss-sim/session.mjs')
+ const t=Date.now(),d=expected*60000
+ let s=startReview(config,crypto.randomUUID(),t)
+ const tick=(state,time)=>advance(state,{type:'tick'},time)
+ function checkPart(start){
+   if(!validate(s)||s.deadline!==start+d||tick(s,start+d-1).phase!=='answer')throw Error('wrong deadline')
+   s=tick(s,start+d)
+ }
+ checkPart(t)
+ if(config.scope==='both'){
+   const next=t+d+600000
+   if(tick(s,next).phase!=='break')throw Error('break timer')
+   s=advance(s,{type:'continue',part:0},next)
+   checkPart(next)
+ }
+ if(s.phase!=='complete')throw Error('auto submission')
+},{config:{grade:+grade,scope,mode,set:+set},expected})
 const check=async()=>{const card=p.locator('.ts-duration');assert.ok((await card.innerText()).includes(total.toLocaleString('ar-EG')+' دقيقة'));assert.ok(await card.evaluate(e=>e.scrollWidth<=e.clientWidth+1));assert.equal(await card.locator('.ts-parts').count(),+(scope==='both'))}
 await check();await p.click('[data-ts=ready]');await check();await p.click('[data-ts=setup]');n++
 }

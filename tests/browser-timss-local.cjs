@@ -27,7 +27,7 @@ async function run(base){
     const seq=keys[grade][subject];
     const s=(await saved()).session;
     assert.equal(s.part,part);assert.equal(s.parts[part].answers.length,seq.length);
-    assert.equal(s.deadline-(part?s.parts[part].started:s.started),60000*(scope==='both'?(grade===4?36:45):seq.length*2));
+    assert.equal(s.deadline-(part?s.parts[part].started:s.started),60000*(grade===4?36:45));
     for(const [index,value] of seq.entries()){
       if(grade===8&&subject==='math'&&index>=18){
         await p.fill('.ts-question [name=numeric]',String(value).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]));

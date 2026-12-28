@@ -23,7 +23,7 @@ export function permitted(config,id,previous=[]){
   return model.parts.length===subjects.length&&model.parts.every((part,i)=>{
     const key=subjects[i]+grade;
     if(!targets[key]||part.subject!==subjects[i]||!part.items.length||!part.review||
-       !(part.minutes>0)||(scope==='both'&&part.minutes!==minutes(grade)))return false;
+       part.minutes!==minutes(grade))return false;
     let sum=0;
     for(const code of part.items){
       const q=approvedItems.get(code);

@@ -246,7 +246,7 @@ export function partsFor({grade,scope,mode,set=1,layout,parts:saved}){
   const parts=subjects.map(subject=>localItems(grade,subject,set,layout??(saved?1:currentLayout)));
   return parts.every(items=>items?.length)?parts:[];
 }
-export const reviewMinutes=config=>config.scope==='both'?minutes(config.grade):2*partsFor(config)[0].length;
+export const reviewMinutes=config=>minutes(config.grade);
 
 // Normalised coordinates keep annotations aligned across devices and print.
 export function validInk(value){

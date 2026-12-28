@@ -1,4 +1,4 @@
-const version='qabas-timss-2027-training-729-r18-number-rotation';
+const version='qabas-timss-2027-training-729-r19-grade-duration';
 // Question diagrams are needed by the assessment engine even on the first offline attempt.
 const assessmentQuestionGraphs=[
   'timss4math-source-ch1-19-graph.webp',
