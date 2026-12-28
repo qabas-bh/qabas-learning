@@ -168,11 +168,21 @@ async function phone(browser,base){
     const cache=await page.evaluate(()=>caches.keys());
     assert(cache.some(key=>key.endsWith('qabas-auto-fixture-2')));
     assert(!cache.some(key=>key.endsWith('qabas-auto-fixture-1')));
+    await page.goto(base+'index.html?timssReview=1#qabas-guide');
+    await page.locator('[data-ts-home]').click();
+    await page.locator('.ts-dialog [name=scope]').selectOption('math');
+    await page.locator('.ts-dialog [name=set]').selectOption('2');
+    await page.locator('.ts-dialog [name=mode]').selectOption('strict');
     revision=3;
     await wait(1200);
     const tab=await open(context,base,'#qabas-guide'); // Opening a second window also checks for updates.
     await nextRelease(page,3);await nextRelease(tab,3);
-    assert.equal(await loads(page),initial+2);
+    assert.equal(await loads(page),initial+3);
+    await page.locator('dialog[data-ts-setup][open]').waitFor();
+    for(const [name,value] of Object.entries({grade:'4',scope:'math',set:'2',mode:'strict'}))
+      assert.equal(await page.locator('.ts-dialog [name='+name+']').inputValue(),value);
+    assert.match(await page.locator('.ts-duration').innerText(),/٣٦ دقيقة/);
+    await page.click('[data-ts=close]');
     await context.setOffline(true);
     await page.reload({waitUntil:'domcontentloaded'});await page.locator('#qabasGuideCards .home-card').first().waitFor();
     assert.equal(await marker(page),'3');
@@ -270,17 +280,23 @@ async function installed(base){
     console.log('Installed-app test: Chrome installed the manifest.');
     await cdp.send('PWA.changeAppUserSettings',{manifestId,displayMode:'standalone'});
     const opened=context.waitForEvent('page');
-    await cdp.send('PWA.launch',{manifestId,url:base+'#qabas-guide'});
+    await cdp.send('PWA.launch',{manifestId,url:base+'?timssReview=1#qabas-guide'});
     const page=await opened;await page.waitForURL(url=>url.href.startsWith(base));
     await page.waitForLoadState('domcontentloaded');
     await warm.goto('about:blank');
     await page.waitForFunction(()=>matchMedia('(display-mode: standalone)').matches);
     await active(page);
     await page.evaluate(({key,sample})=>localStorage.setItem(key,sample),{key:sampleKey,sample});
+    await page.locator('[data-ts-home]').click();
+    await page.locator('.ts-dialog [name=grade]').selectOption('8');
+    await page.locator('.ts-dialog [name=scope]').selectOption('science');
     const before=await page.evaluate(()=>performance.timeOrigin);
     revision=2;await wait(1500);
     await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
     await nextRelease(page,2);
+    await page.locator('dialog[data-ts-setup][open]').waitFor();
+    assert.match(await page.locator('.ts-duration').innerText(),/٤٥ دقيقة/);
+    assert.equal(await page.locator('.ts-dialog [name=scope]').inputValue(),'science');
     const after=await page.evaluate(()=>performance.timeOrigin);assert(after>before);
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),sampleKey),sample);
     assert.equal(await page.locator('#qbUpdate').count(),0);

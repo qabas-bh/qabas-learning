@@ -15,11 +15,15 @@
   const isBusy=()=>{
     if (document.readyState==='loading' || printing || Date.now()-lastInteraction<1200) return true;
     if (window.QabasPwaActivityBusy?.()) return true;
-    if (hasVisible('dialog[open]:not([data-ts-saved]), #qbJourney, [data-experiment], #math4Question[data-question], .worksheet, #dive:not(.hidden), #play:not(.hidden), #result:not(.hidden), [aria-busy="true"]')) return true;
+    if (hasVisible('dialog[open]:not([data-ts-saved]):not([data-ts-setup]), #qbJourney, [data-experiment], #math4Question[data-question], .worksheet, #dive:not(.hidden), #play:not(.hidden), #result:not(.hidden), [aria-busy="true"]')) return true;
+    if (hasVisible('dialog[open][data-ts-setup]')) {
+      if (!window.QabasTimssSetup?.()) return true;
+      try { sessionStorage.getItem(viewKey); } catch { return true; }
+    }
     if (document.body?.matches('.qprint-active,.qb-print,.print-worksheet')) return true;
     for (const field of editedFields) {
       if (!field.isConnected) editedFields.delete(field);
-      else if (visible(field)) return true;
+      else if (visible(field) && !field.matches('dialog[data-ts-setup] select')) return true;
     }
     return false;
   };
@@ -48,6 +52,7 @@
       view=JSON.parse(raw);
     }catch{return;}
     if(view?.url!==location.href || Date.now()-view.time>120000)return;
+    if(view.setup)window.dispatchEvent(new CustomEvent('qabas-restore-setup',{detail:view.setup}));
     const viewReady=Date.now();
     if(view.top>0)requestAnimationFrame(()=>{
       if(!scrollY && lastInteraction<=viewReady)window.scrollTo(0,view.top);
@@ -67,7 +72,7 @@
     if (!pendingReload || reloading || (!held && isBusy())) return;
     reloading=true;
     try{
-      sessionStorage.setItem(viewKey,JSON.stringify({url:location.href,top:scrollY,time:Date.now(),announce}));
+      sessionStorage.setItem(viewKey,JSON.stringify({url:location.href,top:scrollY,time:Date.now(),announce,setup:window.QabasTimssSetup?.()}));
     }catch{ /* Native reload still restores the current URL when storage is unavailable. */ }
     location.reload();
   }
@@ -180,6 +185,7 @@
   window.addEventListener('focus',checkForUpdate);
   window.addEventListener('pageshow',event=>{
     if (event.persisted && held) release(held.id);
+    if (event.persisted && previousController && workers.controller && previousController!==workers.controller) pendingReload=true;
     checkForUpdate();
   });
   window.addEventListener('online',()=>{

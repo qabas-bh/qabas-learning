@@ -227,6 +227,7 @@ function render(next){
       body+='<p>حُفظت الإجابات محليًا · عدد الإجابات المسجّلة '+ar(count)+' · لم تتغيّر مؤشرات تقدّمك.</p>'+button('close','العودة','primary')+entry();break}
   }
   dialog.innerHTML='<div class="ts-brand"><b>'+title+'</b><span>'+(preview?'تدريب قَبَس':s&&s.edition!==edition?'النموذج السابق':'قَبَس ٢٠٢٧')+'</span></div><div data-notice role="status"></div>'+body;
+  dialog.toggleAttribute('data-ts-setup',next==='setup'&&!dirty&&!state);
   dialog.toggleAttribute('data-ts-saved',next==='complete'||next==='incomplete');
   if(next==='setup'){refreshSets();find('[data-length]').innerHTML=lengthText();}
   let lines=state?.parts[state.part].answers[state.index]?.lines||[];
@@ -341,6 +342,19 @@ function changed({target:t}){
     {refreshSets();find('[data-length]').innerHTML=lengthText();}
   }
 }
+// Reopen only the configuration screen, never start or resume an attempt on update.
+window.addEventListener('qabas-restore-setup',({detail})=>{
+  const {grade,scope,mode,set}=detail;
+  if(![4,8].includes(grade)||!['both','math','science'].includes(scope)||!['training','strict'].includes(mode))return;
+  bankReady.then(()=>{
+    if(dialog||QabasRoles.role!=='student'||slot()!==detail.slot)return;
+    try{if(read(slot()).session)return;}catch{return;}
+    config={grade,scope,mode,set:Number(set)||1};
+    openView();
+  });
+});
+window.QabasTimssSetup=()=>dialog?.matches('[open][data-ts-setup]')&&current()&&!dirty&&!state?
+  {slot:key,grade:config.grade,scope:config.scope,mode:config.mode,set:config.set}:null;
 function openView(){
   if(dialog||QabasRoles.role!=='student')return;
   key=slot();
