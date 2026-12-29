@@ -1,5 +1,5 @@
-// IEA released items. Local Arabic translations for review. See docs/timss-2027/cycle-weights.csv.
-export const numbers=[
+// IEA released items. Local Arabic translations with checked source IDs, pages and keys. See docs/timss-2027/cycle-weights.csv.
+const records=[
   {
     "id": "M032643",
     "cycle": 2003,
@@ -754,3 +754,202 @@ export const replacements={
     {}
   ]
 };
+
+// Historical source coordinates and reviewed Arabic payload. Do not auto-sign new rows.
+const evidence={
+ "M032643": [
+  2003,
+  116,
+  "C",
+  "85c82c64dc3236133434daeda0c35f2aa38914a0b817d90fd443105bec5083bb"
+ ],
+ "M032609": [
+  2003,
+  126,
+  "D",
+  "0bd87fdf294a80f895ab400774fd744100d7fdfad2e1c100053a80b08a9e4cd6"
+ ],
+ "M022198": [
+  2003,
+  113,
+  "D",
+  "e6baad395704e3c62f735701e679c782ca14d6ab02f57f8b6d8f7be7b2540d0e"
+ ],
+ "M022144": [
+  2003,
+  112,
+  "D",
+  "97f7fbba592cdaefea598e94014e349a53ea84c3815a7366ecca440a44aafe34"
+ ],
+ "M022139": [
+  2003,
+  117,
+  "C",
+  "ee8ab9574561771afa5ad0bd83183586eb6986c614990faf880ca85e1dbb542c"
+ ],
+ "M032228": [
+  2003,
+  122,
+  "C",
+  "a5d85828c0f08d8c02c524ecc0e793ea2437111b430904495e09cdddb47a79cf"
+ ],
+ "M032612": [
+  2003,
+  115,
+  "A",
+  "21fceed3dadee73edde14bb5201d32221523d5441fa17d809f8f203691415cc4"
+ ],
+ "M032690": [
+  2003,
+  127,
+  "A",
+  "6076b34b9b72ec3115cd4c9d392922de5e39515a500d9d6683a10df209782a27"
+ ],
+ "M022104": [
+  2007,
+  51,
+  "D",
+  "e5f4340c272834432a51713c6db55565793a79a5112a12e0c33197471726f08c"
+ ],
+ "M032523": [
+  2007,
+  61,
+  "B",
+  "234cc3683de2c9518c410646e2e2a0fb9b6a823ea26a696502bcfaff646dd051"
+ ],
+ "M022191": [
+  2003,
+  102,
+  "A",
+  "60d97a122a51cea2e01529b01b792b0e85154d908d49ac5064f0d6d0b5f4c90b"
+ ],
+ "M012004": [
+  2003,
+  121,
+  "D",
+  "a8dd94f80840ff97356f4daca353057f03dcb4601e4bba829ac24ccba98e7578"
+ ],
+ "M032525": [
+  2007,
+  64,
+  "A",
+  "46f55c43a645cc081d1f6600f096442fcca967d629993ecd627e9990f4dd4fc1"
+ ],
+ "M012028": [
+  2003,
+  128,
+  "C",
+  "f317a2da748ded099ab858cfca8fcbe40d2d30c45d49c1520afbc437aef58594"
+ ],
+ "M022066": [
+  2007,
+  16,
+  "D",
+  "519240920646f283999dd93510712dc8c52b9ea0dd2eb9db2eec379efa62aa9c"
+ ],
+ "M052216": [
+  2011,
+  26,
+  "B",
+  "3a5274b18a2a605f4ca988da912d1cb69c91916c3d466ff6aade7cf570a8738b"
+ ],
+ "M042039": [
+  2007,
+  30,
+  "A",
+  "0dd14db67739fa7f007571683fb92932d4ed06ce21f3272b609e5ea695c88bff"
+ ],
+ "M042055": [
+  2007,
+  29,
+  "B",
+  "e74f42a7a0ff5c6051c8ba8f0fda34562c6b32af858c7e15c1aa326839f07c75"
+ ],
+ "M042022": [
+  2007,
+  69,
+  "C",
+  "f19a42925de359ddad62d7e5fa07095217b9a2b76173c1f63ae666ee7f173c4d"
+ ],
+ "M022194": [
+  2003,
+  129,
+  "D",
+  "12c73ed2305110ef0cdf4e20f80ec406fb17bd221f8b9caad7f4f2840c372a1b"
+ ],
+ "M042032": [
+  2011,
+  18,
+  "B",
+  "9df850ff4b54aa545e12b311fe83178bb9f97f25ef7cef361fb59f5a1e94e874"
+ ],
+ "M032094": [
+  2011,
+  6,
+  "A",
+  "009733584507d442e4206aaccfc5501bb178aaa9d453102b044126d42a27cd7c"
+ ],
+ "M032701": [
+  2007,
+  62,
+  "C",
+  "c8c8981c3eec512796451dc261b9b44b362d0a9ed982f6ba4aa7b6d8bc0a8eda"
+ ],
+ "M032704": [
+  2007,
+  63,
+  "B",
+  "c9406024a42b1f91286ea6c554acab2d9ac51c9fa8e8a543e89b5f0d1d8572f8"
+ ],
+ "M032626": [
+  2011,
+  9,
+  "D",
+  "0bf90c696b174d65a8d860743ba59d73453f753af3ce51a5ace709293b2fbda3"
+ ],
+ "M042001": [
+  2007,
+  68,
+  "B",
+  "af740257e02071ff97492ca6d11a2bc047ff64d0dc032a4131cb073322812bd8"
+ ],
+ "M032166": [
+  2011,
+  7,
+  "B",
+  "ab518af1686cb74cc2f025e7ec36ddbc8a42cfb71861e1e06cb3e8fb51d96c04"
+ ],
+ "M052228": [
+  2011,
+  27,
+  "D",
+  "77d39557f0acc4a9c206c6df5d7d63b13c16b34b09d16a58614ae5d27f977ed8"
+ ],
+ "M032160": [
+  2007,
+  117,
+  "D",
+  "b8b75e417cb1957efa7ddfa9fa55eefc65407992243ece8a9091234e6844ab62"
+ ],
+ "M032529": [
+  2007,
+  128,
+  "B",
+  "e1f5c13dab77e4bcae09fd2a998d6fd54ba439e4f8224f36452822e525af7afa"
+ ]
+};
+export const numbers=records.map(row=>{
+  const proof=evidence[row.id];
+  Object.freeze(row.options);
+  if(!proof)return Object.freeze(row);
+  const [year,page,key]=proof;
+  const url=year===2007?'https://timssandpirls.bc.edu/timss2007/PDF/T07_G8_Released_Items_MAT.zip':
+    'https://nces.ed.gov/timss/pdf/TIMSS'+year+'_G8_Math.pdf#page='+page;
+  if(row.cycle!==year||row.page!==page||'ABCD'[row.answer]!==key)return Object.freeze(row);
+  return Object.freeze({...row,timssPublication:Object.freeze({verified:true,itemId:row.id,year,url,relationship:'translation',
+    translationReference:'قَبَس · '+row.id+' · PDF '+page+' · '+row.cell})});
+});
+export async function confirmedNumber(row,hash){
+  const {timssPublication,...payload}=row;
+  return !!timssPublication && evidence[row.id]?.[3]===await hash(new TextEncoder().encode(JSON.stringify(payload)));
+}

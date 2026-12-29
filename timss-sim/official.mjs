@@ -27,7 +27,7 @@ export function permitted(config,id,previous=[]){
     let sum=0;
     for(const code of part.items){
       const q=approvedItems.get(code);
-      if(!q||q.code!==code||used.has(code)||q.grade!==grade||q.subject!==subjects[i]||
+      if(!q||globalThis.QabasQuestionSources?.classify?.(q)!=="original"||q.code!==code||used.has(code)||q.grade!==grade||q.subject!==subjects[i]||
         q.kind!=='released-original'||!q.cycle||!q.sourcePage||!q.textReview||
         !/^https:\/\/(nces\.ed\.gov|timssandpirls\.bc\.edu|www\.iea\.nl)\//.test(q.url)||
         !q.permission?.evidence||q.permission.webArabicOffline!==true||

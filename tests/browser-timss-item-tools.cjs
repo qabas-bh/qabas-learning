@@ -10,7 +10,7 @@ module.exports=async base=>{
  await p.goto(base+'index.html?timssReview=1#learning-hub~test');
  await p.click('[data-ts-open]');await p.waitForSelector('.ts-dialog [name=set]');
  const result=await p.evaluate(async()=>{
-   const {localItems,bankReady}=await import('./timss-sim/local-review.mjs');
+   const {archivedItems:localItems,bankReady}=await import('./timss-sim/local-review.mjs');
    const {permissions}=await import('./timss-sim/devices.mjs');
    const {startReview,advance,validate}=await import('./timss-sim/session.mjs');
    await bankReady;
@@ -26,14 +26,11 @@ module.exports=async base=>{
      }
    }
    for(const layout of [1,2]){
-     let s=startReview({grade:4,scope:'math',mode:'training',set:14,layout},crypto.randomUUID(),1000);
-     const act=(type,value,t)=>advance(s,{type,value,index:s.index,part:s.part},t);
-     s=act('go',13,1001);
-     if(s.parts[0].ids[13]!=='timss4math-source-memo1-data-1')throw Error('order');
-     s=act('select','إجابة محفوظة',1002);
-     s=JSON.parse(JSON.stringify(s));
-     if(!validate(s)||s.parts[0].answers[13]!=='إجابة محفوظة')throw Error('restore');
-     if(act('select',{text:'',lines:['1,2 3,4']},1003)!==s)throw Error('ink bypass');
+     const cfg={grade:4,scope:'math',mode:'training',set:14,layout};
+     if(localItems(4,'math',14,layout)[13].id!=='timss4math-source-memo1-data-1')throw Error('order');
+     let blocked=false;
+     try{startReview(cfg,crypto.randomUUID(),1000)}catch{blocked=true}
+     if(!blocked)throw Error('non-original archive resumed');
    }
    const active=startReview({grade:4,scope:'math',mode:'training',set:6,layout:4},crypto.randomUUID(),1000);
    if(advance(active,{type:'select',index:0,part:0,value:{text:'',lines:['1,2 3,4 5,6']}},1001)!==active)throw Error('freehand bypass');

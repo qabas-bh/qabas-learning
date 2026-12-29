@@ -1,4 +1,4 @@
-import {bankReady,partsFor,preview,reviewEdition,sheet,validInk} from './local-review.mjs';
+import {bankReady,archivedParts,preview,reviewEdition,sheet,validInk} from './local-review.mjs';
 
 const ar=x=>String(x).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -33,7 +33,7 @@ export function moderated(q,value,r){
 }
 function answers(s){
   const rows=[];
-  const parts=partsFor(s);
+  const parts=archivedParts(s);
   check(s.phase==='complete'&&s.edition===reviewEdition&&parts.length);
   parts.forEach((items,p)=>items.forEach((q,i)=>{
     const value=s.parts[p].answers[i];
@@ -50,7 +50,7 @@ async function fingerprint(packet){
 }
 function resolve(p){
   check(p.kind===version&&typeof p.attempt==='string'&&p.attempt.length<=90&&Number.isSafeInteger(p.revision)&&p.revision>=0);
-  const pool=partsFor({grade:p.grade,scope:p.scope,set:p.set,layout:p.layout??2,mode:'training'}).flat();
+  const pool=archivedParts({grade:p.grade,scope:p.scope,set:p.set,layout:p.layout??2,mode:'training'}).flat();
   check(Array.isArray(p.answers)&&p.answers.length&&p.answers.length<=pool.length);
   const ids=new Set();
   return p.answers.map(({id,value})=>{

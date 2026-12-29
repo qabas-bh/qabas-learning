@@ -120,11 +120,11 @@ export async function assemble(grade,subject,pool,publication){
     const q=matches[0],code=published||id;
     const numeric=q.type==='short-answer'&&q.answerRule?.[0]==='number'&&/^\d{1,8}$/.test(q.answerRule[1]);
     if((published&&publication(q)?.itemId!==published)||q.grade!==grade||
-       q.sourceType!=='official'||(!numeric&&(q.type!=='choice'||![3,4].includes(q.options.length)||
+       (!numeric&&(q.type!=='choice'||![3,4].includes(q.options.length)||
        !Number.isInteger(q.answer)||!q.options[q.answer])))throw Error(code);
     const raw=JSON.stringify([q.id,q.grade,q.prompt,q.options,q.answer,q.type,q.timssPublication,q.sourceGraph?.src,q.lessonId,q.skill,q.explanation,q.domain,q.cognitive,q.lesson,q.table,q.sourceLabel,q.page,...(numeric?[q.answerRule,q.correctAnswer]:[])]);
     if(await hash(new TextEncoder().encode(raw))!==fingerprint)throw Error(code);
-    list.push(Object.freeze({id:code,localId:id,grade,subject,page:q.page,sourceLabel:q.sourceLabel,table:q.table,points:1,
+    list.push(Object.freeze({id:code,localId:id,timssPublication:q.timssPublication,grade,subject,page:q.page,sourceLabel:q.sourceLabel,table:q.table,points:1,
       prompt:q.prompt,options:Object.freeze(numeric?[]:[...q.options]),type:numeric?"number":q.type,answer:numeric?Number(q.answerRule[1]):q.answer,
       graph:q.sourceGraph?await verifiedGraph(q.sourceGraph.src,graphHash):null,domain:q.domain,cognitive:q.cognitive,lesson:q.lesson,
       lessonId:q.lessonId,skill:q.skill,explanation:q.explanation}));
@@ -132,6 +132,20 @@ export async function assemble(grade,subject,pool,publication){
   return Object.freeze(list);
 }
 const catalog=new Map();
+// Raw bank rows retain provenance that is lost when adapting an answer for display.
+const sources=new Map();
+export function sourceClass(item){
+  const source=sources.get(item?.localId||item?.id);
+  try{return source?globalThis.QabasQuestionSources.classify(source):'review'}catch{return 'review'}
+}
+export function originalItem(item){
+  try{
+    return sourceClass(item)==='original'&&globalThis.QabasQuestionSources.classify(item)==='original';
+  }catch{return false}
+}
+function eligible(items){
+  return Array.isArray(items)&&items.length>0&&items.every(originalItem);
+}
 export const currentLayout=4;
 const archivedBlueprint=new Map();
 const balanced=new Map();
@@ -145,12 +159,13 @@ async function prepareBlueprint(key,subject,pool){
   const {default:data}=await import('./blueprint-data.mjs');
   const {fingerprint}=await import('./review-forms.mjs');
   const plan=data[key];
-  const source=new Map(pool.filter(q=>q.sourceType==='official').map(q=>[q.id,q]));
+  const source=new Map(pool.map(q=>[q.id,q]));
   if(key==='math8'){
     const extras=assessmentScopedPool({path:'timss8math',semester:0},'practice');
     for(const q of extras){
-      if(/^timss8math-approved-extra-2-[134]$/.test(q.id)&&QabasQuestionSources.matches(q,'original'))
-        source.set(q.id,q);
+      if(/^timss8math-approved-extra-2-[134]$/.test(q.id)){
+        source.set(q.id,q);sources.set(q.id,q);
+      }
     }
   }
   const rows=plan.items.map(([id])=>source.get(id));
@@ -164,7 +179,8 @@ async function prepareBlueprint(key,subject,pool){
       domain:domains[key][contentIndex],sourceLabel:q.sourceLabel||row.sourceLabel||'مصدر تعليمي معتمد'});
   });
   archivedBlueprint.set(key,plan.forms.map(indices=>Object.freeze(indices.map(i=>items[i]))));
-  const {numbers,replacements}=await import('./released-numbers.mjs');
+  const {numbers,replacements,confirmedNumber}=await import('./released-numbers.mjs');
+  if(key==='math8')for(const row of numbers)if(await confirmedNumber(row,hash))sources.set(row.id,row);
   const seen=new Set();
   const forms=plan.forms.map((indices,set)=>{
     const changes=replacements[key][set];
@@ -210,7 +226,7 @@ async function extend(key,subject,pool){
   await Promise.all(assignments[key].map(async ([digest,ids],index)=>{
     try{
       const rows=ids.map(id=>lookup.get(id));
-      if(rows.some(q=>q?.sourceType!=='official')||
+      if(rows.some(q=>!q)||
          await hash(new TextEncoder().encode(JSON.stringify(rows.map(fingerprint))))!==digest)throw Error('changed bank');
       catalog.set(key+':'+(index+2),Object.freeze(rows.map(q=>adapt(q,subject))));
     }catch(e){console.warn(key,index+2,e.message)}
@@ -220,6 +236,7 @@ export const bankReady=preview?Promise.all(Object.keys(layouts).map(async key=>{
     const grade=Number(key.slice(-1)),subject=key.slice(0,-1);
     try{
       const pool=assessmentScopedPool({path:'timss'+grade+subject,semester:0},'paper');
+      for(const row of pool)sources.set(row.id,row);
       await extend(key,subject,pool);
       catalog.set(key,await assemble(grade,subject,pool,QabasQuestionSources.verifiedPublication));
       await prepareBlueprint(key,subject,pool);
@@ -227,7 +244,7 @@ export const bankReady=preview?Promise.all(Object.keys(layouts).map(async key=>{
   })):Promise.resolve();
 
 // Keep previously saved attempts in the order recorded when they started.
-export function localItems(grade,subject,set=1,layout=currentLayout){
+export function archivedItems(grade,subject,set=1,layout=currentLayout){
   if(layout===3)return archivedBlueprint.get(subject+grade)?.[set-1];
   if(layout===currentLayout)return balanced.get(subject+grade)?.[set-1];
   if(layout!==1&&layout!==2)return;
@@ -239,11 +256,19 @@ export function localItems(grade,subject,set=1,layout=currentLayout){
   result[1]=partner[1];
   return Object.freeze(result);
 }
-export function partsFor({grade,scope,mode,set=1,layout,parts:saved}){
+export function localItems(...args){
+  const items=archivedItems(...args);
+  return eligible(items)?items:undefined;
+}
+export function partsFor(config){
+  const parts=archivedParts(config);
+  return parts.every(eligible)?parts:[];
+}
+export function archivedParts({grade,scope,mode,set=1,layout,parts:saved}){
   if(!Number.isInteger(set)||set<1||!preview||![4,8].includes(grade)||!['training','strict'].includes(mode)||
      !['math','science','both'].includes(scope))return [];
   const subjects=scope==='both'?['math','science']:[scope];
-  const parts=subjects.map(subject=>localItems(grade,subject,set,layout??(saved?1:currentLayout)));
+  const parts=subjects.map(subject=>archivedItems(grade,subject,set,layout??(saved?1:currentLayout)));
   return parts.every(items=>items?.length)?parts:[];
 }
 export const reviewMinutes=config=>minutes(config.grade);
