@@ -99,7 +99,43 @@
   const expandedPlaceValue=value=>'<div class="qview-expanded-card"><bdi class="qview-expanded-math" dir="ltr">'+
     expandedNumberText(value)+'</bdi></div>';
 
+  // Structured expressions are opt-in. Legacy text only accepts bounded numeric tokens.
+  function mathNode(node){
+    if(typeof node==='string'||typeof node==='number')return escape(digits(node));
+    if(!node||typeof node!=='object')throw TypeError('math node');
+    const render=mathNode;
+    switch(node.kind){
+      case 'fraction':{
+        const a=render(node.top),b=render(node.bottom);
+        return '<span class="math4-fraction" role="math" dir="ltr"><span>'+a+'</span><span>'+b+'</span></span>';
+      }
+      case 'mixed':return '<span class="math4-mixed" dir="ltr">'+render(node.whole)+' '+render(node.part)+'</span>';
+      case 'power':return '<bdi class="qb-power" dir="'+(node.dir==='ltr'?'ltr':'rtl')+'">'+render(node.base)+'<sup dir="ltr">'+render(node.exponent)+'</sup></bdi>';
+      case 'root':return '<bdi dir="ltr">√<span style="text-decoration:overline">'+render(node.value)+'</span></bdi>';
+      case 'row':return '<bdi dir="'+(node.dir==='ltr'?'ltr':'rtl')+'">'+node.items.map(render).join(' ')+'</bdi>';
+      default:throw TypeError('math kind');
+    }
+  }
+  function mathMarkup(html,question={}){
+    if(question.mathNotation==='literal')return html;
+    return String(html).split(/(<[^>]*>)/u).map(chunk=>{
+      if(chunk.startsWith('<'))return chunk;
+      return chunk.replace(/(?:https?:\/\/|www\.)\S+|(?<![\p{L}\p{N}./⁄:ـ])(?:([٠-٩0-9]+)\u00a0)?([٠-٩0-9]+|[□▢☐])[/⁄]([٠-٩0-9]+|[□▢☐])(?![\p{L}\p{N}/⁄:]|\.[\p{L}\p{N}])|(\([−+-]?[٠-٩0-9]+[سصعنبكأxyz]?(?:[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\)|(?:سم|ملم|كم|مم|م)|[٠-٩0-9]*[سصعنبكأxyz]|[٠-٩0-9]+)(?:\^([−+-]?[٠-٩0-9]+)|([⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))(?![\p{N}^/٫])/gu,
+        (raw,whole,top,bottom,base,exp,raised)=>{
+          if(base){
+            const exponent=exp||Array.from(raised,c=>'0123456789−+'['⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺'.indexOf(c)]).join('');
+            const dir=question.mathDirection||(/[xyz]/.test(base)?'ltr':'rtl');
+            if(base.startsWith('('))return '<bdi class="qb-power" dir="'+dir+'">('+(/^[−+-]/.test(base[1])?'<bdi dir="ltr">'+digits(base.slice(1,-1))+'</bdi>':mathMarkup(base.slice(1,-1),question))+')<sup dir="ltr">'+escape(digits(exponent))+'</sup></bdi>';
+            return mathNode({kind:'power',base,exponent,dir});
+          }
+          if(!top||question.fractionNotation==='literal')return raw;
+          const part={kind:'fraction',top,bottom};
+          return mathNode(whole?{kind:'mixed',whole,part}:part);
+        });
+    }).join('');
+  }
   function embeddedMarkup(value,question={},mode='prompt') {
+    value=mathMarkup(value??'',question);
     const text=String(value??'');
     const expanded=question.mathNotation==='expanded-place-value';
     if (!expanded&&!text.match(answerSlots)) return text;
@@ -249,7 +285,97 @@
       (disabled?' disabled':'')+'>'+(globalThis.QabasIcons?.action('check')||'')+confirmAnswerLabel+'</button>';
   }
 
-  globalThis.QabasQuestionView=Object.freeze({label,number,prompt,rawSource,embeddedMarkup,embeddedText,
+  function listFields(q){
+    const rule=q?.answerRule;
+    if(!['list','any-list'].includes(rule?.[0]))return null;
+    const size=rule[0]==='list'?rule.length-1:rule[1].length;
+    if(size<2||size>12)return null;
+    const labels={
+      'timss8math-source-g8-enrichment-028-90':['الكيس الأول','الكيسان معًا'],
+      'timss8math-source-g8-enrichment-002-01':['المحيط','المساحة'],
+      'timss8math-source-g8-enrichment-016-59':['س','ص'],
+      'timss8math-source-g8-enrichment-018-65':['الإحداثي السيني','الإحداثي الصادي']
+    }[q.id];
+    return {names:labels||Array.from({length:size},(_,i)=>'القيمة '+digits(i+1)),kind:'list',
+      prefix:[q.grade,q.subject,q.id].map(encodeURIComponent).join(':'),
+      pack:values=>values.every(x=>!x.trim())?'':values.join('؛'),
+      unpack:value=>String(value??'').replace(/^\(([^()]+)\)$/,'$1').split(/[،,؛;]/).map(v=>v.trim())};
+  }
+  function listPrompt(text){
+    return String(text).replace(' افصل بين الأعداد بفاصلة عربية.','').replace(' افصل بين القيم بفاصلة عربية.','')
+      .replace('، مفصولة بفاصلة عربية.','.').replace('، مفصولتين بفاصلة.','.').replace('، وافصل بينها بفواصل.','.').replace('، وافصل بينهما بفاصلة.','.')
+      .replace(' اكتب كسرًا باستعمال /.','').replace(' افصل بين الأعداد بفاصلة.','').replace('، وافصل بينها بفاصلة.','.').replace('، واكتب القيمتين بالترتيب مفصولتين بفاصلة.','.');
+  }
+  // Numbers are zero-based response indices. Strings are immutable stimulus cells.
+  function responseGrid(id,parts,controls,source){
+    let rows,heading=true;
+    const names=parts.map(p=>p.prompt);
+    const byRow=(left,right)=>[[left,right],...names.map((name,i)=>[name,i])];
+    switch(id){
+      case 'timss8math-source-g8-enrichment-013-46':
+        rows=[['س','−٢',1,'٢'],['ص',0,'٠',2]];heading=false;break;
+      case 'timss4math-source-memo1-data-1':
+      case 'timss4math-data-source-92-1':
+        rows=[['الفئة','يرتدون قبعة','دون قبعة'],['الفتيان',0,1],['الفتيات',2,3]];break;
+      case 'timss4math-source-memo1-data-2':
+        rows=[['نوع البيتزا','صغير','وسط','كبير'],['الجبنة',0,'',''],['المشروم','',1,2],['الخضار',3,'','']];break;
+      case 'timss4math-source-memo2-shapes-1':
+        rows=[['الأضلاع','له ٤ أضلاع','ليس له ٤ أضلاع'],['جميعها بالطول نفسه','أ، و',0],['ليست جميعها بالطول نفسه',1,2]];break;
+      case 'timss4math-source-memo2-shapes-2':rows=byRow('الخاصية','رمز الشكل');break;
+      case 'timss4math-source-memo2-shapes-9':rows=[['الزاوية','نوع الزاوية'],['أ','قائمة'],['ب',0],['ج',1],['د',2]];break;
+      case 'timss4math-source-memo2-shapes-12':rows=byRow('الشكل','العدد');break;
+      case 'timss4math-source-memo2-shapes-15':rows=byRow('المخطط','حالة الصندوق بعد الطي');break;
+      case 'timss4math-source-memo2-measure-18':rows=byRow('القياس','الوحدة');break;
+      case 'timss4math-algebra-source-118-3':rows=[['أ','ب'],['٢',0],['٥',1]];break;
+      case 'timss4math-algebra-source-129-14':rows=[['الشكل','عدد الدوائر'],['٤',0],['٥',1],['١٠',2]];break;
+      case 'timss4math-approved-extra-152-15':
+        rows=[['الدراجة / الساعات','٣','٤','٥','٦'],['الجبلية',0,1,2,3],['السباق',4,5,6,7]];break;
+      case 'timss8math-source-g8-enrichment-019-67':
+        rows=[['الشكل','١','٢','٣','٤'],['عدد المستطيلات الصغيرة','٢','٤','٨',0]];break;
+      case 'timss4science-guide-source-102-5':rows=byRow('الآلة البسيطة','رمز الصورة');break;
+      case 'timss4science-source-g4s-paper-03-05':rows=byRow('المادة','حالة المادة');break;
+      case 'timss4science-source-g4s-paper-06-10':rows=byRow('الصفة','الحيوان');break;
+      case 'timss4science-source-g4s-paper-02-10':rows=byRow('الحيوان','التصنيف');break;
+      case 'timss4science-source-g4s-timss-06-02':rows=byRow('المصدر','نوع الماء');break;
+      case 'timss4science-source-g4s-timss-06-12':rows=byRow('المصدر','مصدر طاقة؟');break;
+      case 'timss8math-source-g8-enrichment-025-82':rows=byRow('العبارة','الإجابة');break;
+      case 'timss8math-source-g8-enrichment-025-83':rows=byRow('العبارة','الإجابة');break;
+      case 'timss8science-source-paper-2-2':
+      case 'timss8science-source-paper-8-2':
+      case 'timss8science-source-guide-7-6':rows=byRow('المادة','نوع المادة');break;
+      case 'timss8science-source-paper-10-2':rows=byRow('السائل','حمضي ويتفاعل مع القاعدة؟');break;
+      case 'timss8science-source-paper-24-3':rows=byRow('المرض','مسبّب المرض');break;
+      case 'timss8science-source-paper-5-2':
+      case 'timss8science-source-guide-12-16':rows=byRow('السائل','لون الكاشف');break;
+      case 'timss8science-source-guide-13-17':rows=byRow('المحلول','التصنيف');break;
+      default:{
+        if(!source?.some(row=>row.some(v=>String(v).includes('□'))))return null;
+        let n=0;
+        rows=source.map(row=>row.map(v=>String(v).includes('□')?
+          String(v).split('□').flatMap((s,i)=>i?[n++,s]:[s]):String(v)));
+      }
+    }
+    const used=new Set();
+    function cell(v){
+      if(Array.isArray(v))return v.map(cell).join('');
+      if(typeof v!=='number')return escape(v);
+      if(used.has(v)||!controls[v])throw Error('Invalid response grid '+id);
+      used.add(v);
+      return '<div class="qb-cell" data-grid-index="'+v+'">'+controls[v]+'</div>';
+    }
+    const html=rows.map((row,i)=>'<tr>'+row.map((v,j)=>{
+      const label=(heading&&!i)||!j;
+      return label?'<th scope="'+(j?'col':'row')+'">'+cell(v)+'</th>':'<td>'+cell(v)+'</td>';
+    }).join('')+'</tr>').join('');
+    const instructions=id==='timss4math-source-memo1-data-3'?'<ul>'+names.map(name=>'<li>'+escape(name)+'</li>').join('')+'</ul>':'';
+    return instructions+'<div class="qb-grid-scroll"><table dir="rtl" class="qb-answer-grid" aria-label="جدول الإجابة"><tbody>'+html+'</tbody></table></div>'+
+      controls.filter((_,i)=>!used.has(i)).join('');
+  }
+  function gridOrder(a,b){
+    const index=node=>Number(node.closest('[data-grid-index]')?.dataset.gridIndex??Infinity);
+    return index(a)-index(b);
+  }
+  globalThis.QabasQuestionView=Object.freeze({responseGrid,gridOrder,listFields,listPrompt,mathNode,mathMarkup,label,number,prompt,rawSource,embeddedMarkup,embeddedText,
     placeValueTerms,expandedNumberText,expandedPlaceValue,slotMarker,markerWidth,answerStyle,paperSpace,textRows,image,confirmAnswerLabel,confirmAnswerButton,
     get comparisonInstruction(){return globalThis.QabasQuestionInstructions.response.symbol;},
     comparisonPart,comparison,comparisonGlyph});

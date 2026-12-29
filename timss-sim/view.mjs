@@ -180,7 +180,7 @@ function controls(type,choices,i,value){
       (n<3?'<button type="button" data-ts="down" aria-label="خفض '+choices[k]+'">↓</button>':'')+'</li>').join('')+
       '</ol>'+button('accept-order','اعتماد الترتيب المعروض')+button('clear-order','مسح الترتيب');
   }
-  return '<div class="ts-choices '+(choices.length===2?'pair':choices.some(v=>String(v).length>26)?'long':'')+'">'+choices.map((v,k)=>'<label><input type="radio" name="response" data-index="'+i+'" value="'+k+'" '+(value===k?'checked':'')+'><span class="ts-letter">'+('أبجدهوز'[k]||ar(k+1))+'</span><span>'+v+'</span></label>').join('')+'</div>';
+  return '<div class="ts-choices '+(choices.length===2?'pair':choices.some(v=>String(v).length>26)?'long':'')+'">'+choices.map((v,k)=>'<label><input type="radio" name="response" data-index="'+i+'" value="'+k+'" '+(value===k?'checked':'')+'><span class="ts-letter">'+('أبجدهوز'[k]||ar(k+1))+'</span><span>'+QabasQuestionView.mathMarkup(v)+'</span></label>').join('')+'</div>';
 }
 function move(from,to){
   const i=state.index;
@@ -195,20 +195,71 @@ function centerNav(){
     nav.scrollLeft+=el.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-el.offsetWidth)/2;
   }
 }
+function listSpec(s,k){
+  if(s.edition!==reviewEdition)return null;
+  const q=itemsFor(s,s.parts[s.part].subject)[k];
+  if(q.type==='written'){
+    const parts=assessmentCompound(q)?.parts;
+    if(permissions(s.grade,s.parts[s.part].subject,q).plot||!parts||parts.length<2||parts.some(p=>p.drawing||p.digital||p.chartIndex!=null))return null;
+    const names=parts.map(p=>math4Display(p.prompt));
+    const prefix=[q.grade,q.subject,q.localId].map(encodeURIComponent).join(':');
+    const label=i=>'['+ar(i+1)+'] ';
+    const choices=q.localId==='timss4math-source-memo2-decimals-9'?parts[0].options:null;
+    return {id:q.localId,parts,source:assessmentCompound(q)?.table,names,prefix,written:true,choices,number:parts.map(p=>p.number!==undefined),
+      pack:values=>values.some(v=>v.trim())?values.map((v,i)=>label(i)+v.replace(/[\r\n]+/g,' ')).join('\n'):'',
+      unpack:value=>{
+        if(!value)return names.map(()=>'');
+        const rows=String(value).split('\n');
+        if(rows.length!==names.length||!rows.every((v,i)=>v.startsWith(label(i))))return null;
+        return rows.map((v,i)=>v.slice(label(i).length));
+      }};
+  }
+  return q.type==='short-answer'?QabasQuestionView.listFields(q):null;
+}
+function complete(s,v,k){
+  if(v===null)return false;
+  const spec=listSpec(s,k);
+  if(!spec)return true;
+  const values=spec.unpack(v?.text??v);
+  return !values||values.length===spec.names.length&&values.every(v=>v.trim());
+}
+function listInputs(spec,i,v){
+  const values=spec.unpack(v?.text??v);
+  if(spec.written){
+    if(!values)return controls('written',[],i,v);
+    const limit=Math.floor(2000/values.length)-6;
+    const fields=spec.names.map((name,n)=>{
+      const attr=' aria-label="'+escapeText(name)+'" name="free" data-response-id="'+spec.prefix+':'+n+'" data-index="'+i+'"';
+      const title=QabasQuestionView.mathMarkup(escapeText(name));
+      if(spec.choices&&n===0&&(!values[n]||spec.choices.includes(values[n]))){
+        return '<label>'+title+'<select'+attr+'><option value="">اختر</option>'+spec.choices.map((v,j)=>'<option value="'+v+'" '+(values[n]===v?'selected':'')+'>'+'أبجد'[j]+' · '+v+'</option>').join('')+'</select></label>';
+      }
+      if(spec.number[n])return '<label>'+title+'<input type="text" dir="ltr"'+attr+' maxlength="'+limit+'" value="'+escapeText(values[n])+'"></label>';
+      return (
+      '<label>'+QabasQuestionView.mathMarkup(escapeText(name))+'<textarea aria-label="'+escapeText(name)+'" name="free" data-response-id="'+spec.prefix+':'+n+'" data-index="'+i+'" rows="2" maxlength="'+limit+'">'+escapeText(values[n])+'</textarea></label>')});
+    const grid=QabasQuestionView.responseGrid(spec.id,spec.parts,fields,spec.source);
+    return '<div data-ts-list data-written-parts>'+(grid||fields.join(''))+'</div>';
+  }
+  if(values.length>spec.names.length)return controls('short-answer',[],i,v);
+  const limit=Math.floor(120/spec.names.length)-1;
+  return '<div class="qb-response math4-answer" data-ts-list>'+spec.names.map((name,n)=>
+    '<label>'+name+'<input dir="ltr" name="free" data-response-id="'+escapeText(spec.prefix)+':'+n+'" data-index="'+i+'" maxlength="'+limit+'" autocomplete="off" value="'+escapeText(values[n]||'')+'"></label>').join('')+'</div>';
+}
 function panel(){
   const s=state,p=s.parts[s.part],a=p.answers,i=s.index,[prompt,choices,,table,type,graph]=questions(s)[i];
-  const done=a.filter(x=>x!==null).length;
+  const spec=listSpec(s,i);
+  const done=a.filter((v,k)=>complete(s,v,k)).length;
   const review=screen==='review';
-  const nav=a.map((v,k)=>`<button type="button" data-ts="go" data-value="${k}" aria-current="${!review&&i===k?'step':'false'}" aria-label="السؤال ${ar(k+1)} · ${v===null?'دون إجابة':'تمت الإجابة'}" class="${v===null?'':'done'}">${ar(k+1)}${v===null?'':' •'}</button>`).join('');
+  const nav=a.map((v,k)=>`<button type="button" data-ts="go" data-value="${k}" aria-current="${!review&&i===k?'step':'false'}" aria-label="السؤال ${ar(k+1)} · ${v===null?'دون إجابة':complete(s,v,k)?'تمت الإجابة':'إجابة غير مكتملة'}" class="${complete(s,v,k)?'done':''}">${ar(k+1)}${complete(s,v,k)?' •':v===null?'':' ◐'}</button>`).join('');
   const points=s.edition===edition?itemsFor(s,p.subject)[i].points:1;
   return `<div class="ts-head"><div class="ts-line"><strong>محاكاة <bdi>TIMSS 2027</bdi> · ${subjects[p.subject]} · الجزء ${ar(s.part+1)} من ${ar(s.parts.length)}${s.mode==='strict'?' · صارم':''}</strong><time role="timer" aria-label="الوقت المتبقي"></time></div>
     <progress aria-label="الأسئلة المجاب عنها" value="${done}" max="${a.length}"></progress>
     <div class="ts-line"><nav aria-label="أسئلة الجزء">${nav}</nav><span>أجبت عن ${ar(done)} من ${ar(a.length)}</span></div>
     </div><div class="ts-stage">
-    ${review?`<h2>مراجعة الجزء</h2><p>${done===a.length?'أجبت عن جميع الأسئلة.':'أسئلة دون إجابة'}</p>${a.map((v,k)=>v===null?`<button data-ts="go" data-value="${k}">السؤال ${ar(k+1)}</button>`:'').join('')}`:
-    `<fieldset class="ts-question"><legend>السؤال ${ar(i+1)} · الدرجة ${ar(points)}</legend><div class="ts-prompt">${prompt}</div>
-    ${type==='written'&&graph?sheet(graph,a[i],true,policy().plot):graph?'<img class="ts-pulse" src="'+graph+'" alt="الرسم المرافق للسؤال">':''}${stimulus(table)}
-    ${controls(type,choices,i,a[i])}</fieldset>`}
+    ${review?`<h2>مراجعة الجزء</h2><p>${done===a.length?'أجبت عن جميع الأسئلة.':'أسئلة دون إجابة أو غير مكتملة'}</p>${a.map((v,k)=>!complete(s,v,k)?`<button data-ts="go" data-value="${k}">السؤال ${ar(k+1)}</button>`:'').join('')}`:
+    `<fieldset class="ts-question${spec?.id==='timss8math-source-g8-enrichment-013-46'&&spec.unpack(a[i]?.text??a[i])?' qb-parabola':''}"><legend>السؤال ${ar(i+1)} · الدرجة ${ar(points)}</legend><div class="ts-prompt">${QabasQuestionView.mathMarkup(spec?QabasQuestionView.listPrompt(prompt):prompt)}</div>
+    ${type==='written'&&graph?sheet(graph,a[i],true,policy().plot):graph?'<img class="ts-pulse" src="'+graph+'" alt="الرسم المرافق للسؤال">':''}${spec?.source?.some(row=>row.some(v=>String(v).includes('□')))&&spec.unpack(a[i]?.text??a[i])?'':stimulus(table)}
+    ${spec?listInputs(spec,i,a[i]):controls(type,choices,i,a[i])}</fieldset>`}
     </div><div class="ts-foot"><div class="ts-actions"><b>${ar(i+1)} من ${ar(a.length)}</b>${review?button('answer','العودة للأسئلة'):(i?button('previous','السابق'):'')+(i<a.length-1?button('next','التالي','primary'):'')+button('review','مراجعة الجزء')}
     ${button('confirm','تسليم الجزء',review?'primary':'')}${button('stop-check','إنهاء المحاولة','stop')}</div>${tools()}</div>`;
 }
@@ -225,9 +276,9 @@ function render(next){
     case 'ready':body=instructions();break;
     case 'answer':case 'review':body=panel();break;
     case 'confirm':case 'stop-check':{
-      const remaining=s.parts[s.part].answers.filter(x=>x===null).length;
+      const remaining=s.parts[s.part].answers.filter((v,k)=>!complete(s,v,k)).length;
       const stop=next==='stop-check';
-      body='<time role="timer"></time><h2>'+(stop?'إنهاء المحاولة غير مكتملة؟':'تسليم الجزء نهائيًا؟')+'</h2><p>عدد الأسئلة دون إجابة '+ar(remaining)+' · لن تتمكن من تعديل الإجابات بعد التأكيد.</p>'+
+      body='<time role="timer"></time><h2>'+(stop?'إنهاء المحاولة غير مكتملة؟':'تسليم الجزء نهائيًا؟')+'</h2><p>عدد الأسئلة دون إجابة أو غير مكتملة '+ar(remaining)+' · لن تتمكن من تعديل الإجابات بعد التأكيد.</p>'+
         button(stop?'stop':'submit',stop?'تأكيد الإنهاء':'تأكيد التسليم',stop?'stop':'primary')+button('review','مراجعة الأسئلة');break}
     case 'break':body='<h2>استراحة بين الجزأين</h2><p>'+(s.parts[0].reason==='time'?'انتهى الوقت وسُلّم الجزء الأول.':'حُفظ الجزء الأول.')+' لا يمكنك العودة إليه. يبدأ مؤقت العلوم عند المتابعة.</p>'+button('continue','ابدأ الجزء الثاني','primary');break;
     case 'incomplete':case 'complete':{
@@ -332,6 +383,13 @@ function action(e){
 }
 function changed({target:t}){
   let input=t.value;
+  const group=t.closest('[data-ts-list]');
+  if(group?.hasAttribute('data-written-parts')){
+    input=listSpec(state,state.index).pack(Array.from(group.querySelectorAll('[data-response-id]')).sort(QabasQuestionView.gridOrder).map(x=>x.value));
+  }else if(group){
+    t.value=t.value.replace(/[،,؛;]/g,' ');
+    input=listSpec(state,state.index).pack(Array.from(group.querySelectorAll('input'),x=>x.value));
+  }
   if(t.name==='numeric'){
     const raw=t.value.replace(/[٠-٩۰-۹]/g,c=>c.charCodeAt(0)%16);
     if(!/^-?\d*(?:[./]\d*)?$/.test(raw.replace('٫','.').replace('−','-'))){
@@ -344,13 +402,15 @@ function changed({target:t}){
     input=raw.replace('٫','.').replace('−','-');t.value=ar(raw);
   }
   if(t.name==='multi')input=Array.from(dialog.querySelectorAll('[name=multi]:checked'),el=>el.value).join('؛');
-  const response=t.ink?.length?{text:input,lines:t.ink}:input.trim()===''?null:['free','multi'].includes(t.name)?input:t.name==='numeric'&&!/^\d{1,8}$/.test(input)?input:+input;
+  const ink=t.ink??(group?.hasAttribute('data-written-parts')?state.parts[state.part].answers[state.index]?.lines:null);
+  const response=ink?.length?{text:input,lines:ink}:input.trim()===''?null:['free','multi'].includes(t.name)?input:t.name==='numeric'&&!/^\d{1,8}$/.test(input)?input:+input;
   if(['response','numeric','free','multi'].includes(t.name)&&dispatch('select',response,+t.dataset.index)){
     const k=state.index;
     const nav=find('nav').children[k];
-    nav.classList.toggle('done',response!==null);nav.textContent=ar(k+1)+(response!==null?' •':'');
-    nav.ariaLabel='السؤال '+ar(k+1)+(response!==null?' · تمت الإجابة':' · دون إجابة');
-    const done=state.parts[state.part].answers.filter(x=>x!==null).length;
+    const filled=complete(state,response,k);
+    nav.classList.toggle('done',filled);nav.textContent=ar(k+1)+(filled?' •':response===null?'':' ◐');
+    nav.ariaLabel='السؤال '+ar(k+1)+(filled?' · تمت الإجابة':response===null?' · دون إجابة':' · إجابة غير مكتملة');
+    const done=state.parts[state.part].answers.filter((v,k)=>complete(state,v,k)).length;
     find('progress').value=done;
     find('nav + span').textContent='أجبت عن '+ar(done)+' من '+ar(questions(state).length);
   }else if(screen==='setup'&&t.matches('select')){

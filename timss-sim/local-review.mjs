@@ -140,7 +140,7 @@ export function sourceClass(item){
 }
 export function originalItem(item){
   try{
-    return sourceClass(item)==='original'&&globalThis.QabasQuestionSources.classify(item)==='original';
+    return !!item?.sourceLabel?.trim()&&Number(item.page)>0&&sourceClass(item)==='original'&&globalThis.QabasQuestionSources.classify(item)==='original';
   }catch{return false}
 }
 function eligible(items){

@@ -69,7 +69,22 @@
     if(node.classList?.contains('qview-inline-math')) return Array.from(node.childNodes,child=>compose(child,cell)).join('').replace(/ /g,'\u00a0');
     if(node.classList?.contains('qabas-comparison-slot') && !node.textContent.trim()) return ' ◯ ';
     if(node.localName==='mfrac'||node.classList?.contains('math4-fraction'))
-      return ltr(Array.from(node.children,composedText).join('/'));
+    {
+      const [a,b]=Array.from(node.children,composedText);
+      return /^[٠-٩0-9]+$/.test(a)&&/^[٠-٩0-9]+$/.test(b)?'\ue110'+a+'/'+b+'\ue111':ltr(a+'/'+b);
+    }
+    if(node.classList?.contains('qb-power')){
+      const sup=node.querySelector(':scope > sup');
+      if(sup){
+        const base=Array.from(node.childNodes).filter(child=>child!==sup).map(composedText).join('');
+        const exp=compose(sup);
+        return node.dir==='ltr'?ltr(base+exp):'\u2067'+ltr(base)+exp+'\u2069';
+      }
+    }
+    if(node.localName==='sup'&&node.parentElement?.classList.contains('qb-power')){
+      const exponent=node.textContent;
+      return /^[+−-]?[٠-٩0-9]+$/.test(exponent)?'\ue110^'+exponent+'\ue111':'^('+exponent+')';
+    }
     const text=Array.from(node.childNodes,child=>compose(child,cell)).join('');
     if(cell&&cellBlocks.has(node.localName)&&text.trim()) return '\n'+text.trim()+'\n';
     return node.getAttribute?.('dir')==='ltr'?ltr(text):text;

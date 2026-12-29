@@ -118,7 +118,14 @@
   const isolatePercents=value=>value.replace(numericPercents,number=>'\u2066\u202d'+number+'\u202c\u2069');
   const slotWidth=char=>globalThis.QabasQuestionView?.markerWidth(char)||0;
   function runs(value,direction,select) {
-    const source=isolatePercents(value);
+    const math=new Map();
+    const source=isolatePercents(value).replace(/\ue110([٠-٩0-9]+\/[٠-٩0-9]+|\^[+−-]?[٠-٩0-9]+)\ue111/g,(_,token)=>{
+      const key=String.fromCharCode(0xe200+math.size);
+      if(math.size>=256||value.includes(key))return token;
+      const parts=token.startsWith('^')?[token.slice(1)]:token.split('/');
+      math.set(key,{parts,width:.26+.48*Math.max(...parts.map(x=>x.length))});
+      return key;
+    });
     const layout=source.replace(/[\ue100-\ue107]/g,slot=>'\ufffc');
     const embedding=bidi.getEmbeddingLevels(layout,direction);
     const reordered=bidi.getReorderedIndices(layout,embedding);
@@ -129,10 +136,10 @@
       const index=offset;
       offset+=char.length;
       if(!char.replace(bidiControls,'')) continue;
-      const level=embedding.levels[index], slot=slotWidth(char), font=slot?'answer-slot':select(char);
+      const level=embedding.levels[index], slot=math.get(char)?.width||slotWidth(char), font=slot?'answer-slot':select(char);
       let group=groups.at(-1);
       if(slot||group?.level!==level||group.font!==font||group.end!==index) {
-        group={level,font,order:position.get(index),text:'',start:index,end:index,slot};
+        group={math:math.get(char),level,font,order:position.get(index),text:'',start:index,end:index,slot};
         groups.push(group);
       }
       group.text+=char;
@@ -240,6 +247,20 @@
       for(const part of shaped) {
         part.x=start;
         start+=part.width;
+        if(part.math){
+          this.save();
+          this.font=this.font.replace(/[\d.]+px/,(size*.66)+'px');
+          this.textAlign='center';this.textBaseline='alphabetic';this.direction='ltr';
+          const mid=part.x+part.width/2;
+          const [a,b]=part.math.parts;
+          this.fillText('\u202d'+a+'\u202c',mid,baseline-size*(b ? .47 : .51),part.width);
+          if(b){
+            this.fillRect(part.x,baseline-size*.35,part.width,Math.max(1,size*.05));
+            this.fillText(b,mid,baseline+size*.27,part.width);
+          }
+          this.restore();
+          continue;
+        }
         if(part.slot) {
           this.doc.save().lineWidth(1.35).strokeColor(this.fillStyle)
             .roundedRect(part.x+1,baseline-size*.80,part.width-2,size*1.05,3).stroke().restore();

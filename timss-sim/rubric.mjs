@@ -1,8 +1,16 @@
 export const statuses={correct:'صحيحة',wrong:'خاطئة',partial:'جزئية',blank:'متروكة',review:'بانتظار مراجعة المعلم'};
 const empty=x=>x==null||typeof x==='string'&&!x.trim();
 function ratio(x){
-  const s=String(x).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace('٫','.').replace('−','-').trim();
+  if(!['string','number'].includes(typeof x))return;
+  const s=String(x).replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-1776)).replace(/⁄/g,'/').replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace('٫','.').replace('−','-').trim();
   if(s.length>64)return;
+  const mixed=/^([+-]?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/.exec(s);
+  if(mixed){
+    const [,sign,whole,part,base]=mixed;
+    const d=BigInt(base),n=BigInt(part);
+    if(!d||n>=d)return;
+    return [(sign==='-'?-1n:1n)*(BigInt(whole)*d+n),d];
+  }
   const m=/^([+-]?)(\d+)(?:\.(\d+)|\s*\/\s*(\d+))?$/.exec(s);
   if(!m)return;
   const den=BigInt(m[4]??('1'+'0'.repeat(m[3]?.length||0)));
@@ -19,6 +27,7 @@ export function mark(q,value){
   const result=(points,status)=>({points,max,status:status||(points===max?'correct':points===0?'wrong':'partial')});
   const review=()=>result(null,'review');
   if(empty(value)||Array.isArray(value)&&value.flat(Infinity).every(empty))return result(0,'blank');
+  if(q.type==='written'&&Array.isArray(value?.lines)&&!value.lines.length&&empty(value.text))return result(0,'blank');
   if(q.localId&&q.answerRule){
     if(typeof math4Check!=='function')return review();
     try{return result(math4Check(q.answerRule,value)?max:0)}catch{return review()}
@@ -36,9 +45,10 @@ export function mark(q,value){
     if(new Set(r.criteria.map(c=>String(c.key))).size!==r.criteria.length)return review();
     let attempted=false,points=0;
     for(const c of r.criteria){
-      if(c.key==null||q.type!=='drawing'&&c.answer==null)return review();
+      if(c.key==null||String(c.key).trim()===''||q.type!=='drawing'&&c.answer==null)return review();
       const v=Object.hasOwn(value,c.key)?value[c.key]:null;
       if(empty(v))continue;
+      if(q.type==='drawing'&&typeof v!=='object')return review();
       attempted=true;
       if(q.type==='drawing'){
         if(![v.x,v.y,c.x,c.y,c.radius].every(Number.isFinite)||c.radius<0)return review();

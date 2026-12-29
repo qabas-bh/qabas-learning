@@ -52,6 +52,9 @@ function answer(q,v){
   if(q.type==='order')return [...v].map(i=>esc(q.options[i])).join('، ثم ');
   return esc(q.type==='choice'?q.options[v]:ar(v));
 }
+function reportMath(text){
+ return globalThis.QabasQuestionView?.mathMarkup(text)??text;
+}
 function detail(r,index){
  const q=r.q;
  const table=q.table?'<table>'+q.table.map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table>':'';
@@ -66,12 +69,12 @@ function detail(r,index){
     '<p>الإجابة النموذجية · '+(q.modelAnswer?esc(q.modelAnswer):key!=null?answer(q,key):esc(q.rubric?.instructions||'يحدّدها المعلم وفق الدليل'))+'</p>';
  const specific=r.status==='wrong'&&q.type==='choice'?q.feedbackByOption?.[r.value]:null;
  const notes=[specific,q.explanation,...(Array.isArray(q.steps)?q.steps:[])].filter(Boolean);
- const options=q.type==='choice'?'<ol>'+q.options.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ol>':'';
- return '<article><b>'+ar(index+1)+' · '+subjects[q.subject]+' · '+esc(q.lesson||q.skill)+reference+'</b><p>'+esc(q.prompt)+'</p>'+table+image+options+
+ const options=q.type==='choice'?'<ol>'+q.options.map(v=>'<li>'+reportMath(esc(v))+'</li>').join('')+'</ol>':'';
+ return '<article><b>'+ar(index+1)+' · '+subjects[q.subject]+' · '+esc(q.lesson||q.skill)+reference+'</b><p>'+reportMath(esc(globalThis.QabasQuestionView?.listFields(q)?QabasQuestionView.listPrompt(q.prompt):q.prompt))+'</p>'+table+image+options+
    '<small>'+esc([q.cognitive,q.domain,q.skill].filter(Boolean).join(' · '))+'</small>'+
-   '<p>'+statuses[r.status]+' · '+(r.status==='review'?'الدرجة الممكنة '+ar(r.max):amount(r))+' · إجابتك '+answer(q,r.value)+'</p>'+
+   '<p>'+statuses[r.status]+' · '+(r.status==='review'?'الدرجة الممكنة '+ar(r.max):amount(r))+' · إجابتك '+reportMath(answer(q,r.value))+'</p>'+
    (r.teacher?'<p>تصحيح المعلم · '+ar(r.teacher.earned)+' من '+ar(r.teacher.count)+' مطالب · '+esc(r.teacher.note)+'</p>':'')+
-   solution+[...new Set(notes)].map(t=>'<p>'+esc(t)+'</p>').join('')+
+   reportMath(solution)+[...new Set(notes)].map(t=>'<p>'+reportMath(esc(t))+'</p>').join('')+
    '<small>المصدر · '+source+(r.ms==null?'':' · '+ar(Math.round(r.ms/1000))+' ثانية')+'</small></article>';
 }
 const pct=g=>g.rate===null?'لم يكتمل التصحيح':QabasPrint.percent(g.rate)+(g.pending?' للمصحّح فقط':'');

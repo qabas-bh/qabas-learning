@@ -16,7 +16,7 @@ async function run(base){
    const engine=await import('./timss-sim/session.mjs');
    const classifier=QabasQuestionSources;
    const check=(value,message)=>{if(!value)throw Error(message)};
-   const summary=[],excluded=new Map(),used=new Set(),numbersUsed=new Set();
+   const weights=new Map(),summary=[],excluded=new Map(),used=new Set(),numbersUsed=new Set();
    for(const grade of [4,8])for(const scope of ['math','science','both']){
      const subjects=scope==='both'?['math','science']:[scope];
      const length=Math.min(...subjects.map(s=>blueprint[s+grade].forms.length));
@@ -30,7 +30,7 @@ async function run(base){
        if(mode==='training'){
          summary.push([grade,scope,set,rows.length,cats.filter(x=>x==='original').length,cats.filter(x=>x==='practice').length,cats.filter(x=>!['practice','original'].includes(x)).length,'100%']);
          if(scope!=='both')for(const q of rows){
-           used.add(q.localId);
+           used.add(q.localId);weights.set(q.localId,q.points);
            if(q.cycle){check(!numbersUsed.has(q.id),'duplicate number');numbersUsed.add(q.id)}
          }
        }
@@ -73,7 +73,7 @@ async function run(base){
    check(!m.originalItem({...item,sourceType:'official',timssPublication:{relationship:'adapted'}}),'official bypass');
    check(!m.originalItem({id:'missing',sourceType:'official'}),'unknown');
    check(engine.validate(s),'restored');
-   return {summary,excluded:[...excluded.values()].map(r=>[...r.slice(0,4),r[4].join(' | ')]),unique:used.size};
+   return {weights:[...weights],summary,excluded:[...excluded.values()].map(r=>[...r.slice(0,4),r[4].join(' | ')]),unique:used.size};
  });
  assert.equal(audit.unique,479);assert.equal(audit.summary.length,52);
  for(const [file,rows] of [['original-forms',[['الصف','النطاق','النموذج','العدد','أصلية','تدريبية','غير مصنفة','الأصالة'],...audit.summary]],['retired-items',[['الصف','المادة','معرف البند','سبب الاستبعاد','التخطيط:النموذج'],...audit.excluded]]]){
@@ -81,6 +81,20 @@ async function run(base){
    if(process.env.QABAS_WRITE_AUDIT==='1')fs.writeFileSync(path,'\ufeff'+csv);
    else assert.equal(fs.readFileSync(path,'utf8').replace(/^\ufeff/,'').replaceAll('\r\n','\n'),csv);
  }
+const evidence=new Map();
+ for(const line of fs.readFileSync('docs/timss-2027/cycle-weights.csv','utf8').trim().split(/\r?\n/).slice(1)){
+   const cells=Array.from(line.matchAll(/"((?:[^"]|"")*)"(?:,|$)/g),m=>m[1].replaceAll('""','"'));
+   if(cells.length!==16)throw Error('Malformed cycle record '+cells[0]);
+   if(evidence.has(cells[0]))throw Error('Duplicate evidence '+cells[0]);
+   evidence.set(cells[0],cells);
+ }
+ const missing=[];
+ for(const [id,points] of audit.weights){
+   const row=evidence.get(id);
+   if(!row||!row[3]||!row[4]||!row[5]||Number(row[6])!==points||!row[7])missing.push(id);
+ }
+ console.log('cycle references',audit.weights.length-missing.length,'unresolved',missing.length);
+ if(process.env.QABAS_REQUIRE_CYCLE==='1')assert.equal(missing.length,0,'Cycle or original score evidence missing for '+missing.length+' items: '+missing.slice(0,5).join(', '));
  // Persist a previously valid attempt, then withdraw one source before reopening.
  await p.click('.ts-dialog [data-ts=close]');
  const prior=await p.evaluate(async()=>{
