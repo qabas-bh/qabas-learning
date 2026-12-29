@@ -205,7 +205,7 @@ function listSpec(s,k){
     const prefix=[q.grade,q.subject,q.localId].map(encodeURIComponent).join(':');
     const label=i=>'['+ar(i+1)+'] ';
     const choices=q.localId==='timss4math-source-memo2-decimals-9'?parts[0].options:null;
-    return {names,prefix,written:true,choices,number:parts.map(p=>p.number!==undefined),
+    return {id:q.localId,parts,source:assessmentCompound(q)?.table,names,prefix,written:true,choices,number:parts.map(p=>p.number!==undefined),
       pack:values=>values.some(v=>v.trim())?values.map((v,i)=>label(i)+v.replace(/[\r\n]+/g,' ')).join('\n'):'',
       unpack:value=>{
         if(!value)return names.map(()=>'');
@@ -228,15 +228,17 @@ function listInputs(spec,i,v){
   if(spec.written){
     if(!values)return controls('written',[],i,v);
     const limit=Math.floor(2000/values.length)-6;
-    return '<div data-ts-list data-written-parts>'+spec.names.map((name,n)=>{
-      const attr=' name="free" data-response-id="'+spec.prefix+':'+n+'" data-index="'+i+'"';
+    const fields=spec.names.map((name,n)=>{
+      const attr=' aria-label="'+escapeText(name)+'" name="free" data-response-id="'+spec.prefix+':'+n+'" data-index="'+i+'"';
       const title=QabasQuestionView.mathMarkup(escapeText(name));
       if(spec.choices&&n===0&&(!values[n]||spec.choices.includes(values[n]))){
         return '<label>'+title+'<select'+attr+'><option value="">اختر</option>'+spec.choices.map((v,j)=>'<option value="'+v+'" '+(values[n]===v?'selected':'')+'>'+'أبجد'[j]+' · '+v+'</option>').join('')+'</select></label>';
       }
       if(spec.number[n])return '<label>'+title+'<input type="text" dir="ltr"'+attr+' maxlength="'+limit+'" value="'+escapeText(values[n])+'"></label>';
       return (
-      '<label>'+QabasQuestionView.mathMarkup(escapeText(name))+'<textarea name="free" data-response-id="'+spec.prefix+':'+n+'" data-index="'+i+'" rows="2" maxlength="'+limit+'">'+escapeText(values[n])+'</textarea></label>')}).join('')+'</div>';
+      '<label>'+QabasQuestionView.mathMarkup(escapeText(name))+'<textarea aria-label="'+escapeText(name)+'" name="free" data-response-id="'+spec.prefix+':'+n+'" data-index="'+i+'" rows="2" maxlength="'+limit+'">'+escapeText(values[n])+'</textarea></label>')});
+    const grid=QabasQuestionView.responseGrid(spec.id,spec.parts,fields,spec.source);
+    return '<div data-ts-list data-written-parts>'+(grid||fields.join(''))+'</div>';
   }
   if(values.length>spec.names.length)return controls('short-answer',[],i,v);
   const limit=Math.floor(120/spec.names.length)-1;
@@ -255,8 +257,8 @@ function panel(){
     <div class="ts-line"><nav aria-label="أسئلة الجزء">${nav}</nav><span>أجبت عن ${ar(done)} من ${ar(a.length)}</span></div>
     </div><div class="ts-stage">
     ${review?`<h2>مراجعة الجزء</h2><p>${done===a.length?'أجبت عن جميع الأسئلة.':'أسئلة دون إجابة أو غير مكتملة'}</p>${a.map((v,k)=>!complete(s,v,k)?`<button data-ts="go" data-value="${k}">السؤال ${ar(k+1)}</button>`:'').join('')}`:
-    `<fieldset class="ts-question"><legend>السؤال ${ar(i+1)} · الدرجة ${ar(points)}</legend><div class="ts-prompt">${QabasQuestionView.mathMarkup(spec?QabasQuestionView.listPrompt(prompt):prompt)}</div>
-    ${type==='written'&&graph?sheet(graph,a[i],true,policy().plot):graph?'<img class="ts-pulse" src="'+graph+'" alt="الرسم المرافق للسؤال">':''}${stimulus(table)}
+    `<fieldset class="ts-question${spec?.id==='timss8math-source-g8-enrichment-013-46'&&spec.unpack(a[i]?.text??a[i])?' qb-parabola':''}"><legend>السؤال ${ar(i+1)} · الدرجة ${ar(points)}</legend><div class="ts-prompt">${QabasQuestionView.mathMarkup(spec?QabasQuestionView.listPrompt(prompt):prompt)}</div>
+    ${type==='written'&&graph?sheet(graph,a[i],true,policy().plot):graph?'<img class="ts-pulse" src="'+graph+'" alt="الرسم المرافق للسؤال">':''}${spec?.source?.some(row=>row.some(v=>String(v).includes('□')))&&spec.unpack(a[i]?.text??a[i])?'':stimulus(table)}
     ${spec?listInputs(spec,i,a[i]):controls(type,choices,i,a[i])}</fieldset>`}
     </div><div class="ts-foot"><div class="ts-actions"><b>${ar(i+1)} من ${ar(a.length)}</b>${review?button('answer','العودة للأسئلة'):(i?button('previous','السابق'):'')+(i<a.length-1?button('next','التالي','primary'):'')+button('review','مراجعة الجزء')}
     ${button('confirm','تسليم الجزء',review?'primary':'')}${button('stop-check','إنهاء المحاولة','stop')}</div>${tools()}</div>`;
@@ -383,7 +385,7 @@ function changed({target:t}){
   let input=t.value;
   const group=t.closest('[data-ts-list]');
   if(group?.hasAttribute('data-written-parts')){
-    input=listSpec(state,state.index).pack(Array.from(group.querySelectorAll('[data-response-id]'),x=>x.value));
+    input=listSpec(state,state.index).pack(Array.from(group.querySelectorAll('[data-response-id]')).sort(QabasQuestionView.gridOrder).map(x=>x.value));
   }else if(group){
     t.value=t.value.replace(/[،,؛;]/g,' ');
     input=listSpec(state,state.index).pack(Array.from(group.querySelectorAll('input'),x=>x.value));

@@ -881,6 +881,15 @@ body:not(.entry-mode) .interior-brand {
   .math4-fraction > span:first-child { border-bottom:1px solid currentColor; padding-inline:.15em; }
   .qb-power { white-space:nowrap; line-height:1.65; }
   .qb-power sup { font-size:.76em; vertical-align:super; }
+  .qb-grid-scroll{max-width:100%;min-width:0;overflow:auto;margin:.5rem auto;width:100%}
+  .qb-answer-grid{width:100%;max-width:38rem;margin:auto;border-collapse:collapse;table-layout:fixed;text-align:center;color:inherit}
+  .qb-answer-grid :is(th,td){border:1px solid #829c96;padding:.22rem;overflow-wrap:anywhere}
+  .qb-answer-grid th{background:#38968818}
+  .qb-cell>fieldset,.ts-question .qb-cell>label{display:block!important;padding:0!important;border:0!important;min-width:0!important;margin:0!important}
+  .qb-cell>fieldset legend{clip-path:inset(50%);position:absolute;width:1px;height:1px;overflow:hidden}
+  .ts-question .qb-cell>label{font-size:0!important;line-height:0}
+  .qb-cell :is(textarea,input[type=text],select){box-sizing:border-box;font-size:1rem!important;line-height:1.35;width:100%!important;min-width:0!important;min-height:44px;text-align:center;padding:.2rem!important}
+  .qb-parabola div:has(>svg[data-ink])>img{aspect-ratio:1.47;object-fit:cover;object-position:top}
   .qb-field-grid { border-collapse:collapse; margin:auto; width:min(100%,25rem) }
   .qb-field-grid :is(th,td) { border:1px solid currentColor; padding:.35rem }
   .qb-field-grid .assessment-part { margin:0; min-width:0; border:0; padding:0 }
@@ -9963,7 +9972,6 @@ function math4Interaction(q,choose,onInput) {
   if (compound) {
     const sequence=q.digitalItem&&compound.parts.length>1&&!compound.parts.every(part=>part.chartIndex!==undefined);
     const navigation=sequence?`<nav class="qdi-part-navigation" aria-label="مطالب السؤال">${compound.parts.map((_,i)=>`<button type="button" class="btn secondary" data-digital-part-index="${i}"${i===0?' aria-current="step"':''}>المطلب ${assessmentPartLabels[i]}</button>`).join('')}</nav>`:'';
-    const grid=q.id==='timss4math-data-source-92-1'?['الفئة','يرتدون قبعة','دون قبعة']:q.id==='timss4science-guide-source-102-5'?['الآلة البسيطة','رمز الصورة']:null;
     const markup= `<div class="assessment-parts"${sequence?' data-digital-sequence data-digital-visited="0"':''}${compound.distinctChoices?' data-distinct-part-choices':''}
     ${compound.lab==='solution'?' data-digital-lab="solution"':''}
     ${compound.chart?`data-assessment-chart-question="${math4Safe(q.id)}"`:''}>${navigation}${compound.parts.map((part,i)=>{
@@ -9982,27 +9990,14 @@ function math4Interaction(q,choose,onInput) {
     return `<fieldset class="assessment-part" data-part-key="${math4Safe([q.grade,q.subject,q.id,i].map(encodeURIComponent).join(':'))}" data-assessment-part${sequence&&i>0?' hidden':''}><legend id="${fieldId}-prompt"${sequence?' tabindex="-1"':''}><b>${assessmentPartLabels[i]}</b> ${assessmentPartPromptMarkup(q,part,prompt)}</legend>
       ${assessmentPartInstruction(compound,part)}${controls}${part.unit?`<span class="assessment-part-unit">${part.unit}</span>`:''}</fieldset>`;
   }).join('')}${compound.lab==='solution'?'<p class="qdi-observation" data-digital-observation aria-live="polite"></p>':''}</div>`;
-    if(!grid)return markup;
+    if(sequence)return markup;
     const template=document.createElement('template');
     template.innerHTML=markup;
     const root=template.content.firstElementChild;
-    const cells=Array.from(root.querySelectorAll('[data-assessment-part]'));
-    if(cells.length!==(grid.length===3?4:3))return markup;
-    const table=document.createElement('table');
-    table.className='qb-field-grid';
-    table.innerHTML='<thead><tr>'+grid.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead>';
-    const body=table.createTBody();
-    const rows=grid.length===3?['الفتيان','الفتيات']:compound.parts.map(p=>p.prompt);
-    for(const label of rows){
-      const row=body.insertRow();
-      row.innerHTML='<th scope="row">'+math4Safe(label)+'</th>';
-      for(let j=1;j<grid.length;j++){
-        const field=cells.shift();
-        field.querySelector('legend').style.cssText='position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden';
-        row.insertCell().append(field);
-      }
-    }
-    root.append(table);
+    const fields=Array.from(root.querySelectorAll('[data-assessment-part]'),el=>el.outerHTML);
+    const grid=QabasQuestionView.responseGrid(q.id,compound.parts,fields,compound.table);
+    if(!grid)return markup;
+    root.innerHTML=grid;
     return root.outerHTML;
   }
   if (openRubrics[q.id]?.numeric) return math4AnswerInput('inputmode="decimal" oninput="'+onInput+'"');
@@ -10041,7 +10036,7 @@ function math4Entered(container,includeIncomplete=false) {
     const values=Array.from(group.querySelectorAll('[data-response-id]'),el=>el.value.trim());
     return (includeIncomplete?values.some(Boolean):values.every(Boolean))?responseFields({answerRule:[group.dataset.responseKind]}).pack(values):'';
   }
-  const fields=[...container.querySelectorAll('[data-assessment-part]')];
+  const fields=[...container.querySelectorAll('[data-assessment-part]')].sort(QabasQuestionView.gridOrder);
   if (fields.length) {
     const values=fields.map(field=>{
       const digital=field.querySelector('[data-digital-response]');
@@ -11194,7 +11189,7 @@ function qbFillInput(container,q,value,buttonId) {
   if (value===undefined || value===null || value==='') return;
   if (assessmentCompound(q)) {
     const values=assessmentPartValues(q,value);
-    for (const [i,part] of [...container.querySelectorAll('[data-assessment-part]')].entries()) {
+    for (const [i,part] of [...container.querySelectorAll('[data-assessment-part]')].sort(QabasQuestionView.gridOrder).entries()) {
       for (const field of part.querySelectorAll('input,textarea,[data-assessment-chart-input],[data-comparison-input]')) {
         if (field.type==='radio') field.checked=field.value===values[i];
         else if (field.type==='checkbox') field.checked=values[i].split('؛').includes(field.value);
