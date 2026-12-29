@@ -9,7 +9,7 @@ function mountReportEntries(){
 }
 if(preview)bankReady.then(mountReportEntries);else mountReportEntries();
 import {bindInk,sheet,bankReady,preview,storageName,partsFor,reviewMinutes,reviewEdition} from './local-review.mjs';
-import {itemsFor,startReview,active,advance,minutes,questions,score,edition,banks,subjects,validate} from './session.mjs';
+import {itemsFor,startReview,active,advance,minutes,questions,score,edition,banks,subjects,validate,validRecord} from './session.mjs';
 
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const clock=ms=>[Math.floor(ms/60000),Math.floor(ms/1000)%60].map(n=>ar(String(n).padStart(2,'0'))).join(':');
@@ -31,12 +31,17 @@ function read(source=key){
   const raw=storage.getItem(source);
   if(raw===null)return {version:1,history:[],session:null};
   const data=JSON.parse(raw);
-  if(data.version!==1||!Array.isArray(data.history)||(data.session!==null&&(!validate(data.session)||!active(data.session))))throw Error('version');
+  if(data.version!==1||!Array.isArray(data.history)||(data.session!==null&&(!validRecord(data.session)||!active(data.session))))throw Error('version');
   return data;
 }
 function persist(next,previous){
   if(!owner||!current()||!QabasPrivacyData.canWrite(key))throw Error('profile');
   const data=read();
+  if(!previous&&data.session&&!resumable(data.session)){
+    // A fresh start must never overwrite a retired attempt or relabel it as completed.
+    data.suspended=[...(data.suspended||[]),data.session];
+    data.session=null;
+  }
   if(previous?(data.session?.id!==previous.id||data.session.revision!==previous.revision):data.session!==null)throw Error('stale');
   if(active(next))data.session=next;
   else {
@@ -114,9 +119,9 @@ function setup(){
 function refreshSets(){
   const select=find('[name=set]');
   if(!select)return;
-  const labels={1:'النموذج الأساسي'};
+  const labels=partsFor({...config,set:1}).length?{1:'النموذج الأساسي'}:{};
   for(let set=2;set<=14;set++)if(partsFor({...config,set}).length)labels[set]='النموذج '+ar(set);
-  if(!labels[config.set])config.set=1;
+  if(!labels[config.set])config.set=Number(Object.keys(labels)[0]||1);
   select.outerHTML=options('set',labels);
 }
 function instructions(){
@@ -273,6 +278,7 @@ const full=()=>document.fullscreenElement===document.documentElement;
 let entering=false;
 async function enterPart(action){
   if(entering||dirty||!owner||!current())return;
+  if(action==='start'&&!readyToStart()){render('setup');warn('تعذّر التحقق من أصالة النموذج.');return}
   const ref=dialog,strict=(state||config).mode==='strict';
   entering=true;
   try{
@@ -285,6 +291,8 @@ async function enterPart(action){
       return;
     }
     notice='';
+    if(action==='start'&&!readyToStart()){render('setup');warn('النموذج غير متاح حتى التحقق من أصالة جميع أسئلته.');return}
+    if(state&&!resumable(state)){warn('تعذّر استئناف هذا النموذج. إجاباتك محفوظة.');return}
     if(action==='start'&&screen==='ready'&&!state&&readyToStart()){
       if(save((preview?startReview:startSession)(config,crypto.randomUUID(),Date.now())))render('answer');
     }else if(action==='continue'&&state?.phase==='break')dispatch('continue');
@@ -397,7 +405,7 @@ function openView(){
     try{state=read().session}catch{return fail('تعذّر قراءة المحاولة. احتفظنا بالسجل دون تغيير.')}
     const hold=new Promise(resolve=>release=resolve);
     // Preserve retired sessions byte-for-byte, without resuming authored items.
-    if(state&&!resumable(state)){state=null;notice='تعذّر استئناف النموذج التدريبي السابق. بقيت الإجابات محفوظة على الجهاز.'}
+    if(state&&!resumable(state)){state=null;notice='تعذّر استئناف النموذج السابق. تبقى إجاباتك محفوظة إذا بدأت نموذجًا جديدًا.'}
     if(state?.phase==='answer'&&state.mode==='strict'){
       if(performance.getEntriesByType('navigation')[0]?.type==='reload'&&state.started<performance.timeOrigin)dispatch('reload');
       else dispatch('technical');

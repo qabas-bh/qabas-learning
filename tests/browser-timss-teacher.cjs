@@ -16,26 +16,28 @@ async function run(base){
  }
  const p=await enter('student','learning-hub~test',390);
  const result=await p.evaluate(async()=>{
-   const {bankReady,partsFor}=await import('./timss-sim/local-review.mjs');await bankReady;
+   const {bankReady,archivedParts,reviewEdition}=await import('./timss-sim/local-review.mjs');await bankReady;
    const {criteria,applyDecisions,packetFor}=await import('./timss-sim/teacher-review.mjs');
    const {report,plan}=await import('./timss-sim/assessment.mjs');
-   const {startReview,advance,score:sum}=await import('./timss-sim/session.mjs');
+   const {score:sum}=await import('./timss-sim/session.mjs');
    let items=0,parts=0,forms=0,sample;
    for(const grade of [4,8])for(const scope of ['math','science'])for(let set=2;set<=14;set++){
-     const cfg={grade,scope,set,mode:'training'},[rows]=partsFor(cfg);
+     const cfg={grade,scope,set,layout:2,mode:'training'},[rows]=archivedParts(cfg);
      if(!rows)continue;
-     let s=startReview(cfg,crypto.randomUUID(),Date.now());
+     // These historical responses predate item-specific drawing restrictions.
+     const now=Date.now();
+     const s={...cfg,edition:reviewEdition,id:crypto.randomUUID(),phase:'complete',started:now-1000,finished:now,
+       deadline:now+10000,hiddenAt:null,index:0,part:0,revision:1,events:[],
+       parts:[{subject:scope,started:now-1000,since:now,closed:now,reason:'submit',ids:rows.map(q=>q.id),
+         times:rows.map(()=>10),answers:rows.map(q=>q.type==='written'?{text:'إجابة تجريبية',lines:['100,100 500,500']}:null)}]};
      const written=rows.filter(q=>q.type==='written');
-     const act=(type,value)=>s=advance(s,{type,value,index:s.index,part:0},Date.now());
-     for(const [i,q] of rows.entries()){
-       act('go',i);
+     for(const q of rows){
        if(q.type==='written'){
          const scores=criteria(q);items++;parts+=scores.length;
          if(!scores.length||scores.some(c=>!c.key||String(c.key).includes('undefined')))throw Error(q.id);
-         act('select',{text:'إجابة تجريبية',lines:['100,100 500,500']});
        }
      }
-     act('submit');forms++;
+     forms++;
      if(report(s).pending!==written.length)throw Error('pending');
      const packet=await packetFor(s);
      const decide=score=>({digest:packet.digest,kind:'qb-written-1-result',decisions:written.map(q=>({id:q.id,note:'راجع المثال',scores:criteria(q).map(()=>score)}))});

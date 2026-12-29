@@ -1,6 +1,6 @@
 import {permissions} from './devices.mjs';
 import {moderated} from './teacher-review.mjs';
-import {currentLayout,validInk,reviewEdition,partsFor,reviewMinutes,localItems} from './local-review.mjs';
+import {publicPractice,currentLayout,validInk,reviewEdition,partsFor,reviewMinutes,archivedItems,archivedParts} from './local-review.mjs';
 import {mark} from './rubric.mjs';
 import patches from './banks/previous.mjs';
 import math4 from './banks/math4.mjs';
@@ -50,13 +50,13 @@ const buildForms=overrides=>Object.fromEntries([4,8].map(grade=>[grade,Object.fr
   })])
 )]));
 const forms=buildForms({}),priorForms=buildForms(patches);
-export const itemsFor=(s,subject)=>s.edition===reviewEdition?localItems(s.grade,subject,s.set,s.layout??1):banks[s.grade][subject];
+export const itemsFor=(s,subject)=>s.edition===reviewEdition?archivedItems(s.grade,subject,s.set,s.layout??1):banks[s.grade][subject];
 export function startReview(config,id,now){
   if(!partsFor(config).length)throw Error('Unavailable review');
   return createPractice({...config,layout:config.layout??currentLayout},id,now,reviewEdition);
 }
 function form(version,grade,subject,set,layout){
-  if(version===reviewEdition)return localItems(grade,subject,set,layout).map(q=>[q.prompt,q.options,q.answer,q.table,q.type,q.graph]);
+  if(version===reviewEdition)return archivedItems(grade,subject,set,layout).map(q=>[q.prompt,q.options,q.answer,q.table,q.type,q.graph]);
   if(version===previous)return priorForms[grade][subject];
   if(version===legacy)return samples[grade][subject];
   if(version!==edition)throw Error('Unknown form');
@@ -81,7 +81,12 @@ export function score(s){
 }
 export const active=s=>s?.phase==='answer'||s?.phase==='break';
 // Archived training format, retained for validation and regression fixtures only.
-export function createPractice({grade,scope,mode,set=1,layout=2},id,now,version=edition){
+export function createPractice(config,id,now,version=edition){
+  if(publicPractice&&version!==reviewEdition)throw Error('Retired edition');
+  if(version===reviewEdition&&!partsFor({...config,layout:config.layout??2}).length)throw Error('Unavailable review');
+  return snapshot(config,id,now,version);
+}
+function snapshot({grade,scope,mode,set=1,layout=2},id,now,version=edition){
   if(![4,8].includes(grade)||!['both','math','science'].includes(scope)||!['training','strict'].includes(mode))throw Error('config');
   const parts=(scope==='both'?['math','science']:[scope]).map(subject=>({
     subject,times:form(version,grade,subject,set,layout).map(()=>0),since:now,answers:form(version,grade,subject,set,layout).map(()=>null),
@@ -91,10 +96,13 @@ export function createPractice({grade,scope,mode,set=1,layout=2},id,now,version=
     started:now,deadline:now+(version===reviewEdition?reviewMinutes({grade,scope,mode,set,layout}):minutes(grade))*60000,hiddenAt:null,revision:0};
 }
 export function validate(s){
+  return validRecord(s)&&(!active(s)||s.edition!==reviewEdition||partsFor(s).length>0);
+}
+export function validRecord(s){
   if(!s||![edition,previous,legacy,reviewEdition].includes(s.edition)||!s.id||!Number.isInteger(s.revision)||!Number.isFinite(s.deadline)||
     !['answer','break','complete','incomplete'].includes(s.phase))return false;
-  if(s.edition===reviewEdition&&(!partsFor(s).length||!Array.isArray(s.parts)))return false;
-  const expected=createPractice({...s,layout:s.layout??1},s.id,s.started,s.edition);
+  if(s.edition===reviewEdition&&(!archivedParts(s).length||!Array.isArray(s.parts)))return false;
+  const expected=snapshot({...s,layout:s.layout??1},s.id,s.started,s.edition);
   return Array.isArray(s.events)&&s.parts.length===expected.parts.length&&Number.isInteger(s.part)&&s.parts[s.part]&&
     (s.hiddenAt===null||Number.isFinite(s.hiddenAt))&&
     s.parts.every((p,i)=>p.subject===expected.parts[i].subject&&p.answers.length===expected.parts[i].answers.length&&
@@ -120,7 +128,7 @@ function close(s,reason,t){
 }
 // Stale clicks from an earlier question or part cannot change the new one.
 export function advance(state,action,now){
-  if(!active(state))return state;
+  if(!active(state)||(publicPractice&&state.edition!==reviewEdition)||(state.edition===reviewEdition&&!partsFor(state).length))return state;
   const s=structuredClone(state);
   const change=()=>{s.revision++;return s};
   if(s.phase==='break'){

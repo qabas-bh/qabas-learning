@@ -11,7 +11,7 @@ async function run(base){
  await p.click('[data-ts-open]');
  await p.waitForSelector('.ts-dialog [name=set]');
  const auditArchive=()=>p.evaluate(async()=>{
- const {partsFor}=await import('./timss-sim/local-review.mjs');
+ const {partsFor,archivedParts,reviewEdition}=await import('./timss-sim/local-review.mjs');
  const {startReview,advance,validate}=await import('./timss-sim/session.mjs');
  const {mark,report}=await import('./timss-sim/assessment.mjs');
  const {assignments}=await import('./timss-sim/review-forms.mjs');
@@ -34,9 +34,14 @@ async function run(base){
  for(const grade of [4,8])for(const scope of ['math','science','both']){
  const size=scope==='both'?Math.min(...['math','science'].map(k=>assignments[k+grade].length)):assignments[scope+grade].length;
  for(let set=2;set<=size+1;set++){
- const cfg={grade,scope,set,layout:2,mode:'training'},parts=partsFor(cfg);
- if(!parts.length)throw Error(scope+grade+" set "+set);let s=startReview(cfg,crypto.randomUUID(),1000),t=1000,pending=0,total=0;
- const act=(type,value)=>{s=advance(s,{type,value,index:s.index,part:s.part},++t)};
+ const cfg={grade,scope,set,layout:2,mode:'training'},parts=archivedParts(cfg),retired=!partsFor(cfg).length;
+ if(!parts.length)throw Error(scope+grade+" set "+set);let s=retired?{
+   ...cfg,id:crypto.randomUUID(),edition:reviewEdition,started:1000,deadline:999999,finished:2000,
+   hiddenAt:null,revision:1,events:[],part:parts.length-1,index:0,phase:'complete',
+   parts:parts.map(items=>({subject:items[0].subject,ids:items.map(q=>q.id),closed:2000,
+     answers:items.map(sample),times:items.map(()=>1),started:1000,since:1000}))
+ }:startReview(cfg,crypto.randomUUID(),1000),t=1000,pending=0,total=0;
+ const act=(type,value)=>{if(retired)return;s=advance(s,{type,value,index:s.index,part:s.part},++t)};
  for(const [pi,questions] of parts.entries()){
  if(pi)act('continue');
  if(scope!=='both')await Promise.all(questions.filter(q=>q.graph).map(async q=>{
